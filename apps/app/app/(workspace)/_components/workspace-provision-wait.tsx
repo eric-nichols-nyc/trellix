@@ -48,6 +48,10 @@ export function WorkspaceProvisionWait({
     }
   }, [signOut]);
 
+  const handleReloadPage = useCallback(() => {
+    window.location.reload();
+  }, []);
+
   const isProvisioning = variant === "provisioning";
 
   return (
@@ -72,6 +76,9 @@ export function WorkspaceProvisionWait({
       <div className="flex flex-wrap items-center justify-center gap-3">
         <Button disabled={pending} onClick={handleRetry} type="button">
           {pending ? "Retrying…" : "Retry"}
+        </Button>
+        <Button onClick={handleReloadPage} type="button" variant="outline">
+          Reload page
         </Button>
         <Button
           disabled={signingOut}
