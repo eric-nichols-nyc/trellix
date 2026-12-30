@@ -71,7 +71,7 @@ next-forge comes with batteries included:
 
 ### Prerequisites
 
-- Node.js 20+
+- Node.js 24.x
 - [pnpm](https://pnpm.io) (or npm/yarn/bun)
 - [Stripe CLI](https://docs.stripe.com/stripe-cli) for local webhook testing
 
