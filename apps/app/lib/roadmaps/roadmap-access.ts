@@ -47,6 +47,11 @@ async function entries({ ownerId, workspaceId }: Scope) {
   }
 }
 
+export async function rememberedHandle(scope: Scope & { boardId: string }) {
+  const files = await entries(scope);
+  return files.find((file) => file.boardId === scope.boardId)?.handle;
+}
+
 async function remember(entry: Remembered) {
   const db = await openAccess();
   try {

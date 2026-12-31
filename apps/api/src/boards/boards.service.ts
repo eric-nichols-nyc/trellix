@@ -11,6 +11,7 @@ import type { Prisma } from "../../generated/prisma/client";
 import { randomShortLink } from "../common/short-link";
 // biome-ignore lint/style/useImportType: value import needed so PrismaService type includes PrismaClient (.board)
 import { PrismaService } from "../prisma/prisma.service";
+import { allocateUniqueCardShortLinkTx, escapeText } from "./board-content";
 import type { UpdateBoardDto } from "./dto/update-board.dto";
 import { updateBoardDtoToPrismaData } from "./dto/update-board-dto-to-prisma";
 import {
@@ -20,7 +21,9 @@ import {
   requestHash,
   roadmapBoardRead,
   roadmapItemRead,
+  type SyncInput,
 } from "./roadmap-connection";
+import { syncRoadmap } from "./roadmap-sync";
 import type { CreateBoardInput } from "./schemas/create-board.schema";
 import type { BoardTemplateDefinition } from "./templates/board-template.schema";
 import { getBoardTemplateById } from "./templates/registry";
@@ -68,32 +71,6 @@ function templateCardCoverRow(card: {
     return { coverColor: card.coverColor, coverImage: null };
   }
   return { coverColor: null, coverImage: null };
-}
-
-async function allocateUniqueCardShortLinkTx(
-  tx: Prisma.TransactionClient
-): Promise<string> {
-  for (let attempt = 0; attempt < 12; attempt++) {
-    const candidate = randomShortLink();
-    const taken = await tx.card.findUnique({
-      where: { shortLink: candidate },
-      select: { id: true },
-    });
-    if (!taken) {
-      return candidate;
-    }
-  }
-  throw new InternalServerErrorException(
-    "Could not allocate a unique card shortLink; try again."
-  );
-}
-
-function escapeText(text: string) {
-  return text
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
 }
 
 @Injectable()
@@ -298,7 +275,10 @@ export class BoardsService {
         OR: [{ id: boardKey }, { shortLink: boardKey }],
       },
       include: {
-        ...roadmapBoardRead(installed),
+        ...roadmapBoardRead(
+          installed,
+          installed && (await this.prisma.hasRoadmapSync())
+        ),
         lists: {
           where: { closed: false },
           orderBy: { pos: "asc" },
@@ -362,6 +342,18 @@ export class BoardsService {
     return board;
   }
 
+  async syncRoadmap(boardId: string, userId: string, input: SyncInput) {
+    if (!(await this.prisma.hasRoadmapSync())) {
+      throw new ConflictException(
+        "Sync needs the local 5.1 database migration. Apply it and retry."
+      );
+    }
+    return this.prisma.$transaction(
+      (tx) => syncRoadmap(tx, boardId, userId, input),
+      { timeout: 30_000 }
+    );
+  }
+
   async connectRoadmap(userId: string, input: ConnectionInput) {
     const {
       workspaceId,
@@ -400,6 +392,7 @@ export class BoardsService {
           );
           const board = await this.insertOrderedBoard(tx, row, input.lists);
           await tx.roadmapConnection.create({
+            select: { boardId: true },
             data: {
               boardId: board.id,
               workspaceId,

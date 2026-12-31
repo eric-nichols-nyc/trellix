@@ -16,7 +16,12 @@ import { CloudinaryService } from "../uploads/cloudinary.service";
 import { UsersService } from "../users/users.service";
 import { WorkspacesService } from "../workspaces/workspaces.service";
 import { BoardsService } from "./boards.service";
-import { roadmapConnectionSchema, roadmapTrial } from "./roadmap-connection";
+import {
+  roadmapConnectionSchema,
+  roadmapSyncSchema,
+  roadmapTrial,
+  type SyncInput,
+} from "./roadmap-connection";
 
 const workspaceId = randomUUID();
 const owner = randomUUID();
@@ -113,6 +118,29 @@ it("keeps the trial off by default and in hosted environments", () => {
     expect(roadmapTrial()).toBe(false);
   } finally {
     vi.unstubAllEnvs();
+  }
+});
+
+it("only accepts a bounded sync snapshot without owner, path or record overrides", () => {
+  const { filename, lists, revision } = fixture();
+  const input = {
+    filename,
+    lists,
+    revision,
+    baseRevision: revision,
+    baseSyncedAt: null,
+  };
+  expect(roadmapSyncSchema.parse(input)).toEqual(input);
+  for (const extra of [
+    { userId: owner },
+    { filename: "/tmp/private.md" },
+    { boardId: randomUUID() },
+    { baseRevision: "bad" },
+    { baseSyncedAt: "bad" },
+  ]) {
+    expect(roadmapSyncSchema.safeParse({ ...input, ...extra }).success).toBe(
+      false
+    );
   }
 });
 
@@ -334,5 +362,228 @@ describe.skipIf(!url)("connected board on disposable local PostgreSQL", () => {
       vi.stubEnv("VERCEL", undefined);
       vi.stubEnv("TRELLIX_ROADMAP_TRIAL", "1");
     }
+  });
+  function change(): SyncInput {
+    const { filename, revision, lists, focus } = fixture();
+    return {
+      filename,
+      baseRevision: revision,
+      baseSyncedAt: null,
+      revision: "b".repeat(64),
+      lists,
+      focus,
+    };
+  }
+
+  it("syncs the same records, repeated wording under different parents and new phases without losing owner data", async () => {
+    const { board, card, cards, group, item } = await connected();
+    const prior = await db.roadmapMapping.findMany({
+      where: { boardId: board.id },
+    });
+    await boards.updateForUser(board.id, owner, {
+      name: "Custom",
+      backgroundColor: "#123456",
+    });
+    await cards.updateForUser(card.id, owner, { coverColor: "#abcdef" });
+    await new CommentsService(db).createForUser(card.id, owner, {
+      text: "Keep me",
+    });
+    await cards.addAttachmentLinkForUser(
+      card.id,
+      owner,
+      "https://example.invalid/notes",
+      "Notes"
+    );
+    const input = change();
+    const feature = input.lists[0].cards[0];
+    feature.name = "1.1 — Rename";
+    feature.description = "<em>plain</em>";
+    const tasks = feature.checklists[0].items;
+    tasks[0].name = "Parent revised";
+    tasks[0].completed = true;
+    tasks.push(
+      { line: 8, name: "Second", completed: false, depth: 0 },
+      { line: 9, name: "Child", completed: false, depth: 1, parentLine: 8 }
+    );
+    input.lists.splice(1, 0, {
+      number: "2",
+      name: "Phase 2",
+      line: 10,
+      cards: [
+        {
+          line: 11,
+          number: "2.1",
+          name: "2.1 — New",
+          checklists: [{ name: "Checks", line: 12, items: [] }],
+        },
+      ],
+    });
+    input.focus = "2.1";
+    const result = await boards.syncRoadmap(board.id, owner, input);
+    expect(result).toMatchObject({ added: 5, focusChanged: true });
+    const read = () => boards.findOneForUser(board.id, owner);
+    const saved = await read();
+    expect(saved).toMatchObject({
+      name: "Custom",
+      backgroundColor: "#123456",
+      roadmap: {
+        revision: input.revision,
+        focus: "2.1",
+        syncedAt: result.syncedAt,
+      },
+    });
+    expect(saved.lists.map((l) => l.name)).toEqual([
+      "Phase 1",
+      "Phase 2",
+      "To Do Later",
+    ]);
+    expect(saved.lists[1].cards[0].shortLink).toBeTruthy();
+    expect(await cards.findOneForUser(card.id, owner)).toMatchObject({
+      name: feature.name,
+      description: "&lt;em&gt;plain&lt;/em&gt;",
+      shortLink: card.shortLink,
+      coverColor: "#abcdef",
+      comments: [{ text: "Keep me" }],
+      attachments: [{ name: "Notes" }],
+    });
+    const savedGroup = saved.lists[0].cards[0].checklists[0];
+    expect(savedGroup.id).toBe(group.id);
+    expect(savedGroup.items[0]).toMatchObject({
+      id: item.id,
+      name: "Parent revised",
+      completed: true,
+    });
+    const child = savedGroup.items[4];
+    expect(child.completed).toBe(false);
+    const sync = async (revision: string) => {
+      input.baseRevision = input.revision;
+      input.baseSyncedAt = result.syncedAt.toISOString();
+      input.revision = revision.repeat(64);
+      const next = await boards.syncRoadmap(board.id, owner, input);
+      result.syncedAt = next.syncedAt;
+      return next;
+    };
+    expect(await sync("b")).toMatchObject({
+      added: 0,
+      updated: 0,
+      focusChanged: false,
+    });
+    expect((await read()).lists).toEqual(saved.lists);
+    for (const [digest, completed] of [
+      ["c", true],
+      ["d", false],
+    ] as const) {
+      tasks[4].completed = completed;
+      expect(await sync(digest)).toMatchObject({ added: 0, updated: 1 });
+      const items = (await read()).lists[0].cards[0].checklists[0].items;
+      expect(items[1].completed).toBe(true);
+      expect(items[4]).toMatchObject({ id: child.id, completed });
+    }
+    const after = await db.roadmapMapping.findMany({
+      where: { boardId: board.id },
+    });
+    expect(after).toHaveLength(prior.length + 5);
+    expect(after).toEqual(expect.arrayContaining(prior));
+  });
+
+  it("tracks shifted lines by matched parent and rejects reparenting or ambiguous renames", async () => {
+    const { board, group } = await connected();
+    const input = change();
+    const tasks = input.lists[0].cards[0].checklists[0].items;
+    for (const task of tasks) {
+      task.line += 4;
+      if (task.parentLine) {
+        task.parentLine += 4;
+      }
+    }
+    tasks.unshift({ line: 5, depth: 0, name: "First", completed: false });
+    const { syncedAt } = await boards.syncRoadmap(board.id, owner, input);
+    const after = await boards.findOneForUser(board.id, owner);
+    const items = after.lists[0].cards[0].checklists[0].items;
+    expect(items.slice(1).map((row) => row.id)).toEqual(
+      group.items.map((row) => row.id)
+    );
+    const child = await db.roadmapMapping.findUniqueOrThrow({
+      where: { itemId: items[2].id },
+    });
+    expect(child).toMatchObject({ line: 10, parentLine: 9, depth: 1 });
+    input.baseRevision = input.revision;
+    input.baseSyncedAt = syncedAt.toISOString();
+    input.revision = "c".repeat(64);
+    tasks[1].name = "Parent one";
+    tasks.push({ line: 12, depth: 0, name: "Parent two", completed: false });
+    await expect(boards.syncRoadmap(board.id, owner, input)).rejects.toThrow(
+      "Parent"
+    );
+    tasks.pop();
+    tasks[1].name = "Parent";
+    tasks[2].depth = 0;
+    tasks[2].parentLine = undefined;
+    tasks[3].depth = 1;
+    await expect(boards.syncRoadmap(board.id, owner, input)).rejects.toThrow(
+      "Child"
+    );
+    expect(await boards.findOneForUser(board.id, owner)).toEqual(after);
+  });
+
+  it("rejects uncertain or unauthorized revisions without partial updates", async () => {
+    const { board } = await connected();
+    const sync = (body: SyncInput) => boards.syncRoadmap(board.id, owner, body);
+    await expect(
+      boards.syncRoadmap(board.id, randomUUID(), change())
+    ).rejects.toThrow(NotFoundException);
+    await expect(sync({ ...change(), filename: "Other.md" })).rejects.toThrow(
+      "original"
+    );
+    await expect(sync({ ...change(), focus: "9.9" })).rejects.toThrow("9.9");
+    const input = change();
+    const phase = input.lists[0];
+    phase.name = "New phase name";
+    const tasks = phase.cards[0].checklists[0].items;
+    tasks.push({ ...tasks[0], line: 8 });
+    await expect(sync(input)).rejects.toThrow("Duplicate “Parent");
+    tasks.pop();
+    tasks[2].name = "Unrelated work";
+    await expect(sync(input)).rejects.toThrow("Deep");
+    tasks.pop();
+    await expect(sync(input)).rejects.toThrow("Deep");
+    phase.cards.push({ ...phase.cards[0] });
+    await expect(sync(input)).rejects.toThrow("Duplicate “1.1");
+    phase.cards = [];
+    await expect(sync(input)).rejects.toThrow("1.1");
+    expect(await boards.findOneForUser(board.id, owner)).toEqual(board);
+  });
+
+  it("rolls back a late write failure including revision and timestamp, then retries", async () => {
+    const { board } = await connected();
+    const input = change();
+    input.lists[0].cards[0].name = "Rename";
+    const items = input.lists[0].cards[0].checklists[0].items;
+    items.push({ name: "bad\0child", line: 8, depth: 0, completed: false });
+    await expect(boards.syncRoadmap(board.id, owner, input)).rejects.toThrow();
+    expect(await boards.findOneForUser(board.id, owner)).toEqual(board);
+    items[3].name = "Added";
+    expect(await boards.syncRoadmap(board.id, owner, input)).toMatchObject({
+      added: 1,
+      updated: 1,
+    });
+  });
+
+  it("commits just one concurrent edit and blocks stale retries", async () => {
+    const { board } = await connected();
+    const first = change();
+    const second = change();
+    second.revision = "c".repeat(64);
+    first.lists[0].name = "First";
+    second.lists[0].name = "Second";
+    const sync = (input: SyncInput) =>
+      boards.syncRoadmap(board.id, owner, input);
+    const results = await Promise.allSettled([sync(first), sync(second)]);
+    expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+    const winner = results[0].status === "fulfilled" ? first : second;
+    const saved = await boards.findOneForUser(board.id, owner);
+    expect(saved.lists[0].name).toBe(winner.lists[0].name);
+    expect(saved.roadmap?.revision).toBe(winner.revision);
+    await expect(sync(first)).rejects.toThrow("Reload");
   });
 });

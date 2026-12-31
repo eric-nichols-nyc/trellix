@@ -6,16 +6,15 @@ Check off each task when you can demonstrate its outcome. Keep feature numbers s
 
 ## Current Focus
 
-**Current focus — 5.1 Manual synchronization**
+**Current focus — 6.1 Progress calculations**
 
-**Next in [5.1](#51--manual-synchronization).** Edit the active worktree’s `trellix-phase-3/Roadmap.md` externally. Verify that the saved board changes only when the owner clicks **Sync Roadmap**. Keep testing on isolated data.
+**Next in [6.1](#61--progress-calculations).** Show overall progress, phase counts and card progress from the saved board. Verify that independent parent and child tasks count once and deferred work stays out of active totals.
 
 **MVP 1.** Connect one roadmap, work in Codex or Cursor, then click **Sync Roadmap** to see current focus and progress on the same board. Keep the file read-only in Trellix. Ordinary boards and one-time copies stay editable.
 
 | Milestone | What to demonstrate |
 | --- | --- |
-| Already verified | 1.4 is live. The owner signed in and reopened both original boards. Local checks passed for 4.1–4.4, including paste, preview, editable import and connected board creation and protection. |
-| [5.1](#51--manual-synchronization) | Apply a clear change on request. Preserve the last good board on failure. |
+| Already verified | 1.4 is live. The owner signed in and reopened both original boards. Local checks passed for 4.1–4.4 and [5.1](#51--manual-synchronization), including manual sync and recovery on disposable data. |
 | [6.1](#61--progress-calculations) and 6.2 | Show progress and explicit current focus. |
 | [7.1](#71--integrated-regression-suite) and [7.2](#72--deployment-and-release-review) | Verify the [personal workflow](PRD.md#15-version-1-success-criteria), then use it before adding more features. |
 
@@ -640,7 +639,7 @@ Use one connected board per project with one active file. The [connection flow](
 
 The active worktree roadmap produced nine ordered lists, 41 cards, 352 active tasks and 56 deferred tasks. The saved descriptions, checklist names, ordering, state and mappings matched the preview projection. The file bytes stayed unchanged. A three-level example retained its original parents and collapsed into two visible levels. [Database tests](apps/api/src/boards/roadmap-connection.spec.ts) verified ownership, racing requests, retry after a lost response, changed payload rejection, separate identities for identical files and rollback on child failure.
 
-**Trial only.** Follow the [local setup](Architecture.md#connecting-a-roadmap-43) on isolated data. Connected content is read-only. Manual sync is planned for 5.1.
+**Trial only.** Follow the [local setup](Architecture.md#connecting-a-roadmap-43) on isolated data. Connected content is read-only. Manual sync requires the [5.1 migration](apps/api/prisma/migrations/20270103000000_roadmap_sync/migration.sql).
 
 ### 4.4 — Enforce connected editing rules
 
@@ -665,30 +664,34 @@ The active worktree roadmap produced nine ordered lists, 41 cards, 352 active ta
 
 ## Phase 5 — Manually sync changes from Markdown to Trellix
 
-After 4.3 and 4.4, implement [one-way sync](PRD.md#108-manual-synchronization). The browser reads a single file only on request. Trellix never asks for write permission.
+Use [one-way sync](PRD.md#108-manual-synchronization) on connected boards. The browser reads a single file only on request. Trellix never asks for write permission.
 
 ### 5.1 — Manual synchronization
 
 #### Read on request
 
-- [ ] Edit the roadmap externally. Verify that the board changes only after **Sync Roadmap**.
-- [ ] If access was lost, request read permission or reselect and confirm the original file. Reconnecting alone leaves the board unchanged.
+- [x] Edit the roadmap externally. Verify that the board changes only after **Sync Roadmap**.
+- [x] If access was lost, request read permission or reselect and confirm the original file. Reconnecting alone leaves the board unchanged.
 
 #### Apply clear changes
 
-- [ ] Match mapped content using stable IDs and unique feature numbers. Apply additions, clear text edits, same-number renames, checkbox changes and current focus together.
-- [ ] Preserve the board name, record IDs, comments, attachments and appearance. Verify repeated sync adds no duplicates.
-- [ ] Show a brief status, summary and last successful sync time.
+- [x] Match mapped content using stable IDs and unique feature numbers. Apply additions, clear text edits, same-number renames, checkbox changes and current focus together.
+- [x] Preserve the board name, record IDs, comments, attachments and appearance. Verify repeated sync adds no duplicates.
+- [x] Show a brief status, summary and last successful sync time.
 
 #### Keep the last good board
 
-- [ ] Stop the whole sync on a removal, ambiguous match, stale revision or malformed file. Explain the affected item and how to retry.
-- [ ] Simulate cancellation, an unreadable file and a failed database write. Verify no partial changes, archival or data loss.
+- [x] Stop the whole sync on a removal, ambiguous match, stale revision or malformed file. Explain the affected item and how to retry.
+- [x] Simulate cancellation, an unreadable file and a failed database write. Verify no partial changes, archival or data loss.
 
 #### Verify one-way synchronization
 
-- [ ] Add a task, check and uncheck it externally, then sync after each edit. Verify the matching item, counts and unchanged source bytes after reload.
-- [ ] Test duplicate wording, concurrent edits and retry after failure with read permission alone.
+- [x] Add a task, check and uncheck it externally, then sync after each edit. Verify the matching item, counts and unchanged source bytes after reload.
+- [x] Test duplicate wording, concurrent edits and retry after failure with read permission alone.
+
+**5.1 verification.** Chromium used a test picker with a real browser file handle, local Next and Nest, and disposable PostgreSQL. Opening and reloading the board performed zero file reads. External edits appeared only after **Sync Roadmap**. A rename, focus change and new task persisted. Checking and unchecking the new task showed 2/3, 3/3 and 2/3 with the same IDs after reload. The source bytes, board name, comment and attachment were preserved. Cancellation, denied access, reconnection, malformed input and a removal left the saved content unchanged. A separate sync applied the corrected file.
+
+[Browser logic tests](apps/app/__tests__/sync-roadmap.test.ts) checked the final reread, error messages and read-only access. [Database tests](apps/api/src/boards/roadmap-connection.spec.ts) covered duplicate wording, shifted lines, owner data, concurrent requests, rollback and retry. Local HTTP checks rejected missing credentials, the wrong origin, another owner, forged fields and a stale revision. A copy of this worktree’s roadmap started with nine lists, 41 cards and 408 tasks. Adding, checking, unchecking and repeating a sync preserved all existing card and task IDs.
 
 ### 5.2 — Archive and reconcile removed content
 

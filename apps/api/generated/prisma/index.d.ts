@@ -14063,6 +14063,7 @@ export namespace Prisma {
     revision: string | null
     requestHash: string | null
     focus: string | null
+    syncedAt: Date | null
     createdAt: Date | null
   }
 
@@ -14074,6 +14075,7 @@ export namespace Prisma {
     revision: string | null
     requestHash: string | null
     focus: string | null
+    syncedAt: Date | null
     createdAt: Date | null
   }
 
@@ -14085,6 +14087,7 @@ export namespace Prisma {
     revision: number
     requestHash: number
     focus: number
+    syncedAt: number
     createdAt: number
     _all: number
   }
@@ -14098,6 +14101,7 @@ export namespace Prisma {
     revision?: true
     requestHash?: true
     focus?: true
+    syncedAt?: true
     createdAt?: true
   }
 
@@ -14109,6 +14113,7 @@ export namespace Prisma {
     revision?: true
     requestHash?: true
     focus?: true
+    syncedAt?: true
     createdAt?: true
   }
 
@@ -14120,6 +14125,7 @@ export namespace Prisma {
     revision?: true
     requestHash?: true
     focus?: true
+    syncedAt?: true
     createdAt?: true
     _all?: true
   }
@@ -14204,6 +14210,7 @@ export namespace Prisma {
     revision: string
     requestHash: string
     focus: string | null
+    syncedAt: Date | null
     createdAt: Date
     _count: RoadmapConnectionCountAggregateOutputType | null
     _min: RoadmapConnectionMinAggregateOutputType | null
@@ -14232,6 +14239,7 @@ export namespace Prisma {
     revision?: boolean
     requestHash?: boolean
     focus?: boolean
+    syncedAt?: boolean
     createdAt?: boolean
     board?: boolean | BoardDefaultArgs<ExtArgs>
     mappings?: boolean | RoadmapConnection$mappingsArgs<ExtArgs>
@@ -14246,6 +14254,7 @@ export namespace Prisma {
     revision?: boolean
     requestHash?: boolean
     focus?: boolean
+    syncedAt?: boolean
     createdAt?: boolean
     board?: boolean | BoardDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["roadmapConnection"]>
@@ -14258,6 +14267,7 @@ export namespace Prisma {
     revision?: boolean
     requestHash?: boolean
     focus?: boolean
+    syncedAt?: boolean
     createdAt?: boolean
     board?: boolean | BoardDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["roadmapConnection"]>
@@ -14270,10 +14280,11 @@ export namespace Prisma {
     revision?: boolean
     requestHash?: boolean
     focus?: boolean
+    syncedAt?: boolean
     createdAt?: boolean
   }
 
-  export type RoadmapConnectionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"boardId" | "workspaceId" | "sourceId" | "filename" | "revision" | "requestHash" | "focus" | "createdAt", ExtArgs["result"]["roadmapConnection"]>
+  export type RoadmapConnectionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"boardId" | "workspaceId" | "sourceId" | "filename" | "revision" | "requestHash" | "focus" | "syncedAt" | "createdAt", ExtArgs["result"]["roadmapConnection"]>
   export type RoadmapConnectionInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     board?: boolean | BoardDefaultArgs<ExtArgs>
     mappings?: boolean | RoadmapConnection$mappingsArgs<ExtArgs>
@@ -14300,6 +14311,7 @@ export namespace Prisma {
       revision: string
       requestHash: string
       focus: string | null
+      syncedAt: Date | null
       createdAt: Date
     }, ExtArgs["result"]["roadmapConnection"]>
     composites: {}
@@ -14733,6 +14745,7 @@ export namespace Prisma {
     readonly revision: FieldRef<"RoadmapConnection", 'String'>
     readonly requestHash: FieldRef<"RoadmapConnection", 'String'>
     readonly focus: FieldRef<"RoadmapConnection", 'String'>
+    readonly syncedAt: FieldRef<"RoadmapConnection", 'DateTime'>
     readonly createdAt: FieldRef<"RoadmapConnection", 'DateTime'>
   }
     
@@ -16622,6 +16635,7 @@ export namespace Prisma {
     revision: 'revision',
     requestHash: 'requestHash',
     focus: 'focus',
+    syncedAt: 'syncedAt',
     createdAt: 'createdAt'
   };
 
@@ -17560,6 +17574,7 @@ export namespace Prisma {
     revision?: StringFilter<"RoadmapConnection"> | string
     requestHash?: StringFilter<"RoadmapConnection"> | string
     focus?: StringNullableFilter<"RoadmapConnection"> | string | null
+    syncedAt?: DateTimeNullableFilter<"RoadmapConnection"> | Date | string | null
     createdAt?: DateTimeFilter<"RoadmapConnection"> | Date | string
     board?: XOR<BoardScalarRelationFilter, BoardWhereInput>
     mappings?: RoadmapMappingListRelationFilter
@@ -17573,6 +17588,7 @@ export namespace Prisma {
     revision?: SortOrder
     requestHash?: SortOrder
     focus?: SortOrderInput | SortOrder
+    syncedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     board?: BoardOrderByWithRelationInput
     mappings?: RoadmapMappingOrderByRelationAggregateInput
@@ -17590,6 +17606,7 @@ export namespace Prisma {
     revision?: StringFilter<"RoadmapConnection"> | string
     requestHash?: StringFilter<"RoadmapConnection"> | string
     focus?: StringNullableFilter<"RoadmapConnection"> | string | null
+    syncedAt?: DateTimeNullableFilter<"RoadmapConnection"> | Date | string | null
     createdAt?: DateTimeFilter<"RoadmapConnection"> | Date | string
     board?: XOR<BoardScalarRelationFilter, BoardWhereInput>
     mappings?: RoadmapMappingListRelationFilter
@@ -17603,6 +17620,7 @@ export namespace Prisma {
     revision?: SortOrder
     requestHash?: SortOrder
     focus?: SortOrderInput | SortOrder
+    syncedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     _count?: RoadmapConnectionCountOrderByAggregateInput
     _max?: RoadmapConnectionMaxOrderByAggregateInput
@@ -17620,6 +17638,7 @@ export namespace Prisma {
     revision?: StringWithAggregatesFilter<"RoadmapConnection"> | string
     requestHash?: StringWithAggregatesFilter<"RoadmapConnection"> | string
     focus?: StringNullableWithAggregatesFilter<"RoadmapConnection"> | string | null
+    syncedAt?: DateTimeNullableWithAggregatesFilter<"RoadmapConnection"> | Date | string | null
     createdAt?: DateTimeWithAggregatesFilter<"RoadmapConnection"> | Date | string
   }
 
@@ -18583,6 +18602,7 @@ export namespace Prisma {
     revision: string
     requestHash: string
     focus?: string | null
+    syncedAt?: Date | string | null
     createdAt?: Date | string
     board: BoardCreateNestedOneWithoutRoadmapInput
     mappings?: RoadmapMappingCreateNestedManyWithoutConnectionInput
@@ -18596,6 +18616,7 @@ export namespace Prisma {
     revision: string
     requestHash: string
     focus?: string | null
+    syncedAt?: Date | string | null
     createdAt?: Date | string
     mappings?: RoadmapMappingUncheckedCreateNestedManyWithoutConnectionInput
   }
@@ -18607,6 +18628,7 @@ export namespace Prisma {
     revision?: StringFieldUpdateOperationsInput | string
     requestHash?: StringFieldUpdateOperationsInput | string
     focus?: NullableStringFieldUpdateOperationsInput | string | null
+    syncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     board?: BoardUpdateOneRequiredWithoutRoadmapNestedInput
     mappings?: RoadmapMappingUpdateManyWithoutConnectionNestedInput
@@ -18620,6 +18642,7 @@ export namespace Prisma {
     revision?: StringFieldUpdateOperationsInput | string
     requestHash?: StringFieldUpdateOperationsInput | string
     focus?: NullableStringFieldUpdateOperationsInput | string | null
+    syncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     mappings?: RoadmapMappingUncheckedUpdateManyWithoutConnectionNestedInput
   }
@@ -18632,6 +18655,7 @@ export namespace Prisma {
     revision: string
     requestHash: string
     focus?: string | null
+    syncedAt?: Date | string | null
     createdAt?: Date | string
   }
 
@@ -18642,6 +18666,7 @@ export namespace Prisma {
     revision?: StringFieldUpdateOperationsInput | string
     requestHash?: StringFieldUpdateOperationsInput | string
     focus?: NullableStringFieldUpdateOperationsInput | string | null
+    syncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -18653,6 +18678,7 @@ export namespace Prisma {
     revision?: StringFieldUpdateOperationsInput | string
     requestHash?: StringFieldUpdateOperationsInput | string
     focus?: NullableStringFieldUpdateOperationsInput | string | null
+    syncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -19529,6 +19555,7 @@ export namespace Prisma {
     revision?: SortOrder
     requestHash?: SortOrder
     focus?: SortOrder
+    syncedAt?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -19540,6 +19567,7 @@ export namespace Prisma {
     revision?: SortOrder
     requestHash?: SortOrder
     focus?: SortOrder
+    syncedAt?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -19551,6 +19579,7 @@ export namespace Prisma {
     revision?: SortOrder
     requestHash?: SortOrder
     focus?: SortOrder
+    syncedAt?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -21678,6 +21707,7 @@ export namespace Prisma {
     revision: string
     requestHash: string
     focus?: string | null
+    syncedAt?: Date | string | null
     createdAt?: Date | string
     mappings?: RoadmapMappingCreateNestedManyWithoutConnectionInput
   }
@@ -21689,6 +21719,7 @@ export namespace Prisma {
     revision: string
     requestHash: string
     focus?: string | null
+    syncedAt?: Date | string | null
     createdAt?: Date | string
     mappings?: RoadmapMappingUncheckedCreateNestedManyWithoutConnectionInput
   }
@@ -21886,6 +21917,7 @@ export namespace Prisma {
     revision?: StringFieldUpdateOperationsInput | string
     requestHash?: StringFieldUpdateOperationsInput | string
     focus?: NullableStringFieldUpdateOperationsInput | string | null
+    syncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     mappings?: RoadmapMappingUpdateManyWithoutConnectionNestedInput
   }
@@ -21897,6 +21929,7 @@ export namespace Prisma {
     revision?: StringFieldUpdateOperationsInput | string
     requestHash?: StringFieldUpdateOperationsInput | string
     focus?: NullableStringFieldUpdateOperationsInput | string | null
+    syncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     mappings?: RoadmapMappingUncheckedUpdateManyWithoutConnectionNestedInput
   }
@@ -23809,6 +23842,7 @@ export namespace Prisma {
     revision: string
     requestHash: string
     focus?: string | null
+    syncedAt?: Date | string | null
     createdAt?: Date | string
     board: BoardCreateNestedOneWithoutRoadmapInput
   }
@@ -23821,6 +23855,7 @@ export namespace Prisma {
     revision: string
     requestHash: string
     focus?: string | null
+    syncedAt?: Date | string | null
     createdAt?: Date | string
   }
 
@@ -23965,6 +24000,7 @@ export namespace Prisma {
     revision?: StringFieldUpdateOperationsInput | string
     requestHash?: StringFieldUpdateOperationsInput | string
     focus?: NullableStringFieldUpdateOperationsInput | string | null
+    syncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     board?: BoardUpdateOneRequiredWithoutRoadmapNestedInput
   }
@@ -23977,6 +24013,7 @@ export namespace Prisma {
     revision?: StringFieldUpdateOperationsInput | string
     requestHash?: StringFieldUpdateOperationsInput | string
     focus?: NullableStringFieldUpdateOperationsInput | string | null
+    syncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 

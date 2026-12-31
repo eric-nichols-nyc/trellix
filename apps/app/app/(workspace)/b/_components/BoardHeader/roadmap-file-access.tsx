@@ -10,13 +10,20 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@repo/design-system/components/ui/dialog";
-import { LockKeyhole } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { LockKeyhole, RefreshCw } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { chooseLocalRoadmap } from "@/lib/roadmaps/local-roadmap";
 import { parseRoadmap } from "@/lib/roadmaps/parse-roadmap";
 import { restoreAccess, revision } from "@/lib/roadmaps/roadmap-access";
+import { syncFromFile, syncSummary } from "@/lib/roadmaps/sync-roadmap";
+import { toast } from "@/lib/toast";
 import type { BoardDetail } from "@/types/board-detail";
-import { useRoadmapOrigin } from "../../../_components/workspace-shell-context";
+import {
+  useRoadmapOrigin,
+  useRoadmapTrial,
+} from "../../../_components/workspace-shell-context";
 
 type Props = {
   ownerId: string;
@@ -32,13 +39,70 @@ export function RoadmapFileAccess({
   roadmap,
 }: Props) {
   const origin = useRoadmapOrigin();
+  const trial = useRoadmapTrial();
+  const [open, setOpen] = useState(false);
+  const [syncing, setSyncing] = useState(false);
+  const router = useRouter();
+  const client = useQueryClient();
   const [choice, setChoice] = useState<{
     handle: FileSystemFileHandle;
     title: string;
     changed: boolean;
   }>();
+  const [problem, setProblem] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+
+  async function sync() {
+    if (!(trial && origin) || syncing) {
+      return;
+    }
+    const id = `roadmap-sync-${boardId}`;
+    toast.dismiss(id);
+    setSyncing(true);
+    try {
+      const result = await syncFromFile(
+        origin,
+        { ownerId, workspaceId, boardId },
+        roadmap
+      );
+      if (result.status === "restore") {
+        setMessage(
+          "Trellix couldn’t read the saved file. Choose the original roadmap and confirm it, then click Sync Roadmap again."
+        );
+        setOpen(true);
+        return;
+      }
+      // Both the short link and UUID can have their own cached copy.
+      try {
+        await client.invalidateQueries(
+          {
+            queryKey: ["board", "detail"],
+            predicate: ({ state: { data } }) =>
+              !!data &&
+              typeof data === "object" &&
+              "id" in data &&
+              data.id === boardId,
+          },
+          { throwOnError: true }
+        );
+        router.refresh();
+      } catch {
+        toast.error("Sync saved. Reload the board to see the changes.", { id });
+        return;
+      }
+      toast.success(syncSummary(result), { id });
+    } catch (error) {
+      setProblem(
+        error instanceof Error && !(error instanceof TypeError)
+          ? error.message
+          : "Could not confirm sync. Check the local API, reload the board and retry."
+      );
+      setOpen(true);
+    } finally {
+      setSyncing(false);
+    }
+  }
 
   async function select() {
     setMessage("");
@@ -85,7 +149,11 @@ export function RoadmapFileAccess({
         boardId,
         handle: choice.handle,
       });
-      setMessage("File access restored. The saved board is unchanged.");
+      setMessage(
+        trial
+          ? "File access restored. The board is unchanged. Click Sync Roadmap to update it."
+          : "File access restored. The saved board is unchanged."
+      );
     } catch (e) {
       setMessage(
         e instanceof Error && !(e instanceof DOMException)
@@ -100,58 +168,116 @@ export function RoadmapFileAccess({
 
   const restore = choice ? confirm : select;
   return (
-    <Dialog
-      onOpenChange={() => {
-        setChoice(undefined);
-        setMessage("");
-      }}
-    >
-      <DialogTrigger asChild>
-        <Button
-          className="min-w-0 max-w-[60%] text-white sm:max-w-[38%] hover:bg-white/15 hover:text-white"
-          size="sm"
-          title={roadmap.filename}
-          variant="ghost"
-        >
-          <LockKeyhole aria-hidden />
-          <span className="truncate">{roadmap.filename}</span>
-          <span className="text-xs">Read-only</span>
-        </Button>
-      </DialogTrigger>
-      <DialogContent
-        className="dark bg-card text-card-foreground"
-        showCloseButton={false}
+    <>
+      <Dialog
+        onOpenChange={(next) => {
+          if (busy) {
+            return;
+          }
+          setOpen(next);
+          setProblem("");
+          setChoice(undefined);
+          setMessage("");
+        }}
+        open={open}
       >
-        <DialogTitle className="wrap-anywhere">{roadmap.filename}</DialogTitle>
-        <DialogDescription>
-          Edit lists, cards and tasks in the Markdown file. You can still rename
-          this board, change its appearance, comment and add attachments.
-          {origin !== undefined &&
-            " Restoring file access won’t update the board."}
-        </DialogDescription>
-        {choice !== undefined && (
-          <p className="wrap-anywhere text-sm">
-            {choice.title} ·{" "}
-            {choice.changed
-              ? "Contents have changed."
-              : "Contents match the saved revision."}{" "}
-            Confirm this is the original file.
-          </p>
-        )}
-        {message.length > 0 && <output className="text-sm">{message}</output>}
-        <DialogFooter>
-          <DialogClose asChild>
-            <Button disabled={busy} variant="outline">
-              Close
-            </Button>
-          </DialogClose>
-          {origin !== undefined && (
-            <Button disabled={busy} onClick={restore}>
-              {choice ? "Confirm original file" : "Restore file access"}
-            </Button>
+        <DialogTrigger asChild>
+          <Button
+            className="min-w-0 max-w-[60%] text-white sm:max-w-[38%] hover:bg-white/15 hover:text-white"
+            disabled={syncing}
+            size="sm"
+            title={roadmap.filename}
+            variant="ghost"
+          >
+            <LockKeyhole aria-hidden />
+            <span className="truncate">{roadmap.filename}</span>
+            <span className="text-xs">Read-only</span>
+          </Button>
+        </DialogTrigger>
+        <DialogContent
+          className="dark bg-card text-card-foreground"
+          showCloseButton={false}
+        >
+          <DialogTitle className="wrap-anywhere">
+            {problem ? "Sync stopped" : roadmap.filename}
+          </DialogTitle>
+          <DialogDescription className="wrap-anywhere">
+            {problem || (
+              <>
+                Edit lists, cards and tasks in the Markdown file. You can still
+                rename this board, change its appearance, comment and add
+                attachments.
+                {origin !== undefined &&
+                  " Restoring file access won’t update the board."}
+              </>
+            )}
+          </DialogDescription>
+          {!!roadmap.syncedAt && (
+            <p className="text-sm">
+              Last synced {new Date(roadmap.syncedAt).toLocaleString()}
+            </p>
           )}
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+          {choice !== undefined && (
+            <p className="wrap-anywhere text-sm">
+              {choice.title} ·{" "}
+              {choice.changed
+                ? "Contents have changed."
+                : "Contents match the saved revision."}{" "}
+              Confirm this is the original file.
+            </p>
+          )}
+          {message.length > 0 && <output className="text-sm">{message}</output>}
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button disabled={busy} variant="outline">
+                Close
+              </Button>
+            </DialogClose>
+            {!problem && origin !== undefined && (
+              <Button disabled={busy} onClick={restore}>
+                {choice ? "Confirm original file" : "Restore file access"}
+              </Button>
+            )}
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      {trial === true && origin !== undefined && (
+        <div className="flex min-w-0 flex-col items-start gap-0.5 max-sm:order-last max-sm:w-full max-sm:flex-row max-sm:items-center max-sm:gap-3">
+          <Button
+            aria-busy={syncing}
+            disabled={syncing}
+            onClick={sync}
+            size="sm"
+            variant="secondary"
+          >
+            <RefreshCw
+              aria-hidden
+              className={syncing ? "motion-safe:animate-spin" : ""}
+            />
+            {syncing ? "Syncing…" : "Sync Roadmap"}
+          </Button>
+          <span aria-live="polite" className="text-xs text-white/90">
+            {roadmap.syncedAt ? (
+              <time dateTime={roadmap.syncedAt} suppressHydrationWarning>
+                Synced{" "}
+                {new Date(roadmap.syncedAt).toLocaleString(undefined, {
+                  month: "short",
+                  day: "numeric",
+                  hour: "numeric",
+                  minute: "2-digit",
+                })}
+              </time>
+            ) : (
+              "Not synced yet"
+            )}
+            {!!roadmap.focus && (
+              <span className="ml-1 whitespace-nowrap max-sm:ml-0 max-sm:block">
+                <span className="max-sm:hidden">· </span>Focus {roadmap.focus}
+              </span>
+            )}
+          </span>
+        </div>
+      )}
+    </>
   );
 }

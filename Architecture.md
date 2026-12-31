@@ -112,7 +112,7 @@ The global validation pipe rejects extra DTO fields. [The Zod pipe](apps/api/src
 | Multiple checklists | **Verified.** Both detail reads preserve group and item order. The dialog saves ordinary checklist edits and the board aggregates item totals across groups. See [Phase 2 evidence](Roadmap.md#24--card-context-and-recovery). |
 | Descriptions, comments, attachments, covers and dates | **Verified with fixtures.** [CardRichText](apps/app/app/%28workspace%29/c/_components/card-rich-text.tsx) uses DOMPurify with an allowlist of formatting and HTTP(S) links. File links validate protocols before rendering. Upload failures refresh the attachment list. Cloudinary was simulated. Attachment editing and removal remain incomplete. |
 | Labels, assignees and appearance | **Partial.** Relations exist. [Quick add](apps/app/app/%28workspace%29/c/_components/CardBackQuickAdd/card-back-quickadd.tsx) does not provide full management. Verify allowed assignees and narrow exposed relation fields. Background selection works at creation in source. [Change background](apps/app/app/%28workspace%29/b/_components/BoardMenuPopover/change-background-menu-button.tsx) has no action. |
-| Markdown boards | **Partial.** [4.2.2](Roadmap.md#42--parse-and-preview) verified local paste, file preview and editable copies on disposable data. Connected mappings, sync and saved roadmap progress remain open. AI planning is deferred. |
+| Markdown boards | **Partial.** [4.2.2](Roadmap.md#42--parse-and-preview) verified local paste, file preview and editable copies on disposable data. Connected boards and manual sync passed on disposable data. Saved roadmap progress remains open. AI planning is deferred. |
 | Product polish | **Debt.** The root README still introduces next-forge. [The wordmark](apps/app/app/%28marketing%29/_components/brand-wordmark.tsx) defaults to Trellnode. Separate copy cleanup from renaming internal symbols. |
 
 ## Baseline and modernization
@@ -191,7 +191,7 @@ The [template schema](apps/api/src/boards/templates/board-template.schema.ts) bo
 | Board storage | Durable state and invariants |
 | --- | --- |
 | Ordinary boards | Keep existing rows editable by default. Resolve connected status from an optional one-to-one connection. Add a revision for conflicting content edits or compare a server-computed snapshot of affected rows inside a transaction. A board's timestamp alone cannot detect a child edit. |
-| RoadmapConnection | One row per board with a workspace-scoped source UUID, filename, byte digest, request hash and optional focus number. Permission and the handle stay on the device. Sync time and status belong to 5.1. |
+| RoadmapConnection | One row per board with a workspace-scoped source UUID, filename, byte digest, request hash and optional focus number. Permission and the handle stay on the device. The nullable `syncedAt` records the last successful manual sync. |
 | Roadmap mappings | Each mapping references exactly one list, card, checklist or item. The target stores position and content. Mappings retain the source line, number, deferred status, task depth and parent line for this revision. |
 
 **Editing protections (4.4).** The [API](apps/api/src/boards/roadmap-connection.ts) checks the saved board connection on board and card reads, including direct links. A connected board gets all its lists and cards from the roadmap. The same rule covers empty checklists, deferred tasks and new items. Nest limits structural writes to ordinary boards owned by the caller. This covers membership, ordering, edits, completion, moves, archiving and deletion. Workspace and account deletion lock the parent and reject cascades that would remove a connected board.
@@ -234,7 +234,7 @@ Visit `http://localhost:3006/roadmap-file` and use **Choose file** or paste Mark
 
 **Remembering a connection (4.3).** After the API commits, the [browser](apps/app/lib/roadmaps/roadmap-access.ts) stores a read-only file handle in IndexedDB under owner, workspace and board ID on the local app origin. Pasting, a one-time import and cancelling never store a handle. The API receives no handle or local path.
 
-Opening a board reads the database only. Select the [filename in the header](apps/app/app/%28workspace%29/b/_components/BoardHeader/roadmap-file-access.tsx) to restore access if the browser lost permission, local storage was cleared or remembering the handle failed. Confirm the original file before storing the handle again. This does not update the board. Manual sync follows in 5.1.
+Opening a board reads the database only. Select the [filename in the header](apps/app/app/%28workspace%29/b/_components/BoardHeader/roadmap-file-access.tsx) to restore access if the browser lost permission, local storage was cleared or remembering the handle failed. Confirm the original file before storing the handle again. Restoring access leaves the board unchanged. Click **Sync Roadmap** separately to apply edits.
 
 If a known handle points to another file, stop. Without the old handle, a name or digest cannot prove file identity. Explain any revision difference and require the owner's confirmation of the original source. Never create another board during recovery. Worktree switching and source labels are deferred.
 
@@ -271,11 +271,11 @@ Chrome rejected a second exclusive writable stream with `NoModificationAllowedEr
 
 **MVP 1 release target.** Gate all Markdown entry points in Next.js and NestJS on local mode, including paste and one-time import. Serve saved boards through the usual owner-scoped board endpoints in both environments. Hosted views use the last saved state and retain connected editing restrictions. Version 2 may allow hosted one-time imports after a separate review.
 
-**MVP 1 save modes.** A one-time import creates an ordinary board after workspace authorization and server validation. Reuse the ordered board transaction and retry protections without retaining a file handle, sync metadata or raw Markdown. A connected board instead requires a readable source and persists its mappings with the board. Connected boards protect roadmap content (4.4). Manual sync is planned for 5.1. Preview alone writes nothing.
+**MVP 1 save modes.** A one-time import creates an ordinary board after workspace authorization and server validation. Reuse the ordered board transaction and retry protections without retaining a file handle, sync metadata or raw Markdown. A connected board instead requires a readable source and persists its mappings with the board. Connected boards protect roadmap content (4.4). Manual sync is available in the local trial (5.1). Preview alone writes nothing.
 
 ### Connecting a roadmap (4.3)
 
-**Local trial only.** Use a disposable database with the existing board schema and the [connection migration](apps/api/prisma/migrations/20270102000000_roadmap_connection/migration.sql). The separate planning migration is unnecessary for this feature. Set `TRELLIX_ROADMAP_TRIAL=1` for both local processes alongside the matching `TRELLIX_LOCAL_ROADMAP_ORIGIN` settings above. The flag gates creation. Saved connections remain protected with the trial disabled, including in hosted views. The [Prisma service](apps/api/src/prisma/prisma.service.ts) checks for the connection table and caches its presence so ordinary boards still work before migration.
+**Local trial only.** Use a disposable database with the existing board schema and the [connection migration](apps/api/prisma/migrations/20270102000000_roadmap_connection/migration.sql). The separate planning migration is unnecessary for this feature. Set `TRELLIX_ROADMAP_TRIAL=1` for both local processes alongside the matching `TRELLIX_LOCAL_ROADMAP_ORIGIN` settings above. The flag gates creation and manual sync. Saved connections remain protected with the trial disabled, including in hosted views. The [Prisma service](apps/api/src/prisma/prisma.service.ts) checks for the connection table and caches its presence so ordinary boards still work before migration.
 
 1. Select **Create → Use Markdown roadmap → Choose roadmap** in a browser with the reusable file picker. After preview, select **Save board**. The [dialog](apps/app/app/roadmap-file/import-board-dialog.tsx) defaults to the project heading and lets the owner choose a workspace, change the name or save an editable copy. Paste and one-time selection offer only the editable copy.
 2. A browser lock serializes confirmations for the same owner and workspace across tabs. Compare remembered handles using [isSameEntry](https://developer.mozilla.org/en-US/docs/Web/API/FileSystemHandle/isSameEntry). A known file offers **Open board** or **Cancel**. Distinct files may have identical names and bytes. Recognition depends on this browser's stored handles.
@@ -287,17 +287,21 @@ To run the [connection database tests](apps/api/src/boards/roadmap-connection.sp
 
 ### Local API and recovery
 
-The [import and connection controller](apps/api/src/boards/roadmap-import.controller.ts) requires loopback, development mode, a matching configured origin, authenticated ownership and bounded validated input. Keep these restrictions for manual sync.
+The [import and connection controller](apps/api/src/boards/roadmap-import.controller.ts) requires loopback, development mode, a matching configured origin, authenticated ownership and bounded validated input. Manual sync uses the same guards as creation.
 
 | Local operation | Responsibility |
 | --- | --- |
 | `POST /api/roadmaps/import` (existing) | Save an ordinary editable copy without any link to the source. |
 | `POST /api/roadmaps/connect` (local trial) | Validate the confirmed snapshot, workspace, source identity and request ID. Save once in the ordered board transaction. |
-| `POST /api/roadmaps/:id/sync` (planned) | Compare the new snapshot with the last accepted mappings and revision. Apply only a complete, unambiguous update. Return a short summary and last successful sync time. |
+| `POST /api/roadmaps/:id/sync` (local trial) | Compare the new snapshot with the last accepted mappings and revision. Apply only a complete, unambiguous update. Return a short summary and last successful sync time. |
 
-**Manual sync (5.1).** Read only on explicit Sync. Match unique feature numbers within the connection and unchanged tasks within their mapped checklist and parent, ignoring checkbox state. Preserve IDs for clear matches. Apply additions, unambiguous text edits, same-number renames, current focus and completion changes. Line numbers, display indentation or repeated labels alone cannot establish identity. Never inject IDs into the file.
+**Manual sync (5.1).** Apply the [sync migration](apps/api/prisma/migrations/20270103000000_roadmap_sync/migration.sql) after the connection migration on the disposable database. Existing boards remain readable and protected before this step. Use the same local settings as [connection](#connecting-a-roadmap-43).
 
-**All or nothing.** Validate the complete change before applying it. Reject stale input if the file changed during review. Check the saved revision again inside the transaction. Commit changes, mappings and sync metadata together. An unchanged revision is a no-op. Reload the saved board and invalidate affected queries after success. Preserve the owner's chosen board name, comments, attachments and appearance.
+Click **Sync Roadmap** in the board header. The [browser](apps/app/lib/roadmaps/sync-roadmap.ts) reads the confirmed handle, parses the file and rechecks the bytes immediately before sending the structured snapshot. The API receives the filename, digest, saved revision and last sync time with the snapshot. It receives no path, file handle or raw Markdown. A later editor save belongs to the next manual sync.
+
+**Matching.** Use unique phase and feature numbers across the board. Deferred cards match by group title. [Match checklists](apps/api/src/boards/roadmap-match.ts) within their feature and tasks within the matched checklist and parent, ignoring checkbox state. Line numbers link children to parents only within a single revision. For unnumbered siblings, accept exact names first, then unique changes in case or words added to or removed from either end. Stop on ambiguous wording or unmatched entries. The owner can restore the previous wording and retry.
+
+**All or nothing.** The [API transaction](apps/api/src/boards/roadmap-sync.ts) checks ownership and compares the saved revision and timestamp again at write time. Apply content, positions, mappings, explicit focus and sync time together. Keep existing record IDs, comments, attachments, board name and appearance. An unchanged revision only refreshes the last successful sync time. Invalidate the board’s cached views and refresh the route after success.
 
 **Failure.** Stop on missing or malformed input, suspected truncation, removals, uncertain matches or a conflicting revision. Report the affected item or access problem, keep the last successful snapshot and offer retry. A database failure must roll back every change. An intentional removal therefore blocks even unrelated additions until the file is corrected. This avoids deleting metadata or requiring a comparison and conflict-resolution interface in MVP 1.
 
@@ -330,4 +334,4 @@ The separate Phase 3 experiment used one planner to read a development methodolo
 
 ## Next milestone
 
-The first source is the active worktree’s `trellix-phase-3/Roadmap.md`. Local checks covered [creation](Roadmap.md#43--create-a-connected-board) and [editing protections](Roadmap.md#44--enforce-connected-editing-rules) on disposable data. Complete manual sync and saved progress, then evaluate the workflow on a real project. Future planning, file writes and cleanup require a separate scope decision.
+The first source is the active worktree’s `trellix-phase-3/Roadmap.md`. Local checks covered [creation](Roadmap.md#43--create-a-connected-board) and [editing protections](Roadmap.md#44--enforce-connected-editing-rules) on disposable data. Local [manual sync](Roadmap.md#51--manual-synchronization) checks also passed. Complete saved progress before evaluating the workflow on a real project. Future planning, file writes and cleanup require a separate scope decision.

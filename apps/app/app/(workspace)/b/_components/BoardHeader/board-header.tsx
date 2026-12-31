@@ -31,20 +31,21 @@ export const BoardHeader = ({
       aria-hidden
       className="pointer-events-none absolute inset-0 bg-black/40"
     />
-    <div className="relative z-10 flex min-w-0 items-center justify-between gap-2 max-sm:flex-wrap sm:gap-3">
+    <div className="relative z-10 flex min-w-0 items-center justify-between gap-2 max-lg:flex-wrap sm:gap-3">
       <div className="min-w-0 flex-1">
         <BoardName boardId={boardId} boardKey={boardKey} name={boardName} />
       </div>
       {roadmap !== undefined && ownerId !== undefined && (
         <RoadmapFileAccess
           boardId={boardId}
+          key={boardId}
           ownerId={ownerId}
           roadmap={roadmap}
           workspaceId={workspaceId}
         />
       )}
       <div
-        className={`flex min-w-0 shrink-0 items-center gap-1 sm:gap-2 ${roadmap ? "max-sm:w-full max-sm:justify-end" : ""}`}
+        className={`flex min-w-0 shrink-0 items-center gap-1 sm:gap-2 ${roadmap ? "max-lg:w-full max-lg:justify-end" : ""}`}
       >
         <BoardHeaderOptions
           boardId={boardId}

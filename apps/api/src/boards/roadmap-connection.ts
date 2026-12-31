@@ -33,9 +33,18 @@ export function roadmapTrial() {
   );
 }
 
-export function roadmapBoardRead(installed: boolean) {
+export function roadmapBoardRead(installed: boolean, sync = false) {
   return installed
-    ? { roadmap: { select: { filename: true, revision: true } } }
+    ? {
+        roadmap: {
+          select: {
+            filename: true,
+            revision: true,
+            focus: true,
+            syncedAt: sync,
+          },
+        },
+      }
     : {};
 }
 
@@ -115,29 +124,42 @@ const mappedList = list.extend({
   cards: z.array(mappedCard).max(500),
 });
 const filenamePattern = /^[^/\\]+\.(md|markdown)$/i;
-export const roadmapConnectionSchema = base
-  .extend({
-    sourceId: z.uuid(),
-    filename: title
-      .pipe(z.string().regex(filenamePattern))
-      .refine((name) => Array.from(name).every((c) => c.charCodeAt(0) >= 32)),
-    revision: z.string().regex(/^[0-9a-f]{64}$/),
-    focus: number.optional(),
-    lists: z.array(mappedList).min(1).max(100),
-  })
-  .refine(
-    ({ lists }) =>
-      lists.some((l) => l.number && l.cards.length) &&
-      lists.every((l, i) =>
-        l.number === null
-          ? i === lists.length - 1 &&
-            l.name === "To Do Later" &&
-            l.cards.every((c) => c.number === null)
-          : l.cards.every((c) => c.number !== null)
-      ),
-    "Invalid roadmap structure"
-  );
+const revision = z.string().regex(/^[0-9a-f]{64}$/);
+const snapshot = {
+  filename: title
+    .pipe(z.string().regex(filenamePattern))
+    .refine((name) => Array.from(name).every((c) => c.charCodeAt(0) >= 32)),
+  revision,
+  focus: number.optional(),
+  lists: z.array(mappedList).min(1).max(100),
+};
 
+function validStructure({ lists }: { lists: z.infer<typeof mappedList>[] }) {
+  return (
+    lists.some((l) => l.number && l.cards.length) &&
+    lists.every((l, i) =>
+      l.number === null
+        ? i === lists.length - 1 &&
+          l.name === "To Do Later" &&
+          l.cards.every((c) => c.number === null)
+        : l.cards.every((c) => c.number !== null)
+    )
+  );
+}
+
+export const roadmapConnectionSchema = base
+  .extend({ sourceId: z.uuid(), ...snapshot })
+  .refine(validStructure, "Invalid roadmap structure");
+
+export const roadmapSyncSchema = z
+  .strictObject({
+    ...snapshot,
+    baseRevision: revision,
+    baseSyncedAt: z.iso.datetime().nullable(),
+  })
+  .refine(validStructure, "Invalid roadmap structure");
+
+export type SyncInput = z.infer<typeof roadmapSyncSchema>;
 export type ConnectionInput = z.infer<typeof roadmapConnectionSchema>;
 
 export function requestHash(input: ConnectionInput) {

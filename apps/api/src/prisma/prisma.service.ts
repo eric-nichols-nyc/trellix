@@ -45,6 +45,20 @@ export class PrismaService
     return this.roadmapInstalled;
   }
 
+  private syncInstalled = false;
+
+  // A 4.3 database can still serve protected boards before the 5.1 migration.
+  async hasRoadmapSync() {
+    if (!this.syncInstalled) {
+      const [row] = await this.$queryRaw<{ installed: boolean }[]>`
+        SELECT EXISTS (SELECT 1 FROM pg_attribute
+          WHERE attrelid = to_regclass('public."RoadmapConnection"')
+          AND attname = 'syncedAt' AND NOT attisdropped) AS installed`;
+      this.syncInstalled = row.installed;
+    }
+    return this.syncInstalled;
+  }
+
   async onModuleInit() {
     await this.$connect();
   }

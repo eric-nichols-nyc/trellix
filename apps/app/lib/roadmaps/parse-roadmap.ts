@@ -62,7 +62,11 @@ function group(title: string, line: number): Group {
 }
 
 // Work from Markdown blocks so fenced examples and inline code never become tasks.
-function project(blocks: RootContent[], strict: boolean): Preview {
+function project(
+  blocks: RootContent[],
+  strict: boolean,
+  sync: boolean
+): Preview {
   let formatError: string | undefined;
   const roadmap: Roadmap = {
     title: "",
@@ -194,7 +198,10 @@ function project(blocks: RootContent[], strict: boolean): Preview {
     if (number) {
       focus.add(number);
     } else if (focusLabel.test(value)) {
-      warn(node, "Include a feature number in the current focus.");
+      (sync ? invalidStructure : warn)(
+        node,
+        "Include a feature number in the current focus."
+      );
     }
   }
 
@@ -344,13 +351,14 @@ function project(blocks: RootContent[], strict: boolean): Preview {
   if (strict && formatError) {
     return { error: formatError };
   }
-  return finish(roadmap, cardNumbers, focus);
+  return finish(roadmap, cardNumbers, focus, sync);
 }
 
 function finish(
   roadmap: Roadmap,
   cardNumbers: Map<string, number>,
-  focus: Set<string>
+  focus: Set<string>,
+  sync: boolean
 ): Preview {
   if (!roadmap.title) {
     return {
@@ -368,16 +376,18 @@ function finish(
   if (focus.size === 1 && cardNumbers.get(focusedNumber) === 1) {
     roadmap.focus = focusedNumber;
   } else if (focus.size > 0) {
-    roadmap.warnings.push(
-      "Current focus does not identify one unique feature."
-    );
+    const message = "Current focus does not identify one unique feature.";
+    if (sync) {
+      return { error: `${message} Check the feature number and retry.` };
+    }
+    roadmap.warnings.push(message);
   }
   return { roadmap };
 }
 
 export function parseRoadmap(
   bytes: ArrayBuffer,
-  { strict = false } = {}
+  { strict = false, sync = false } = {}
 ): Preview {
   try {
     const source = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
@@ -388,7 +398,7 @@ export function parseRoadmap(
       extensions: [gfmTaskListItem()],
       mdastExtensions: [gfmTaskListItemFromMarkdown()],
     });
-    return project(root.children, strict);
+    return project(root.children, strict || sync, sync);
   } catch {
     return {
       error:

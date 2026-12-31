@@ -3,7 +3,9 @@ import {
   type CanActivate,
   Controller,
   type ExecutionContext,
+  HttpCode,
   NotFoundException,
+  Param,
   Post,
   UseGuards,
 } from "@nestjs/common";
@@ -18,6 +20,7 @@ import { BoardsService } from "./boards.service";
 import {
   roadmapConnectionSchema,
   roadmapImportSchema,
+  roadmapSyncSchema,
   roadmapTrial,
 } from "./roadmap-connection";
 
@@ -62,6 +65,21 @@ export class RoadmapImportController {
       throw new NotFoundException();
     }
     return this.boards.connectRoadmap(userId, body);
+  }
+
+  @Post(":id/sync")
+  @HttpCode(200)
+  sync(
+    @Param("id") boardId: string,
+    @CurrentUser() userId: string,
+    @Body(new ZodValidationPipe(roadmapSyncSchema)) body: z.infer<
+      typeof roadmapSyncSchema
+    >
+  ) {
+    if (!roadmapTrial()) {
+      throw new NotFoundException();
+    }
+    return this.boards.syncRoadmap(boardId, userId, body);
   }
 
   @Post("import")

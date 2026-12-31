@@ -240,6 +240,7 @@ exports.Prisma.RoadmapConnectionScalarFieldEnum = {
   revision: 'revision',
   requestHash: 'requestHash',
   focus: 'focus',
+  syncedAt: 'syncedAt',
   createdAt: 'createdAt'
 };
 

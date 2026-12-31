@@ -77,6 +77,7 @@ it("parses larger imports without losing Nest's JSON parser on ordinary card edi
   const adapter = new ExpressAdapter(app);
   adapter.registerParserMiddleware("", false);
   app.post("/api/roadmaps/import", (req, res) => res.json(req.body));
+  app.post("/api/roadmaps/:id/sync", (req, res) => res.json(req.body));
   app.patch("/api/cards/test", (req, res) => res.json(req.body));
   const server = app.listen(0, "127.0.0.1");
   try {
@@ -97,6 +98,7 @@ it("parses larger imports without losing Nest's JSON parser on ordinary card edi
       expect(await response.json()).toEqual({ name });
     };
     await send("roadmaps/import", "POST", "a".repeat(120_000));
+    await send("roadmaps/test/sync", "POST", "a".repeat(120_000));
     await send("cards/test", "PATCH", "Edited");
   } finally {
     server.close();
