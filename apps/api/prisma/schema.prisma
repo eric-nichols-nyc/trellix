@@ -18,7 +18,8 @@ enum BoardBackgroundBrightness {
 
 model User {
   id          String   @id @default(uuid())
-  clerkUserId String?  @unique
+  // Preserve historical data without exposing it to the application.
+  clerkUserId String?  @unique @ignore
   authUserId  String?  @unique @db.Uuid
   email       String   @unique
   firstName   String?

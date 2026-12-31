@@ -84,18 +84,15 @@ describe("Trellix account ownership", () => {
     expect(tx.user.create).not.toHaveBeenCalled();
   });
 
-  it("blocks email-only transfers and unmatched legacy proofs", async () => {
+  it("blocks email-only transfers even when the address is verified", async () => {
     const { users, tx, db } = await setup();
+    db.$queryRaw.mockResolvedValueOnce([{ ...identity, emailVerified: true }]);
     tx.user.findFirst.mockResolvedValueOnce({ id: "prior-owner" });
     await expect(users.resolveOwner(subject)).rejects.toThrow(
       ConflictException
     );
     expect(tx.user.create).not.toHaveBeenCalled();
     expect(db.$executeRaw).not.toHaveBeenCalled();
-    db.$executeRaw.mockResolvedValueOnce(0);
-    await expect(users.linkAccount(subject, "user_other")).rejects.toThrow(
-      ConflictException
-    );
   });
 
   it("preserves local data when the identity cannot be deleted", async () => {

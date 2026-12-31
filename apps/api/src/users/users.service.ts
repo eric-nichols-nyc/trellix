@@ -51,12 +51,12 @@ export class UsersService {
         return linked.id;
       }
       const email = identity.email.trim().toLowerCase();
-      const legacy = await tx.user.findFirst({
+      const existing = await tx.user.findFirst({
         where: { email: { equals: email, mode: "insensitive" } },
       });
-      if (legacy) {
+      if (existing) {
         throw new ConflictException(
-          "Account linking required. Your existing workspace is unchanged."
+          "This email is already in use. No workspace was changed."
         );
       }
       const [firstName, ...rest] = identity.name.trim().split(WHITESPACE);
@@ -78,21 +78,6 @@ export class UsersService {
       });
       return created.id;
     });
-  }
-
-  async linkAccount(subject: string, legacyId: string) {
-    // Both subjects come from separately verified sessions. A matching email alone never transfers ownership.
-    const count = await this.prisma.$executeRaw`
-      UPDATE "User" AS u SET "authUserId"=a.id, "updatedAt"=CURRENT_TIMESTAMP
-      FROM neon_auth."user" AS a
-      WHERE a.id=${subject}::uuid AND a.banned IS NOT TRUE
-        AND u."clerkUserId"=${legacyId} AND u."authUserId" IS NULL
-        AND lower(u.email)=lower(a.email)
-        AND NOT EXISTS (SELECT 1 FROM "User" WHERE "authUserId"=a.id)`;
-    if (count !== 1) {
-      throw new ConflictException("No matching unlinked account");
-    }
-    return { ok: true };
   }
 
   findWithWorkspaces(id: string) {

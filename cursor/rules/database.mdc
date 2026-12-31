@@ -33,7 +33,7 @@ globs: prisma/**/*, src/db/**/*, **/*.prisma, apps/api/src/prisma/**/*
 - Use `apps/api/prisma/schema.prisma` for the product data model.
 - Access PostgreSQL through the API's injected `PrismaService` and its connection pool.
 - Keep `DATABASE_URL` server-side and verify the target Neon branch before schema changes.
-- Scope private queries to the authenticated owner using the verified Clerk identity.
+- Scope private queries to the authenticated owner using the local owner ID resolved from a verified Better Auth identity.
 
 ## Database Design
 - Use proper normalization

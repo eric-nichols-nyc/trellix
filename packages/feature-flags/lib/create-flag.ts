@@ -1,20 +1,19 @@
 import { analytics } from "@repo/analytics/server";
-import { auth } from "@repo/clerk/server";
 import { flag } from "flags/next";
 
 export const createFlag = (key: string) =>
-  flag({
+  flag<boolean, { userId?: string }>({
     key,
     defaultValue: false,
-    async decide() {
-      const { userId } = await auth();
+    async decide({ entities }) {
+      const userId = entities?.userId;
 
       if (!userId) {
-        return this.defaultValue as boolean;
+        return false;
       }
 
       const isEnabled = await analytics.isFeatureEnabled(key, userId);
 
-      return isEnabled ?? (this.defaultValue as boolean);
+      return isEnabled ?? false;
     },
   });

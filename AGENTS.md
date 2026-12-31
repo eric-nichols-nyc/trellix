@@ -82,7 +82,7 @@ Use the adjacent `.env.example` files to create missing local configuration. Pre
 
 - **Frontend** — Set `NEON_AUTH_BASE_URL`, a private `NEON_AUTH_COOKIE_SECRET` (32 or more characters), `API_URL` and `NEXT_PUBLIC_API_URL` in `apps/app/.env.local`. Both API origins are usually `http://localhost:3001`, with no trailing slash or `/api`. The hosted editors read `NEXT_PUBLIC_TINYMCE_API_KEY`.
 - **API** — Set `NEON_AUTH_BASE_URL` to the same endpoint, `DATABASE_URL` to that Neon branch, and `APP_ORIGIN` to the exact frontend origin. [Startup validation](apps/api/src/config/env.validation.ts) also requires `CLOUDINARY_URL` or all three individual Cloudinary credentials.
-- **Diagnose connectivity** — check Nest at `GET /api/health`, then Next at `GET /api/backend-health`. The latter verifies the server's API origin. If initial loads succeed and saves fail, inspect the browser's origin, token, and response separately. Next also handles `/api/auth/*` and `POST` and `DELETE` on `/api/account`. Most product calls go directly to Nest.
+- **Diagnose connectivity** — check Nest at `GET /api/health`, then Next at `GET /api/backend-health`. The latter verifies the server's API origin. If initial loads succeed and saves fail, inspect the browser's origin, token, and response separately. Next also handles `/api/auth/*` and `DELETE /api/account`. Most product calls go directly to Nest.
 
 ## Frontend work
 
@@ -114,7 +114,7 @@ Paths in this section are relative to `apps/api`. Check `src/main.ts` for the gl
 - Follow the feature module, controller, and service structure under `src`. Register new modules in `src/app.module.ts`. Keep runtime imports for injected services and decorated DTO classes. Nest relies on their emitted metadata.
 - Trace each controller's actual validation path. Some handlers use a local Zod schema with `ZodValidationPipe`, others use `@repo/schemas`, and decorated DTOs go through the global `ValidationPipe`. It rejects extra properties. For contract changes, compare the API validator with the browser payload and shared exports in `packages/schemas/src/index.ts` at the repo root. Similar names can hide different field sets.
 - Use `AuthGuard` on private operations. `@CurrentUser()` supplies the local `User.id` after JWT verification and account resolution. Scope service queries to that owner, including nested resources and move destinations. Test missing credentials and access by a second user.
-- `UsersService.resolveOwner` checks the verified identity and provisions a default workspace on first use. A 409 signals an existing account that requires two proofs of ownership. Never transfer data on email alone. Test provisioning and deletion only with disposable identities on an isolated branch.
+- `UsersService.resolveOwner` checks the verified identity and provisions a default workspace on first use. A 409 signals a conflicting address that requires operator review. Never transfer data on email alone. Test provisioning and deletion only with disposable identities on an isolated branch.
 - For board templates, follow [the template guide](apps/api/docs/board-templates.md), `src/boards/templates/registry.ts`, and the JSON assets copied by `nest-cli.json`. For file uploads, check controller limits and `src/uploads/cloudinary.service.ts` together.
 
 ### Database changes

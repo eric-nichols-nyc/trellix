@@ -24,14 +24,11 @@ const key = generateKeyPair("EdDSA");
 const oldKey = generateKeyPair("RS256");
 const settings = {
   NEON_AUTH_BASE_URL: `${issuer}/db/auth`,
-  LEGACY_ISSUER: previous,
-  LEGACY_ORIGIN: origin,
 };
 let service: AuthService;
 
 beforeAll(async () => {
   publicKeys.set(issuer, await exportJWK((await key).publicKey));
-  publicKeys.set(previous, await exportJWK((await oldKey).publicKey));
   service = new AuthService(new ConfigService(settings));
 });
 
@@ -49,12 +46,11 @@ async function token(changes: Record<string, unknown> = {}) {
     .sign((await key).privateKey);
 }
 
-async function oldSession(changes: Record<string, unknown> = {}) {
+async function oldSession() {
   return new SignJWT({
     sid: "sess_test",
     sub: "user_fixture",
     azp: origin,
-    ...changes,
   })
     .setProtectedHeader({ alg: "RS256" })
     .setIssuer(previous)
@@ -83,21 +79,5 @@ describe("Better Auth bearer verification", () => {
   it("never grants access using a legacy session", async () => {
     const legacy = await oldSession();
     await expect(service.verify(legacy)).rejects.toThrow(UnauthorizedException);
-    await expect(service.verifyLegacy(legacy)).resolves.toBe("user_fixture");
-    const disabled = new AuthService(
-      new ConfigService({ NEON_AUTH_BASE_URL: settings.NEON_AUTH_BASE_URL })
-    );
-    await expect(disabled.verifyLegacy(legacy)).rejects.toThrow(
-      UnauthorizedException
-    );
-  });
-  it.each([
-    { azp: "https://other.example.test" },
-    { sts: "pending" },
-    { act: { sub: "other" } },
-  ])("rejects unsafe linking proof %j", async (changes) => {
-    await expect(
-      service.verifyLegacy(await oldSession(changes))
-    ).rejects.toThrow(UnauthorizedException);
   });
 });

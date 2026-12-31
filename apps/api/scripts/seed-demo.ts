@@ -6,7 +6,7 @@
  *   pnpm db:seed -- --fresh
  *
  * Modes:
- *   • Default synthetic id `user_seed_local_demo` — creates synthetic user + workspace + board.
+ *   • Fixed local demo UUID — creates synthetic user + workspace + board.
  *     `--fresh` deletes that synthetic user (cascade) then recreates.
  *
  *   • `SEED_USER_ID=<local UUID>` — uses your **existing** DB user (e.g. after sign-in).
@@ -27,7 +27,7 @@ import type { Prisma } from "../generated/prisma/client";
 import { PrismaClient } from "../generated/prisma/client";
 import { randomShortLink } from "../src/common/short-link";
 
-const SYNTHETIC_ID = "user_seed_local_demo";
+const SYNTHETIC_ID = "f9456c60-3b1b-460a-8cb8-ae79aa425fc1";
 const SEED_BOARD_NAME = "Seed board";
 const OWNER_ID = process.env.SEED_USER_ID;
 const WORKSPACE_ID_ENV = process.env.SEED_WORKSPACE_ID;
@@ -233,7 +233,7 @@ async function runAttachToExistingUser(prisma: PrismaClient) {
 async function runSyntheticSeed(prisma: PrismaClient) {
   if (FRESH) {
     const deleted = await prisma.user.deleteMany({
-      where: { clerkUserId: SYNTHETIC_ID, authUserId: null },
+      where: { id: SYNTHETIC_ID, authUserId: null },
     });
     console.log(
       `--fresh: removed ${deleted.count} user(s) with synthetic identifier=${SYNTHETIC_ID}`
@@ -241,7 +241,7 @@ async function runSyntheticSeed(prisma: PrismaClient) {
   }
 
   const existing = await prisma.user.findUnique({
-    where: { clerkUserId: SYNTHETIC_ID, authUserId: null },
+    where: { id: SYNTHETIC_ID, authUserId: null },
   });
   if (existing && !FRESH) {
     console.log(
@@ -256,7 +256,7 @@ async function runSyntheticSeed(prisma: PrismaClient) {
   const result = await prisma.$transaction(async (tx) => {
     const user = await tx.user.create({
       data: {
-        clerkUserId: SYNTHETIC_ID,
+        id: SYNTHETIC_ID,
         email: EMAIL,
         firstName: "Seed",
         lastName: "User",

@@ -17,14 +17,6 @@ const envSchema = z
     APP_ORIGIN: z
       .url({ protocol: /^https?$/ })
       .refine((url) => new URL(url).origin === url),
-    LEGACY_ISSUER: z
-      .url({ protocol: /^https$/ })
-      .refine((url) => new URL(url).origin === url)
-      .optional(),
-    LEGACY_ORIGIN: z
-      .url({ protocol: /^https?$/ })
-      .refine((url) => new URL(url).origin === url)
-      .optional(),
     DATABASE_URL: z.string().min(1, "required"),
     CLOUDINARY_URL: z.string().optional(),
     CLOUDINARY_CLOUD_NAME: z.string().optional(),
@@ -34,13 +26,6 @@ const envSchema = z
     VERCEL: z.string().optional(),
   })
   .superRefine((data, ctx) => {
-    if (Boolean(data.LEGACY_ISSUER) !== Boolean(data.LEGACY_ORIGIN)) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: "set both LEGACY_ISSUER and LEGACY_ORIGIN or omit both",
-        path: ["LEGACY_ISSUER"],
-      });
-    }
     const url = data.CLOUDINARY_URL?.trim();
     const triple =
       Boolean(data.CLOUDINARY_CLOUD_NAME?.trim()) &&

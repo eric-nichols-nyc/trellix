@@ -12,21 +12,32 @@ Trellix uses Neon-managed Better Auth. Next.js handles sign-in and cookies. Nest
 
 ## Keep an existing workspace
 
-- Configure the API's optional `LEGACY_ISSUER` with the previous Clerk issuer and `LEGACY_ORIGIN` with the exact original frontend origin. These public identifiers pin signature verification. Omit both when the migration window closes.
-- Sign in to the original app in another tab on the **same hostname**. For example, keep the original app open at `localhost:3005` and the new app at `localhost:3006`. Sign up through Better Auth with the same email and choose a new password or use Google. Select **Link my accounts** in the new app while the original session is fresh.
-- Next.js reads the previous session cookie on a same-origin POST. Nest independently verifies both tokens, requires the previous subject to match the unlinked local record and requires matching addresses. Signup does not establish inbox ownership. A single conditional update attaches the new identity. Email alone cannot authorize a transfer. A conflict leaves the account unchanged. Separate preview hostnames do not automatically share cookies. Do not copy tokens between sites.
-- Check that the original workspace, boards and cards reopen under the same local UUID and that a second account cannot access them. Keep the legacy mapping through the rollback window. Deleting the new account from Settings permanently deletes its Trellix data.
+Better Auth is the only login provider. There is no user-facing account transfer. Existing mappings work unchanged. If a new identity uses an address already held by another local row, Nest returns 409 and leaves all data untouched.
+
+For the personal deployment, associate the existing owner **once**, during the approved maintenance window. No previous login is needed.
+
+1. Independently establish the original local `User.id` and Google provider subject from the owner's previously confirmed preview mapping. Confirm the production owner and boards match. Keep identifiers private.
+2. After the identity migration, sign in with that Google account on the gated production app. A temporary workspace conflict is expected until the mapping is written. Check the production Better Auth identity has only the expected Google account, is active and verified, and has the same provider subject. Stop on any discrepancy. Never use an address or a preview auth UUID as proof of ownership.
+3. In a transaction, bind the checked local owner ID, production auth UUID and independently confirmed Google subject as parameters to the statement below. Require exactly one returned row and compare the owner and board graph before committing. Roll back on any mismatch. Keep unrelated owners untouched.
+4. Reload the workspace and verify a second login opens the original boards. Future logins use the stored UUID. No ongoing transfer service or original provider session is needed.
+
+```sql
+UPDATE "User" AS u
+SET "authUserId" = a.id, "updatedAt" = CURRENT_TIMESTAMP
+FROM neon_auth."user" AS a
+JOIN neon_auth.account AS g ON g."userId" = a.id
+WHERE u.id = $1 AND u."authUserId" IS NULL
+  AND a.id = $2::uuid AND a.banned IS NOT TRUE AND a."emailVerified" IS TRUE
+  AND g."providerId" = 'google' AND g."accountId" = $3
+  AND lower(u.email) = lower(a.email)
+  AND NOT EXISTS (SELECT 1 FROM neon_auth.account x WHERE x."userId" = a.id AND x.id <> g.id)
+  AND NOT EXISTS (SELECT 1 FROM "User" other WHERE other."authUserId" = a.id)
+RETURNING u.id;
+```
 
 ## Provider checks on disposable accounts
 
-**Google.** Open the stable frontend branch URL as a Vercel team member. Use **Continue with Google** with a dedicated Google test account that has no Trellix or Clerk history. The isolated branch uses [Neon's shared Google credentials](https://neon.com/docs/auth/guides/setup-oauth). No Google Cloud setup is needed for this preview. Finish consent, check that `/w` resolves to one workspace, rename it, reload, log out and sign in again with the same Google account. Verify the same workspace reopens. Use a different account for the Clerk test. For production, configure a dedicated Google web client with the exact redirect URI from the **production** Neon provider dialog. The app's `/w` return path is separate from the provider callback.
-
-**Clerk.** Use a separate browser profile and a Clerk development instance. First check [webhook destinations](https://clerk.com/docs/guides/development/webhooks/overview) and confirm none can write to production. If they can, stop and use an isolated instance. Do not alter live endpoints for this rehearsal.
-
-1. Create a disposable test user in the development dashboard. With [Clerk test mode](https://clerk.com/docs/guides/development/testing/test-emails-and-phones), use a unique `+clerk_test` address. Record only its non-secret `user_…` ID and the test email. Never share keys, passwords, browser cookies or tokens.
-2. **Before** Better Auth signup, provision an isolated fixture with that exact Clerk ID, matching email, no auth UUID, one workspace and a named board. Check neither ID nor email already exists and record the new owner, workspace and board IDs. A new signup without this fixture tests provisioning instead of linking.
-3. Check the configured old app uses the matching development issuer. Keep the Clerk session fresh at `http://localhost:3005/sign-in`. In the same browser profile open `http://localhost:3006/sign-up` and use the same email. Keep both hosts as `localhost`. Click **Link my accounts**. Check the original board on reload and after a fresh sign-in. A separate Vercel hostname cannot supply this cookie.
-4. Verify both IDs on the original local user, unchanged project IDs and denial for another user. Clean up only the disposable fixtures after verification.
+Use a disposable Google account in the isolated preview. Choose **Continue with Google** and check the return to `/w`, one default workspace, a persisted edit, logout and repeat login. Test conflicts without giving a second account access. See [Neon's Google provider guidance](https://neon.com/docs/auth/guides/setup-oauth) for the production client and callback. Password reset uses an emailed code. Signup does not.
 
 ## Vercel rollout and rollback
 
@@ -40,28 +51,27 @@ Test cold start, email delivery, recovery, Google callback, session restore, sig
 
 ## Production cutover
 
-**Hold the merge.** Both Vercel projects track `main`, build independently and automatically assign their production domains. Both published PR #6 at `4b4ddd8` from Git. The production environment key inventory still showed Clerk configuration without the required Neon Auth variables. A green preview does not authorize or schedule this release. Obtain explicit approval before any production action.
+**Hold the merge.** Both projects build from `main`. Production domain assignment was paused and the Better Auth variables staged. Recheck the hold and generated URL protection before releasing. A green preview does not authorize a production deployment.
 
 ### Before deployment
 
-- [ ] On a fresh isolated branch repeat signup without a code, password reset via an inbox, Google consent and return to `/w`, denied foreign access and account deletion on disposable fixtures. Rehearse a real two-session transfer using an isolated Clerk instance with no production webhook targets. Compare owner UUIDs and the entire nested board graph. Rehearse rollback.
+- [ ] On a fresh isolated branch repeat signup without a code, password reset via an inbox, Google consent and return to `/w`, denied foreign access and account deletion on disposable fixtures. Rehearse the operator mapping on an isolated copy. Compare owner UUIDs and the entire nested board graph. Rehearse rollback.
 - [ ] Confirm a way to hold **both** production promotions and gate all traffic, including direct API access, before merging. Record the previous frontend and API deployment IDs, domains and environment versions. Verify the hold. If either project can still publish automatically, stop before merging. [Vercel staging](https://vercel.com/docs/deployments/promoting-a-deployment) can hold custom domain assignment, but generated URLs may still serve the new build against production data. Verify protection on those paths and old deployment URLs separately.
-- [ ] Prepare an isolated, restricted sign-in surface for legacy users on the same hostname as the new frontend. Confirm Clerk refreshes the session cookie there and the original authorized party matches `LEGACY_ORIGIN`. Keep prior identities and mappings. An old Vercel URL on another hostname cannot provide this proof. Do not expose an old write-capable API or copy session cookies.
 - [ ] Inventory every Clerk webhook destination and deployment that can write to this database, including old aliases and retry queues. Pause writes and registration, drain requests, disable all those receivers and deliveries, and confirm no in-flight events remain. The new API's 404 alone is insufficient.
 - [ ] Capture a recoverable database point with timestamp, branch and database IDs. Restore it to an isolated target and check the schema, ownership joins, row counts and sampled board contents. Verify a separate recovery plan for managed identities, provider settings and secrets. Do not assume a database restore reconfigures the provider.
 
 ### Environment and schema
 
 - [ ] Configure the target Neon Auth branch for immediate signup and session revocation on reset as above. Use a working production sender and Google credentials, register the exact provider callback shown by Neon in Google and allow only the intended HTTPS frontend return origins. Disable localhost in production. Check for pre-existing or disputed identities before enabling signup.
-- [ ] Set `NEON_AUTH_BASE_URL` to the same production branch endpoint ending in `/auth` in both projects. For Nest set the pooled `DATABASE_URL`, exact HTTPS `APP_ORIGIN`, and `CLOUDINARY_URL` or all of `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET`. Set both `LEGACY_ISSUER` and `LEGACY_ORIGIN` during the link window. Verify API role permissions against the managed tables.
+- [ ] Set `NEON_AUTH_BASE_URL` to the same production branch endpoint ending in `/auth` in both projects. For Nest set the pooled `DATABASE_URL`, exact HTTPS `APP_ORIGIN`, and `CLOUDINARY_URL` or all of `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET`. Verify API role permissions against the managed tables.
 - [ ] For Next set a new private `NEON_AUTH_COOKIE_SECRET` of at least 32 random characters. Set `API_URL` and build-time `NEXT_PUBLIC_API_URL` to the public production API origin without a trailing slash or `/api`. Preserve `NEXT_PUBLIC_TINYMCE_API_KEY` for editors. Leave `TRELLIX_LOCAL_ROADMAP_ORIGIN` unset. Never copy preview secrets or rely on the preview rewrite on a custom production domain.
 - [ ] Check branch ID and schema as in isolated setup. Audit case-insensitive email duplicates, legacy IDs, nulls and orphaned relations. Resolve anomalies before continuing. Apply only the reviewed identity migration in one transaction on the existing schema. Verify nullable legacy IDs, unique nullable UUIDs, unchanged Clerk mappings, owner IDs, foreign keys and child counts before commit. Record migration history after success. Never use reset, schema push or an unreviewed full replay here.
 
 ### Release and verification
 
 - [ ] With both promotions held and traffic gated, build the approved revision for both projects. Stage Nest first. Confirm cold start, health, missing-token 401, old webhook 404, correct issuer, CORS and database target. Then stage Next.js and verify backend health through it. Do not serve mixed Clerk and Better Auth versions.
-- [ ] Promote the matched pair under the gate. Check a controlled account link, unchanged workspace and board data, new registration without a code, Google return, reset, reload, sign-out, cross-owner denials, a persisted edit and the disabled roadmap page. Use a separate authorized smoke plan for any live writes. Stop on a mismatch. Reopen traffic only after the checks pass.
-- [ ] Monitor login errors, 401/403/409 rates, missing workspaces, duplicate mappings and webhook traffic. Retain Clerk identities through the rollback window. Remove the legacy issuer and origin together only after outstanding transfers and recovery cases are resolved.
+- [ ] Promote the matched pair under the gate. Verify the [personal owner mapping](#keep-an-existing-workspace), unchanged workspace and board data, new registration without a code, Google return, reset, reload, sign-out, cross-owner denials, a persisted edit and the disabled roadmap page. Use a separate authorized smoke plan for any live writes. Stop on a mismatch. Reopen traffic only after the checks pass.
+- [ ] Monitor login errors, 401/403/409 rates, missing workspaces, duplicate mappings and webhook traffic. Retire unused provider credentials after the rollback window. Preserve data and historical IDs.
 
 ### Recovery rehearsal
 
@@ -74,4 +84,4 @@ Test cold start, email delivery, recovery, Google callback, session restore, sig
 
 1. On an ownership discrepancy, missing records or sustained login failures, close both entry points and pause writes. Preserve a new recovery point and changes since cutover. Roll back an uncommitted migration in its transaction. Keep both sets of IDs after commit.
 2. Restore the prior app pair and environment versions together only once the original client can safely read the schema. It expects non-null Clerk IDs. Isolate Better Auth-only accounts and reconcile new writes before any switch back. If compatibility is uncertain, keep maintenance mode and repair forward. Compare a restored copy separately. Never overwrite newer work or drop identity mappings. Keep old deletion webhooks disabled.
-3. For a failed transfer, leave the original owner and descendants untouched. Check issuer, original origin, cookie hostname, fresh sessions, normalized email and whether either ID is already linked. Retry with both proofs. If the desired email was registered by someone else, stop and investigate. Verify ownership independently, secure the account and invalidate outstanding access before retrying. An inbox reset alone cannot authorize a legacy transfer. Escalate unavailable Clerk access or conflicting mappings for audited manual recovery. Never assign by email alone.
+3. For a failed mapping, roll back the transaction. Check the local owner and provider subject independently. Stop on conflicting identities. An inbox reset alone cannot authorize a transfer.

@@ -14,7 +14,7 @@ type WorkspaceProvisionWaitProps = {
    * - **`provisioning`**: Nest 404 (no `User` yet) or empty workspace list — setup delay.
    * - **`error`**: fetch failure, 5xx, missing `API_URL`, etc.
    */
-  variant: "provisioning" | "error" | "link";
+  variant: "provisioning" | "error" | "conflict";
   /** Optional technical hint for `error` only; keep short — no raw API response bodies. */
   detail?: string;
 };
@@ -31,26 +31,6 @@ export function WorkspaceProvisionWait({
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [signingOut, setSigningOut] = useState(false);
-
-  const [linkError, setLinkError] = useState(false);
-  const [linking, setLinking] = useState(false);
-  async function linkAccount() {
-    setLinking(true);
-    setLinkError(false);
-    try {
-      const res = await fetch("/api/account", {
-        method: "POST",
-        redirect: "error",
-      });
-      if (!res.ok) {
-        throw new Error("Link failed");
-      }
-      window.location.reload();
-    } catch {
-      setLinkError(true);
-      setLinking(false);
-    }
-  }
 
   const handleRetry = useCallback(() => {
     startTransition(() => {
@@ -71,31 +51,15 @@ export function WorkspaceProvisionWait({
 
   const isProvisioning = variant === "provisioning";
 
-  if (variant === "link") {
+  if (variant === "conflict") {
     return (
       <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-4 p-6">
-        <h1 className="font-semibold text-2xl">
-          Bring your workspace with you
-        </h1>
+        <h1 className="font-semibold text-2xl">Workspace unavailable</h1>
         <p className="text-muted-foreground text-sm">
-          An existing Trellix account uses this email. Sign in to the original
-          app in another tab in this browser. Keep that tab open, then link your
-          accounts here to keep your boards and cards.
+          This email belongs to an existing workspace. Sign in with the account
+          that owns it or contact the administrator to restore access.
         </p>
-        {linkError ? (
-          <p className="text-destructive text-sm" role="alert">
-            Couldn’t verify both accounts. Refresh your original sign-in and try
-            again, or contact the administrator. Your data is unchanged.
-          </p>
-        ) : null}
-        <Button disabled={linking || signingOut} onClick={linkAccount}>
-          {linking ? "Linking…" : "Link my accounts"}
-        </Button>
-        <Button
-          disabled={linking || signingOut}
-          onClick={handleSignOut}
-          variant="outline"
-        >
+        <Button disabled={signingOut} onClick={handleSignOut} variant="outline">
           Sign out
         </Button>
       </main>

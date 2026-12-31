@@ -26,7 +26,7 @@ type WorkspaceGateState =
   | {
       kind: "wait";
       /** `provisioning`: 404 or empty list (workspace not ready yet). */
-      variant: "provisioning" | "error" | "link";
+      variant: "provisioning" | "error" | "conflict";
       /** Optional message for `error` (network, 5xx, config). */
       detail?: string;
     };
@@ -48,7 +48,7 @@ async function loadWorkspaceGateState(): Promise<WorkspaceGateState> {
     return { kind: "ready", workspaces };
   } catch (e) {
     if (e instanceof BoardApiError && e.status === 409) {
-      return { kind: "wait", variant: "link" };
+      return { kind: "wait", variant: "conflict" };
     }
     if (e instanceof BoardApiError && e.status === 404) {
       return { kind: "wait", variant: "provisioning" };

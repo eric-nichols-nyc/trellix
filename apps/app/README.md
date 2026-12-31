@@ -26,7 +26,7 @@ The repository started from next-forge, so the root README still describes the o
 ### Public site and authentication
 
 - The landing page introduces Trellix through a hero, workflow, features, social proof, testimonials, pricing, and calls to action.
-- Neon-managed Better Auth supports Google, email and password, email verification and password recovery.
+- Neon-managed Better Auth supports Google sign-in, immediate email and password signup, and password recovery.
 - Signed-in visitors to `/` are redirected to `/w`.
 - Workspace, board, and card routes require authentication.
 
@@ -152,7 +152,7 @@ Open [Trellix locally](http://localhost:3005).
 
 ### 5. Verify sign-in
 
-Create a test account and verify its email. Open `/w` and reload. Nest creates one default workspace on the first verified request. If the email already belongs to a Trellix user, follow [account linking](../api/docs/better-auth.md) to preserve existing data.
+Create a test account and open `/w` without an email challenge. Reload and check that the same workspace opens. An address conflict requires [owner review](../api/docs/better-auth.md#keep-an-existing-workspace).
 
 ## Environment variables
 
@@ -176,7 +176,7 @@ Parenthesized App Router folders group files without adding URL segments.
 | `/b/[id]` | Authenticated | Board view; route key can be a board short link or ID |
 | `/c/[shortlink]` | Authenticated | Card detail; links prefer a card short link and fall back to its ID |
 | `/api/backend-health` | Public | Next.js probes Nest's `/api/health` and returns health/error JSON |
-| `/api/account` | Authenticated | `POST` links a legacy account. `DELETE` removes the current identity and app data. |
+| `/api/account` | Authenticated | `DELETE` removes the current identity and app data. |
 | `/api/auth/*` | Session dependent | Managed Better Auth endpoints |
 
 ### Card overlays and direct links
@@ -244,7 +244,7 @@ flowchart LR
 
 1. `proxy.ts` gates private pages. The landing page sends authenticated visitors to `/w`.
 2. The workspace layout requests `/api/workspaces/mine` with the session JWT from `lib/auth/server.ts`.
-3. Nest checks the token and active identity, then resolves the owner or provisions the first workspace. HTTP 409 prompts for a previous sign-in. Unverified accounts cannot enter the workspace.
+3. Nest checks the token and active identity, then resolves the owner or provisions the first workspace. HTTP 409 blocks a conflicting email without transferring any data.
 4. The shell loads board summaries and user initials for the header, dashboard, search and board switcher.
 
 ### Initial board load and browser cache
@@ -436,8 +436,7 @@ The database and API expose more capabilities than the frontend currently connec
 | Page loads, but edits fail | Check `NEXT_PUBLIC_API_URL`, browser access to the API, the Better Auth token, and CORS |
 | API requests return 404 with duplicated paths | Use an origin without `/api` in both API URL variables; the clients append it |
 | Backend-unreachable alert | Check the API process and port, then `/api/backend-health` on the frontend and `/api/health` on the API |
-| Workspace unavailable | Check email verification and the local mapping in the target branch |
-| Account linking failed | Refresh your previous sign-in in the same browser and check the [migration guide](../api/docs/better-auth.md) |
+| Workspace unavailable (409) | Check the owner mapping in the [migration guide](../api/docs/better-auth.md) |
 | Authenticated request returns 401 | Check token expiry and matching auth endpoints in both apps |
 | Seeded boards are missing | Confirm the seed used the correct local user UUID, workspace and branch |
 | Missing database tables | Compare the live development database with `apps/api/prisma/schema.prisma`; migration history is incomplete |

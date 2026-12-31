@@ -96,7 +96,7 @@ Collection variables: `baseUrl` (default `http://localhost:3000`), `boardId` (se
 
 ### User & default workspace provisioning
 
-The [guard](src/auth/auth.guard.ts) resolves each verified session to a local owner through [UsersService](src/users/users.service.ts). The first request creates a user with one workspace. Existing email addresses require a separate linking step. All workspace routes are owner-scoped. `DELETE /api/users/me` permanently removes the managed identity and local data together. Use only disposable test accounts. See [Better Auth rollout](docs/better-auth.md).
+The [guard](src/auth/auth.guard.ts) resolves each verified session to a local owner through [UsersService](src/users/users.service.ts). The first request creates a user with one workspace. An address conflict returns 409 without changing ownership. Existing owners can be mapped once during deployment. All workspace routes are owner-scoped. `DELETE /api/users/me` permanently removes the managed identity and local data together. Use only disposable test accounts. See [Better Auth rollout](docs/better-auth.md).
 
 ## How NestJS works in this app
 
