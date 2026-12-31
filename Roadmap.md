@@ -6,16 +6,16 @@ Check off each task when you can demonstrate its outcome. Keep feature numbers s
 
 ## Current Focus
 
-**Current focus — 6.2 Focus and filtering**
+**Current focus — 7.1 Integrated regression suite**
 
-**Next in [6.2](#62--focus-and-filtering).** Highlight and link to the uniquely identified current feature. Show its first unchecked task when available. Filters remain deferred.
+**Next in [7.1](#71--integrated-regression-suite).** Verify manual and template creation, editing, drag and drop and reload on an ordinary board using isolated data.
 
 **MVP 1.** Connect one roadmap, work in Codex or Cursor, then click **Sync Roadmap** to see current focus and progress on the same board. Keep the file read-only in Trellix. Ordinary boards and one-time copies stay editable.
 
 | Milestone | What to demonstrate |
 | --- | --- |
 | Already verified | 1.4 is live. The owner signed in and reopened both original boards. Local checks passed for 4.1–4.4, [manual sync](#51--manual-synchronization) and [saved progress](#61--progress-calculations) on disposable data. |
-| [6.2](#62--focus-and-filtering) | Find the current feature and its first unchecked task on the board. |
+| [6.2](#62--focus-and-filtering) | Verified keyboard navigation to the current feature and its first unchecked task on a saved board. |
 | [7.1](#71--integrated-regression-suite) and [7.2](#72--deployment-and-release-review) | Verify the [personal workflow](PRD.md#15-version-1-success-criteria), then use it before adding more features. |
 
 Earlier phases preserve evidence and stable feature numbers. Deferred features retain short references. Their open tasks live in [To Do Later](#to-do-later), outside active progress. Test on isolated data. Before changing the existing Neon schema, review the migration and rehearse recovery.
@@ -721,8 +721,16 @@ Chromium used a test picker with a browser file handle, local Next and Nest, tes
 
 Only current focus is in MVP 1. Filters are deferred.
 
-- [ ] Highlight the uniquely identified current feature and link to it. Show its first unchecked task in document order when present.
-- [ ] Verify missing or ambiguous focus highlights nothing and out-of-order completion never changes focus by itself.
+- [x] Highlight the uniquely identified current feature and link to it. Show its first unchecked task in document order when present.
+- [x] Verify missing or ambiguous focus highlights nothing and out-of-order completion never changes focus by itself.
+
+**6.2 verification.** The [saved board tests](apps/app/__tests__/connected-progress.test.tsx) cover missing, unknown, duplicate, archived and deferred matches, taskless and completed features, nested tasks across checklists, keyboard focus and ordinary boards.
+
+Chromium used a test picker, a browser file handle, test authentication, local Next and Nest and disposable PostgreSQL. At widths of 320, 390, 768 and 1366 pixels, Enter on the summary scrolled both axes to the last card in phase 6. Its title received focus and the excerpt cleared the floating navigation. Enter opened the card. Collapsing subtasks and pressing Escape left the nested excerpt intact. A direct visit also showed the task.
+
+Manual sync advanced the excerpt from a nested task to its next sibling at 14/20. At 15/20 the excerpt disappeared and the completed feature stayed highlighted. Changing focus from 6.12 to 3.1 survived repeat sync, a rejected removal (409) and reload. Clearing focus removed the link and highlight. An editable copy saved a completion change independently. The source bytes matched each test input.
+
+**Follow-up for 7.1.** Chromium intermittently reported different server and client Radix IDs for the file and profile controls on reload. The same warning reproduced on 6.1 (`5f9b98c`).
 
 ## Phase 7 — Verify MVP 1
 

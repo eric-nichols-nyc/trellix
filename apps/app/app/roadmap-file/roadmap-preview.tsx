@@ -10,6 +10,10 @@ import { Check, Crosshair } from "lucide-react";
 import type { Paragraph, PhrasingContent } from "mdast";
 import { toString as text } from "mdast-util-to-string";
 import type { ReactNode } from "react";
+import {
+  FirstIncompleteTask,
+  RoadmapFocusLabel,
+} from "@/components/roadmap-focus";
 import { RoadmapProgress } from "@/components/roadmap-progress";
 import { RoadmapTasks } from "@/components/roadmap-tasks";
 import type { Feature, Roadmap } from "@/lib/roadmaps/parse-roadmap";
@@ -151,12 +155,7 @@ function Card({
           id={focusId}
           type="button"
         >
-          {focused ? (
-            <span className="flex items-center gap-1.5 font-semibold text-blue-200 text-xs">
-              <Crosshair aria-hidden size={14} />
-              Current focus
-            </span>
-          ) : null}
+          {focused ? <RoadmapFocusLabel /> : null}
           <span className="wrap-anywhere font-medium text-sm leading-5">
             {card.title}
           </span>
@@ -165,14 +164,7 @@ function Card({
             total={tasks.length}
           />
           {first !== undefined && (
-            <span className="w-full border-white/15 border-t pt-2.5 text-xs text-zinc-200">
-              <span className="mb-1 block font-semibold text-blue-200">
-                First incomplete task
-              </span>
-              <span className="line-clamp-3 wrap-anywhere leading-4.5">
-                {text(first.paragraphs)}
-              </span>
-            </span>
+            <FirstIncompleteTask task={text(first.paragraphs)} />
           )}
         </button>
       </DialogTrigger>

@@ -4,9 +4,14 @@ import { useSortable } from "@dnd-kit/react/sortable";
 import { cn } from "@repo/design-system/lib/utils";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type MouseEvent, memo, useCallback, useEffect, useState } from "react";
+import {
+  FirstIncompleteTask,
+  RoadmapFocusLabel,
+} from "@/components/roadmap-focus";
 import { RoadmapProgress } from "@/components/roadmap-progress";
 import { updateCardClient } from "@/lib/api/cards/update-card-client";
 import { useAuth } from "@/lib/auth/client";
+import type { RoadmapFocus } from "@/lib/board/checklist-progress";
 import { toast } from "@/lib/toast";
 import { syncBoardCard } from "@/queries/board-detail-query";
 
@@ -87,6 +92,7 @@ export function ListCardDragPreview({
 
 export type ListCardProps = {
   readOnly?: boolean;
+  focus?: RoadmapFocus | null;
   boardKey: string;
   cardId: string;
   columnId: string;
@@ -112,6 +118,45 @@ export type ListCardProps = {
   | "startDate"
 >;
 
+function RoadmapCardContent({
+  checklistCompleted = 0,
+  checklistTotal,
+  focus,
+  onOpenCard,
+  title,
+}: Pick<
+  ListCardProps,
+  "checklistCompleted" | "checklistTotal" | "focus" | "onOpenCard" | "title"
+>) {
+  const focusId = focus ? `roadmap-focus-${focus.id}` : undefined;
+  const taskId = focus?.firstTask ? `roadmap-task-${focus.id}` : undefined;
+  return (
+    <div className="flex flex-col gap-2">
+      <button
+        aria-current={!!focus}
+        aria-describedby={taskId}
+        className="wrap-anywhere rounded text-left text-sm text-zinc-100 focus-visible:outline-2 focus-visible:outline-sky-300"
+        id={focusId}
+        onClick={onOpenCard}
+        type="button"
+      >
+        {!!focus && <RoadmapFocusLabel />}
+        {title}
+      </button>
+      {checklistTotal !== undefined && (
+        <RoadmapProgress
+          completed={checklistCompleted}
+          label={`${title} progress`}
+          total={checklistTotal}
+        />
+      )}
+      {!!focus?.firstTask && (
+        <FirstIncompleteTask id={taskId} task={focus.firstTask} />
+      )}
+    </div>
+  );
+}
+
 /**
  * Production board card: sortable row inside a list column (`group` = list id).
  *
@@ -122,6 +167,7 @@ export type ListCardProps = {
  */
 export const ListCard = memo(function ListCardFrame({
   readOnly = false,
+  focus,
   boardKey,
   cardId,
   columnId,
@@ -268,7 +314,7 @@ export const ListCard = memo(function ListCardFrame({
   // Leaving the card while the completion checkbox is focused avoids a stuck
   // focus ring when the row re-renders (e.g. after toggle).
   const handleMouseLeave = (event: MouseEvent<HTMLDivElement>) => {
-    if (completed || titleEditing) {
+    if (readOnly || completed || titleEditing) {
       return;
     }
     const active = document.activeElement;
@@ -318,7 +364,9 @@ export const ListCard = memo(function ListCardFrame({
           LIST_CARD_SURFACE_CLASSNAME,
           readOnly
             ? "cursor-pointer hover:ring-2 hover:ring-sky-400"
-            : "cursor-grab touch-none active:cursor-grabbing"
+            : "cursor-grab touch-none active:cursor-grabbing",
+          !!focus &&
+            "bg-[#20334d] inset-ring-2 inset-ring-[var(--app-blue-accent)]"
         )}
         onClick={handleSurfaceClick}
         onMouseLeave={handleMouseLeave}
@@ -345,13 +393,13 @@ export const ListCard = memo(function ListCardFrame({
         <div className={LIST_CARD_CONTENT_ROW_CLASSNAME}>
           <div className="relative z-2 flex min-w-0 flex-1 flex-col">
             {readOnly ? (
-              <button
-                className="wrap-anywhere rounded text-left text-sm text-zinc-100 focus-visible:outline-2 focus-visible:outline-sky-300"
-                onClick={onOpenCard}
-                type="button"
-              >
-                {title}
-              </button>
+              <RoadmapCardContent
+                checklistCompleted={checklistCompleted}
+                checklistTotal={checklistTotal}
+                focus={focus}
+                onOpenCard={onOpenCard}
+                title={title}
+              />
             ) : (
               <ListCardTitle
                 className={titleEditing ? "translate-x-0" : ""}
@@ -371,15 +419,6 @@ export const ListCard = memo(function ListCardFrame({
                 title={title}
                 titleSavePending={titleMutation.isPending}
               />
-            )}
-            {readOnly === true && checklistTotal !== undefined && (
-              <div className="mt-2">
-                <RoadmapProgress
-                  completed={checklistCompleted}
-                  label={`${title} progress`}
-                  total={checklistTotal}
-                />
-              </div>
             )}
             <div>
               <CardBadges

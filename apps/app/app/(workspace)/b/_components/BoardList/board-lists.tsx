@@ -79,6 +79,7 @@ export const BoardLists = ({ board, boardKey, cardData }: BoardListsProps) => {
                 cardIds={cardsByList[id] ?? []}
                 cardTitles={cardTitles}
                 columnIndex={columnIndex}
+                focus={cardData.focus}
                 key={id}
                 listId={id}
                 listPosDebug={{

@@ -4,7 +4,7 @@ import { CollisionPriority } from "@dnd-kit/abstract";
 import { useSortable } from "@dnd-kit/react/sortable";
 import { cn } from "@repo/design-system/lib/utils";
 import { memo, useCallback, useState } from "react";
-import type { TaskCounts } from "@/lib/board/checklist-progress";
+import type { RoadmapFocus, TaskCounts } from "@/lib/board/checklist-progress";
 import { ListCard } from "../ListCard/list-card";
 import { ListFooter } from "../ListFooter/list-footer";
 import { ListHeader } from "../ListHeader/list-header";
@@ -12,6 +12,7 @@ import { ListHeader } from "../ListHeader/list-header";
 export type BoardColumnProps = {
   readOnly: boolean;
   phase?: TaskCounts;
+  focus?: RoadmapFocus;
   boardKey: string;
   columnIndex: number;
   listId: string;
@@ -41,6 +42,7 @@ export type BoardColumnProps = {
 export const BoardColumn = memo(function BoardColumnFrame({
   readOnly,
   phase,
+  focus,
   boardKey,
   columnIndex,
   listId,
@@ -130,6 +132,7 @@ export const BoardColumn = memo(function BoardColumnFrame({
               coverImage={cardCovers[cardId]?.coverImage ?? null}
               description={cardDescriptions[cardId]}
               dueDate={cardDueDates[cardId]}
+              focus={focus?.id === cardId ? focus : null}
               index={index}
               key={cardId}
               onCardCompletedChange={(next) =>

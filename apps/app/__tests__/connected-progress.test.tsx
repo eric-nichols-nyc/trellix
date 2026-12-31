@@ -1,11 +1,15 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { BoardList } from "@/app/(workspace)/b/_components/BoardList/board-list";
 import { RoadmapProgress } from "@/components/roadmap-progress";
-import { normalizeBoardDetailPayload } from "@/types/board-detail";
+import {
+  type BoardDetail,
+  normalizeBoardDetailPayload,
+} from "@/types/board-detail";
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+const push = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 vi.mock("@/lib/auth/client", () => ({
   useAuth: () => ({ getToken: vi.fn() }),
 }));
@@ -19,7 +23,7 @@ const feature = {
   checklists: [
     {
       items: [
-        { completed: false, roadmap: { depth: 0 } },
+        { name: "Build first", completed: false, roadmap: { depth: 0 } },
         { completed: true, roadmap: { depth: 1 } },
       ],
     },
@@ -40,7 +44,10 @@ const later = {
   cards: [{ ...feature, id: "future", name: "Future" }],
 };
 
-function view(lists: unknown[], connection: typeof roadmap | null = roadmap) {
+function view(
+  lists: unknown[],
+  connection: BoardDetail["roadmap"] | null = roadmap
+) {
   const board = normalizeBoardDetailPayload({
     id: "board",
     roadmap: connection,
@@ -89,6 +96,8 @@ it("counts independent rows across checklists and excludes deferred and archived
   expect(screen.getByText("0/1")).toBeVisible();
   const [partial, blank, next, deferred] = screen.getAllByTestId("list-card");
   expect(partial).toHaveTextContent("2 / 3 tasks");
+  expect(partial).toHaveTextContent("Build first");
+  expect(screen.getAllByText("First incomplete task")).toHaveLength(1);
   expect(partial).toHaveTextContent("67%");
   expect(blank).toHaveTextContent("No tasks");
   expect(next).toHaveTextContent("0%");
@@ -121,6 +130,86 @@ it("retains the ordinary checklist badge and editing controls without a connecti
   expect(
     screen.queryByRole("region", { name: "Overall roadmap progress" })
   ).toBeNull();
+  expect(screen.queryByText("First incomplete task")).toBeNull();
+  expect(screen.queryByText("Current focus")).toBeNull();
   expect(screen.getByTitle("Checklist 2/3")).toBeVisible();
   expect(screen.getByRole("checkbox")).toBeInTheDocument();
+});
+
+const target = {
+  ...empty,
+  shortLink: "plan",
+  checklists: [
+    { items: [{ name: "Earlier", completed: true }] },
+    {
+      items: [
+        { name: "Parent", completed: true },
+        { name: "Nested", completed: false, roadmap: { depth: 1 } },
+        { name: "Later", completed: false },
+      ],
+    },
+  ],
+};
+
+it("jumps to the saved feature and describes its first unchecked row across groups", () => {
+  render(
+    view([{ ...phase, cards: [feature, target] }], { ...roadmap, focus: "1.2" })
+  );
+  const [other, current] = screen.getAllByTestId("list-card");
+  const button = within(current).getByRole("button", {
+    current: true,
+    name: "Current focus 1.2 — Plan",
+  });
+  expect(button).toHaveAccessibleDescription("First incomplete task Nested");
+  expect(current).not.toHaveTextContent("Later");
+  expect(other).not.toHaveTextContent("Build first");
+  expect(other).not.toHaveTextContent("Current focus");
+  current.scrollIntoView = vi.fn();
+  fireEvent.click(
+    within(summary()).getByRole("button", { name: "Current focus 1.2 — Plan" })
+  );
+  expect(current.scrollIntoView).toHaveBeenCalledOnce();
+  expect(button).toHaveFocus();
+  fireEvent.mouseLeave(button);
+  expect(button).toHaveFocus();
+  expect(push).not.toHaveBeenCalled();
+  fireEvent.click(button);
+  expect(push).toHaveBeenCalledWith("/c/plan");
+});
+
+it("keeps explicit focus after completion until the saved focus changes", () => {
+  const saved = { ...roadmap, focus: "1.2" };
+  const { rerender } = render(
+    view([{ ...phase, cards: [feature, target] }], saved)
+  );
+  const complete = { ...target, checklists: [target.checklists[0]] };
+  const lists = [{ ...phase, cards: [feature, complete] }];
+  rerender(view(lists, saved));
+  expect(screen.getByRole("button", { current: true })).toHaveTextContent(
+    complete.name
+  );
+  expect(screen.queryByText("First incomplete task")).toBeNull();
+  rerender(view(lists));
+  expect(screen.getByRole("button", { current: true })).toHaveTextContent(
+    feature.name
+  );
+  expect(screen.getByText("Build first")).toBeVisible();
+  rerender(view([{ ...phase, cards: [feature, empty] }], saved));
+  expect(screen.getByRole("button", { current: true })).toHaveTextContent(
+    empty.name
+  );
+  expect(screen.queryByText("First incomplete task")).toBeNull();
+});
+
+it.each([
+  ["missing", undefined, [feature]],
+  ["unknown", "9.9", [feature]],
+  ["ambiguous", "1.1", [feature, { ...feature, id: "duplicate" }]],
+  ["archived or deferred only", "1.1", [target, { ...feature, closed: true }]],
+] as const)("selects nothing for %s focus", (_, focus, cards) => {
+  render(view([{ ...phase, cards }, later], { ...roadmap, focus }));
+  expect(within(summary()).queryByRole("button")).toBeNull();
+  expect(screen.queryByRole("button", { current: true })).toBeNull();
+  expect(screen.queryByText("Current focus")).toBeNull();
+  expect(screen.queryByText("First incomplete task")).toBeNull();
 });

@@ -6,7 +6,7 @@
 
 **MVP 1 decision.** Use the existing Kanban UI, Next.js, NestJS and Neon. The browser reads one Markdown file on request. The server saves the board and protects its mapped content. All sync runs from Markdown to Trellix. No file writer, background service or AI call is needed.
 
-The original audit used `0bd3bc1` on `codex/update-trellix-prd`. Later sections record experiments and proposed changes. Use [PRD §15](PRD.md#15-version-1-success-criteria) for release scope and [Current Focus](Roadmap.md#current-focus) for progress. Local checks cover preview, standalone import, connected creation, editing protections, one-way sync and saved progress.
+The original audit used `0bd3bc1` on `codex/update-trellix-prd`. Later sections record experiments and proposed changes. Use [PRD §15](PRD.md#15-version-1-success-criteria) for release scope and [Current Focus](Roadmap.md#current-focus) for progress. Local checks cover preview, standalone import, connected creation, editing protections, one-way sync, saved progress and current focus.
 
 ## Current system
 
@@ -112,7 +112,7 @@ The global validation pipe rejects extra DTO fields. [The Zod pipe](apps/api/src
 | Multiple checklists | **Verified.** Both detail reads preserve group and item order. The dialog saves ordinary checklist edits and the board aggregates item totals across groups. See [Phase 2 evidence](Roadmap.md#24--card-context-and-recovery). |
 | Descriptions, comments, attachments, covers and dates | **Verified with fixtures.** [CardRichText](apps/app/app/%28workspace%29/c/_components/card-rich-text.tsx) uses DOMPurify with an allowlist of formatting and HTTP(S) links. File links validate protocols before rendering. Upload failures refresh the attachment list. Cloudinary was simulated. Attachment editing and removal remain incomplete. |
 | Labels, assignees and appearance | **Partial.** Relations exist. [Quick add](apps/app/app/%28workspace%29/c/_components/CardBackQuickAdd/card-back-quickadd.tsx) does not provide full management. Verify allowed assignees and narrow exposed relation fields. Background selection works at creation in source. [Change background](apps/app/app/%28workspace%29/b/_components/BoardMenuPopover/change-background-menu-button.tsx) has no action. |
-| Markdown boards | **Partial.** [4.2.2](Roadmap.md#42--parse-and-preview) verified local paste, file preview and editable copies on disposable data. Connected boards and manual sync passed on disposable data. Saved roadmap progress remains open. AI planning is deferred. |
+| Markdown boards | **Partial.** [4.2.2](Roadmap.md#42--parse-and-preview) verified local paste, file preview and editable copies on disposable data. Connected boards, manual sync, saved progress and current focus passed on disposable data. AI planning is deferred. |
 | Product polish | **Debt.** The root README still introduces next-forge. [The wordmark](apps/app/app/%28marketing%29/_components/brand-wordmark.tsx) defaults to Trellnode. Separate copy cleanup from renaming internal symbols. |
 
 ## Baseline and modernization
@@ -309,7 +309,9 @@ Click **Sync Roadmap** in the board header. The [browser](apps/app/lib/roadmaps/
 
 **Saved progress (6.1).** The [board detail query](apps/api/src/boards/boards.service.ts) excludes closed lists and cards. It returns each list’s deferred flag and each feature’s number from the saved mappings. The [board calculation](apps/app/lib/board/checklist-progress.ts) sums the flat checklist rows once per card, then adds those counts for each active phase and the board. Collapsing a parent only hides its children. The board and preview share the [progress bar](apps/app/components/roadmap-progress.tsx). Only a nonempty set of fully checked tasks earns 100%. Empty cards and taskless boards show “No tasks”.
 
-The summary resolves the saved focus number against active features and shows the title for a single match. Progress comes from the last successful board read, so it needs no file access, stored counters or extra requests. Ordinary boards and editable copies keep the checklist badge and separate completion control. Highlighting, linking and the first unchecked task on saved boards belong to [6.2](Roadmap.md#62--focus-and-filtering). Filters remain deferred.
+**Saved focus (6.2).** The same calculation matches the explicit saved number against active features. Only one match supplies a card ID, title and optional first unchecked task. The API orders checklists and their flat rows by position, so scanning that card in order includes nested tasks even under a checked parent. Completion can change the excerpt but never selects a different card.
+
+The [summary button](apps/app/app/%28workspace%29/b/_components/BoardList/board-list.tsx) focuses the existing card title and scrolls the card into view. Enter opens the usual card dialog. The board and preview share the [focus label and excerpt](apps/app/components/roadmap-focus.tsx). Both progress and focus come from the last successful board read without file access, stored counters or extra requests. Ordinary boards and editable copies keep their checklist badge and separate completion control. Filters remain deferred.
 
 ## Deferred synchronization research
 
@@ -336,4 +338,4 @@ The separate Phase 3 experiment used one planner to read a development methodolo
 
 ## Next milestone
 
-The first source is the active worktree’s `trellix-phase-3/Roadmap.md`. Local checks covered [creation](Roadmap.md#43--create-a-connected-board) and [editing protections](Roadmap.md#44--enforce-connected-editing-rules) on disposable data. Local [manual sync](Roadmap.md#51--manual-synchronization) checks also passed. After [saved progress](Roadmap.md#61--progress-calculations), verify [current focus](Roadmap.md#62--focus-and-filtering) before the integrated trial. Future planning, file writes and cleanup require a separate scope decision.
+The first source is the active worktree’s `trellix-phase-3/Roadmap.md`. Local checks covered [creation](Roadmap.md#43--create-a-connected-board) and [editing protections](Roadmap.md#44--enforce-connected-editing-rules) on disposable data. Local [manual sync](Roadmap.md#51--manual-synchronization) checks also passed. With [saved progress](Roadmap.md#61--progress-calculations) and [current focus](Roadmap.md#62--focus-and-filtering) verified locally, the next step is the [integrated regression suite](Roadmap.md#71--integrated-regression-suite). Future planning, file writes and cleanup require a separate scope decision.

@@ -2,6 +2,23 @@ import type { BoardCard, BoardDetail } from "@/types/board-detail";
 
 export type TaskCounts = { completed: number; total: number };
 
+export type RoadmapFocus = {
+  id: string;
+  name: string;
+  firstTask?: string;
+};
+
+function currentFocus(card: BoardCard): RoadmapFocus {
+  // Board detail already orders both checklists and their flat rows by position.
+  for (const checklist of card.checklists) {
+    const first = checklist.items.find((item) => !item.completed);
+    if (first) {
+      return { id: card.id, name: card.name, firstTask: first.name };
+    }
+  }
+  return { id: card.id, name: card.name };
+}
+
 function countTasks(card: BoardCard): TaskCounts {
   let completed = 0;
   let total = 0;
@@ -49,6 +66,6 @@ export function checklistProgress(
     cardChecklists,
     phases,
     overall,
-    focus: focused.length === 1 ? focused[0].name : undefined,
+    focus: focused.length === 1 ? currentFocus(focused[0]) : undefined,
   };
 }
