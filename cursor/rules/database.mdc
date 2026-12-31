@@ -1,6 +1,6 @@
 ---
-description: Database best practices focusing on Prisma and Supabase integration
-globs: prisma/**/*, src/db/**/*, **/*.prisma, supabase/**/*
+description: Database best practices for Prisma and Neon PostgreSQL
+globs: prisma/**/*, src/db/**/*, **/*.prisma, apps/api/src/prisma/**/*
 ---
 
 # Database Best Practices
@@ -29,29 +29,11 @@ globs: prisma/**/*, src/db/**/*, **/*.prisma, supabase/**/*
 - Implement proper pagination
 - Use proper aggregations
 
-## Supabase Setup
-- Configure proper project setup
-- Implement proper authentication
-- Use proper database setup
-- Configure proper storage
-- Implement proper policies
-- Use proper client setup
-
-## Supabase Security
-- Implement proper RLS policies
-- Use proper authentication
-- Configure proper permissions
-- Handle sensitive data properly
-- Implement proper backups
-- Use proper encryption
-
-## Supabase Queries
-- Use proper query optimization
-- Implement proper filtering
-- Use proper joins
-- Handle real-time properly
-- Implement proper pagination
-- Use proper functions
+## Trellix on Neon
+- Use `apps/api/prisma/schema.prisma` for the product data model.
+- Access PostgreSQL through the API's injected `PrismaService` and its connection pool.
+- Keep `DATABASE_URL` server-side and verify the target Neon branch before schema changes.
+- Scope private queries to the authenticated owner using the verified Clerk identity.
 
 ## Database Design
 - Use proper normalization

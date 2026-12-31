@@ -2424,7 +2424,7 @@ Thank you, Sergiy Dybskiy ([@sergical](https://github.com/sergical)), for all yo
 
 #### 📝 Documentation
 
-- [Docs] Supabase database [#312](https://github.com/haydenbleasel/next-forge/pull/312) ([@sergical](https://github.com/sergical) [@haydenbleasel](https://github.com/haydenbleasel))
+- [Docs] Database integration [#312](https://github.com/haydenbleasel/next-forge/pull/312) ([@sergical](https://github.com/sergical) [@haydenbleasel](https://github.com/haydenbleasel))
 
 #### Authors: 2
 
