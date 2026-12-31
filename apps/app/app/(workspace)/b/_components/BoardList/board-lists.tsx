@@ -7,12 +7,13 @@ import { AddListColumn } from "../AddListColumn/add-list-column";
 import { ListCardDragPreview } from "../ListCard/list-card";
 import { BoardColumn } from "./board-column";
 import { ListColumnDragPreview } from "./list-column-drag-preview";
-import { useBoardListsCardData } from "./use-board-lists-card-data";
+import type { useBoardListsCardData } from "./use-board-lists-card-data";
 import { useBoardListsDrag } from "./use-board-lists-drag";
 
 type BoardListsProps = {
   board: BoardDetail;
   boardKey: string;
+  cardData: ReturnType<typeof useBoardListsCardData>;
 };
 
 /**
@@ -25,7 +26,7 @@ type BoardListsProps = {
  * wires `useSortable`; this file only supplies {@link DragOverlay} previews so
  * the cursor ghost is not a live clone of the DOM (see `ListCardDragPreview`).
  */
-export const BoardLists = ({ board, boardKey }: BoardListsProps) => {
+export const BoardLists = ({ board, boardKey, cardData }: BoardListsProps) => {
   const {
     listIds,
     cardsByList,
@@ -50,7 +51,8 @@ export const BoardLists = ({ board, boardKey }: BoardListsProps) => {
     cardDescriptions,
     cardDueDates,
     handleOpenCard,
-  } = useBoardListsCardData(board);
+    phases,
+  } = cardData;
 
   return (
     <DragDropProvider
@@ -86,6 +88,7 @@ export const BoardLists = ({ board, boardKey }: BoardListsProps) => {
                 onCardCompletedChange={setCardCompletedForId}
                 onCardTitleChange={setCardTitleForId}
                 onOpenCard={handleOpenCard}
+                phase={phases[id]}
                 readOnly={!!board.roadmap}
                 title={listTitles[id] ?? "List"}
               />

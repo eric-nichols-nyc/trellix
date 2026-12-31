@@ -4,6 +4,7 @@ import { useSortable } from "@dnd-kit/react/sortable";
 import { cn } from "@repo/design-system/lib/utils";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type MouseEvent, memo, useCallback, useEffect, useState } from "react";
+import { RoadmapProgress } from "@/components/roadmap-progress";
 import { updateCardClient } from "@/lib/api/cards/update-card-client";
 import { useAuth } from "@/lib/auth/client";
 import { toast } from "@/lib/toast";
@@ -128,7 +129,7 @@ export const ListCard = memo(function ListCardFrame({
   title,
   completed,
   attachmentCount,
-  checklistCompleted,
+  checklistCompleted = 0,
   checklistDue,
   checklistTotal,
   commentCount,
@@ -145,6 +146,7 @@ export const ListCard = memo(function ListCardFrame({
   const queryClient = useQueryClient();
   const { getToken } = useAuth();
 
+  const badgeTotal = readOnly ? undefined : checklistTotal;
   const [titleEditing, setTitleEditing] = useState(false);
   const [draftTitle, setDraftTitle] = useState(title);
 
@@ -370,12 +372,21 @@ export const ListCard = memo(function ListCardFrame({
                 titleSavePending={titleMutation.isPending}
               />
             )}
+            {readOnly === true && checklistTotal !== undefined && (
+              <div className="mt-2">
+                <RoadmapProgress
+                  completed={checklistCompleted}
+                  label={`${title} progress`}
+                  total={checklistTotal}
+                />
+              </div>
+            )}
             <div>
               <CardBadges
                 attachmentCount={attachmentCount}
                 checklistCompleted={checklistCompleted}
                 checklistDue={checklistDue}
-                checklistTotal={checklistTotal}
+                checklistTotal={badgeTotal}
                 commentCount={commentCount}
                 description={description}
                 dueComplete={completed}

@@ -6,10 +6,11 @@ import {
   DialogTrigger,
 } from "@repo/design-system/components/ui/dialog";
 import { cn } from "@repo/design-system/lib/utils";
-import { Check, CircleCheck, Crosshair, ListChecks } from "lucide-react";
+import { Check, Crosshair } from "lucide-react";
 import type { Paragraph, PhrasingContent } from "mdast";
 import { toString as text } from "mdast-util-to-string";
 import type { ReactNode } from "react";
+import { RoadmapProgress } from "@/components/roadmap-progress";
 import { RoadmapTasks } from "@/components/roadmap-tasks";
 import type { Feature, Roadmap } from "@/lib/roadmaps/parse-roadmap";
 import { boardPhases } from "@/lib/roadmaps/standalone-board";
@@ -124,40 +125,6 @@ function tasksOf(card: Feature) {
   return card.checklists.flatMap((group) => group.tasks);
 }
 
-function Progress({ completed, total }: { completed: number; total: number }) {
-  if (!total) {
-    return <span className="text-xs text-zinc-400">No tasks</span>;
-  }
-  const done = completed === total;
-  const percent = done
-    ? 100
-    : Math.min(99, Math.round((completed / total) * 100));
-  const Icon = done ? CircleCheck : ListChecks;
-  return (
-    <span className="flex w-full flex-col gap-1.5">
-      <span className="h-1 overflow-hidden rounded-full bg-white/15">
-        <span
-          className={cn(
-            "block h-full rounded-full",
-            done ? "bg-emerald-400" : "bg-[var(--app-blue-accent)]"
-          )}
-          style={{ width: `${(completed / total) * 100}%` }}
-        />
-      </span>
-      <span
-        className={cn(
-          "flex items-center gap-1.5 text-xs tabular-nums",
-          done ? "text-emerald-300" : "text-zinc-300"
-        )}
-      >
-        <Icon aria-hidden size={14} />
-        {completed} / {total} tasks
-        <span className="ml-auto">{percent}%</span>
-      </span>
-    </span>
-  );
-}
-
 function Card({
   card,
   focused,
@@ -193,7 +160,7 @@ function Card({
           <span className="wrap-anywhere font-medium text-sm leading-5">
             {card.title}
           </span>
-          <Progress
+          <RoadmapProgress
             completed={tasks.filter((task) => task.checked).length}
             total={tasks.length}
           />
@@ -325,7 +292,7 @@ export function RoadmapPreview({ roadmap }: { roadmap: Roadmap }) {
           </button>
         )}
         <div className="w-44 max-w-full grow md:grow-0">
-          <Progress completed={counts.completed} total={counts.total} />
+          <RoadmapProgress completed={counts.completed} total={counts.total} />
         </div>
       </div>
       {warnings.length > 0 && (

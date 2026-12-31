@@ -270,11 +270,6 @@ export function RoadmapFileAccess({
             ) : (
               "Not synced yet"
             )}
-            {!!roadmap.focus && (
-              <span className="ml-1 whitespace-nowrap max-sm:ml-0 max-sm:block">
-                <span className="max-sm:hidden">· </span>Focus {roadmap.focus}
-              </span>
-            )}
           </span>
         </div>
       )}

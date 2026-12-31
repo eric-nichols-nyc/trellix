@@ -6,16 +6,16 @@ Check off each task when you can demonstrate its outcome. Keep feature numbers s
 
 ## Current Focus
 
-**Current focus — 6.1 Progress calculations**
+**Current focus — 6.2 Focus and filtering**
 
-**Next in [6.1](#61--progress-calculations).** Show overall progress, phase counts and card progress from the saved board. Verify that independent parent and child tasks count once and deferred work stays out of active totals.
+**Next in [6.2](#62--focus-and-filtering).** Highlight and link to the uniquely identified current feature. Show its first unchecked task when available. Filters remain deferred.
 
 **MVP 1.** Connect one roadmap, work in Codex or Cursor, then click **Sync Roadmap** to see current focus and progress on the same board. Keep the file read-only in Trellix. Ordinary boards and one-time copies stay editable.
 
 | Milestone | What to demonstrate |
 | --- | --- |
-| Already verified | 1.4 is live. The owner signed in and reopened both original boards. Local checks passed for 4.1–4.4 and [5.1](#51--manual-synchronization), including manual sync and recovery on disposable data. |
-| [6.1](#61--progress-calculations) and 6.2 | Show progress and explicit current focus. |
+| Already verified | 1.4 is live. The owner signed in and reopened both original boards. Local checks passed for 4.1–4.4, [manual sync](#51--manual-synchronization) and [saved progress](#61--progress-calculations) on disposable data. |
+| [6.2](#62--focus-and-filtering) | Find the current feature and its first unchecked task on the board. |
 | [7.1](#71--integrated-regression-suite) and [7.2](#72--deployment-and-release-review) | Verify the [personal workflow](PRD.md#15-version-1-success-criteria), then use it before adding more features. |
 
 Earlier phases preserve evidence and stable feature numbers. Deferred features retain short references. Their open tasks live in [To Do Later](#to-do-later), outside active progress. Test on isolated data. Before changing the existing Neon schema, review the migration and rehearse recovery.
@@ -705,13 +705,17 @@ Use the last successful connection or sync. Reuse the [preview’s progress rule
 
 #### Display progress
 
-- [ ] Show one overall progress bar, numeric phase counts and compact card progress. Derive card completion from all active tasks.
-- [ ] Exclude archived and deferred work. Count each active checkbox once regardless of indentation or collapsed state.
+- [x] Show one overall progress bar, numeric phase counts and compact card progress. Derive card completion from all active tasks.
+- [x] Exclude archived and deferred work. Count each active checkbox once regardless of indentation or collapsed state.
 
 #### Verify counts
 
-- [ ] Check partially complete cards, independent parent and child states, empty checklists and a roadmap with zero tasks.
-- [ ] Compare totals before and after sync. A failed sync must leave progress unchanged.
+- [x] Check partially complete cards, independent parent and child states, empty checklists and a roadmap with zero tasks.
+- [x] Compare totals before and after sync. A failed sync must leave progress unchanged.
+
+**6.1 verification.** The [saved board tests](apps/app/__tests__/connected-progress.test.tsx) cover multiple checklists, independent parent and child states, archived cards and lists, deferred work, empty phases, zero tasks and rounding near 100%. [API tests](apps/api/src/boards/roadmap-connection.spec.ts) verify the saved phase and feature mappings.
+
+Chromium used a test picker with a browser file handle, local Next and Nest, test authentication and disposable PostgreSQL. Collapsing subtasks and reloading after an external edit kept progress at 2/4 (50%). **Sync Roadmap** changed the total to 3/5 (60%), completed a feature at 3/3 and moved the summary focus from 1.1 to 2.1. Reload, repeat sync and a rejected removal (409) preserved 3/5 and the source bytes. The summary and cards fit at widths of 320, 390, 768 and 1366 pixels. A taskless board showed “No tasks”. A completion edit on an editable copy survived reload.
 
 ### 6.2 — Focus and filtering
 

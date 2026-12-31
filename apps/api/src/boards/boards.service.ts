@@ -283,10 +283,12 @@ export class BoardsService {
           where: { closed: false },
           orderBy: { pos: "asc" },
           include: {
+            roadmap: installed && { select: { deferred: true } },
             cards: {
               where: { closed: false },
               orderBy: { pos: "asc" },
               include: {
+                roadmap: installed && { select: { number: true } },
                 _count: {
                   select: { attachments: true },
                 },

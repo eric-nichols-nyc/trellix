@@ -4,12 +4,14 @@ import { CollisionPriority } from "@dnd-kit/abstract";
 import { useSortable } from "@dnd-kit/react/sortable";
 import { cn } from "@repo/design-system/lib/utils";
 import { memo, useCallback, useState } from "react";
+import type { TaskCounts } from "@/lib/board/checklist-progress";
 import { ListCard } from "../ListCard/list-card";
 import { ListFooter } from "../ListFooter/list-footer";
 import { ListHeader } from "../ListHeader/list-header";
 
 export type BoardColumnProps = {
   readOnly: boolean;
+  phase?: TaskCounts;
   boardKey: string;
   columnIndex: number;
   listId: string;
@@ -38,6 +40,7 @@ export type BoardColumnProps = {
 
 export const BoardColumn = memo(function BoardColumnFrame({
   readOnly,
+  phase,
   boardKey,
   columnIndex,
   listId,
@@ -85,9 +88,17 @@ export const BoardColumn = memo(function BoardColumnFrame({
     >
       <div className="flex max-h-full min-h-0 flex-1 flex-col gap-2 overflow-hidden rounded-lg bg-[rgb(16,18,4)]">
         {readOnly ? (
-          <h2 className="px-4 pt-3 font-semibold text-sm text-zinc-100 wrap-anywhere">
-            {title}
-          </h2>
+          <div className="flex items-start justify-between gap-2 px-4 pt-3">
+            <h2 className="wrap-anywhere font-semibold text-sm text-zinc-100">
+              {title}
+            </h2>
+            {phase !== undefined && (
+              <span className="shrink-0 rounded bg-white/10 px-1.5 py-0.5 text-xs text-zinc-300 tabular-nums">
+                {phase.completed}/{phase.total}
+                <span className="sr-only"> tasks completed</span>
+              </span>
+            )}
+          </div>
         ) : (
           <ListHeader
             boardKey={boardKey}

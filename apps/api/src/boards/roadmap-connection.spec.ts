@@ -197,7 +197,10 @@ describe.skipIf(!url)("connected board on disposable local PostgreSQL", () => {
       roadmap: { filename: input.filename, revision: input.revision },
     });
     expect(saved.lists.map((l) => l.name)).toEqual(["Phase 1", "To Do Later"]);
+    expect(saved.lists[0]).toMatchObject({ roadmap: { deferred: false } });
+    expect(saved.lists[1]).toMatchObject({ roadmap: { deferred: true } });
     expect(saved.lists[0].cards[0]).toMatchObject({
+      roadmap: { number: "1.1" },
       description: "&lt;safe&gt;",
       checklists: [
         {

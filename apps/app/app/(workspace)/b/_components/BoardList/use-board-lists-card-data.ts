@@ -10,14 +10,8 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useMemo } from "react";
 
+import { checklistProgress } from "@/lib/board/checklist-progress";
 import type { BoardDetail } from "@/types/board-detail";
-
-/** Rolled-up checklist progress for {@link ListCard} badges (card omitted if no items). */
-export type BoardListCardChecklistSummary = {
-  completed: number;
-  due: string | null;
-  total: number;
-};
 
 /** Normalized cover fields for {@link ListCard} / {@link ListCardDragPreview}. */
 export type BoardListCardCover = {
@@ -25,9 +19,13 @@ export type BoardListCardCover = {
   coverImage: string | null;
 };
 
+function coverValue(value: string | null) {
+  return value?.trim() ? value : null;
+}
+
 /**
  * Derives stable `Record<string, …>` maps from `board.lists` and a router helper
- * to open a card by id. All memos depend on `[board.lists]` so refetches that
+ * to open a card by id. Memos depend on saved board data so refetches that
  * replace list contents (same query key) refresh lookups without coupling to
  * drag-local `cardsByList` order.
  *
@@ -43,8 +41,7 @@ export function useBoardListsCardData(board: BoardDetail) {
     const map: Record<string, string> = {};
     for (const list of board.lists) {
       for (const card of list.cards) {
-        map[card.id] =
-          card.shortLink.length > 0 ? card.shortLink : card.id;
+        map[card.id] = card.shortLink.length > 0 ? card.shortLink : card.id;
       }
     }
     return map;
@@ -55,11 +52,8 @@ export function useBoardListsCardData(board: BoardDetail) {
     const map: Record<string, string> = {};
     for (const list of board.lists) {
       for (const card of list.cards) {
-        if (card.description == null) {
-          continue;
-        }
-        const text = String(card.description).trim();
-        if (text.length > 0) {
+        const text = card.description?.trim();
+        if (text) {
           map[card.id] = text;
         }
       }
@@ -85,7 +79,7 @@ export function useBoardListsCardData(board: BoardDetail) {
     const map: Record<string, Date> = {};
     for (const list of board.lists) {
       for (const card of list.cards) {
-        if (card.dueDate == null || card.dueDate === "") {
+        if (!card.dueDate) {
           continue;
         }
         const d = new Date(card.dueDate);
@@ -111,46 +105,18 @@ export function useBoardListsCardData(board: BoardDetail) {
     return map;
   }, [board.lists]);
 
-  // Flatten all checklist items on the card for a single progress ratio + due echo.
-  const cardChecklists = useMemo(() => {
-    const map: Record<string, BoardListCardChecklistSummary> = {};
-    for (const list of board.lists) {
-      for (const card of list.cards) {
-        let total = 0;
-        let completed = 0;
-        for (const checklist of card.checklists) {
-          for (const item of checklist.items) {
-            total += 1;
-            if (item.completed) {
-              completed += 1;
-            }
-          }
-        }
-        if (total > 0) {
-          map[card.id] = {
-            completed,
-            due: card.dueDate,
-            total,
-          };
-        }
-      }
-    }
-    return map;
-  }, [board.lists]);
+  const progress = useMemo(
+    () => checklistProgress(board.lists, board.roadmap),
+    [board.lists, board.roadmap]
+  );
 
   // Only cards with at least one visual cover field get an entry (saves lookups).
   const cardCovers = useMemo(() => {
     const map: Record<string, BoardListCardCover> = {};
     for (const list of board.lists) {
       for (const card of list.cards) {
-        const img =
-          card.coverImage != null && String(card.coverImage).trim() !== ""
-            ? card.coverImage
-            : null;
-        const col =
-          card.coverColor != null && String(card.coverColor).trim() !== ""
-            ? card.coverColor
-            : null;
+        const img = coverValue(card.coverImage);
+        const col = coverValue(card.coverColor);
         if (img !== null || col !== null) {
           map[card.id] = { coverColor: col, coverImage: img };
         }
@@ -178,7 +144,7 @@ export function useBoardListsCardData(board: BoardDetail) {
     cardAttachmentCounts,
     cardDueDates,
     cardCommentCounts,
-    cardChecklists,
+    ...progress,
     cardCovers,
     handleOpenCard,
   };

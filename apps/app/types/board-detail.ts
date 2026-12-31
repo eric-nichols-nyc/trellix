@@ -48,6 +48,7 @@ export type BoardAttachment = {
 /** Card row from the API; ordering fields match Prisma `Card` and {@link CardOrderingRow}. */
 export type BoardCard = CardOrderingRow & {
   roadmapReadOnly?: boolean;
+  roadmapNumber?: string;
   name: string;
   description: string | null;
   /** Archived card (off-board); not the checkbox “done” state. */
@@ -71,6 +72,7 @@ export type BoardCard = CardOrderingRow & {
 
 /** List column from the API; ordering fields match Prisma `List` and {@link ListOrderingRow}. */
 export type BoardList = ListOrderingRow & {
+  roadmapDeferred?: boolean;
   name: string;
   closed: boolean;
   createdAt: string;
@@ -174,9 +176,21 @@ function normalizeBoardAttachment(raw: unknown): BoardAttachment {
   };
 }
 
+function roadmapFeatureNumber(mapping: unknown) {
+  if (
+    mapping &&
+    typeof mapping === "object" &&
+    "number" in mapping &&
+    typeof mapping.number === "string"
+  ) {
+    return mapping.number;
+  }
+}
+
 export function normalizeBoardCard(raw: unknown): BoardCard {
   const c = raw as Record<string, unknown>;
   return {
+    roadmapNumber: roadmapFeatureNumber(c.roadmap),
     id: String(c.id),
     name: String(c.name),
     description:
@@ -232,6 +246,12 @@ function normalizeBoardList(raw: unknown): BoardList {
   const l = raw as Record<string, unknown>;
   const cards = Array.isArray(l.cards) ? l.cards : [];
   return {
+    ...(l.roadmap &&
+    typeof l.roadmap === "object" &&
+    "deferred" in l.roadmap &&
+    typeof l.roadmap.deferred === "boolean"
+      ? { roadmapDeferred: l.roadmap.deferred }
+      : {}),
     id: String(l.id),
     name: String(l.name),
     pos: Number(l.pos),
