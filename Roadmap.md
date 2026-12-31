@@ -8,7 +8,7 @@ This file tracks progress. Each numbered feature keeps its ID even when prioriti
 
 **Current focus — 1.4 Switch from Clerk to Better Auth**
 
-Verify both hosted previews, real email delivery, Google sign-in and a live two-session link before switching production accounts.
+Verify inbox delivery, password recovery, Google consent and a live two-session link before switching production accounts.
 
 Finish the remaining baseline checks and strengthen ordinary boards. Validate the local file boundary early. Deliver phases 4, 5 and 6 before the full AI workflow in phase 3. Phase 3 keeps its existing ID and can proceed independently once shared prerequisites pass. Phase 7 verifies the combined release.
 
@@ -118,12 +118,13 @@ A workspace deletion cascades into project data. Inspect the [controller](apps/a
 - [x] Verify account ownership before linking a new identity to an existing `User.id`. Rehearse migration and rollback with two disposable accounts.
 - [x] Retire Clerk webhooks, credentials and SDKs from the two product apps. Replay a test-signed `user.deleted` event and check all dependent records.
 - [x] Verify registration, sign-in, session restoration, sign-out, account deletion, concurrent provisioning and the owner checks in 1.1 locally.
-- [ ] Verify hosted Next.js and NestJS previews together, including email verification and recovery through an inbox, Google consent and the callback. Evaluate self-hosted Better Auth if the managed service cannot support these flows.
+- [x] Verify hosted Next.js and NestJS previews together with deployment protection enabled.
+- [ ] Verify email delivery and recovery through an inbox, Google consent and the callback. Evaluate self-hosted Better Auth if the managed service cannot support these flows.
 - [ ] Rehearse the [two-session link](apps/api/docs/better-auth.md) with a real legacy session on a shared hostname before retiring any live Clerk account.
 
-**Verification.** Both app type checks, 20 API tests, 31 frontend tests, six browser tests and uncached production builds passed. Local Vercel CLI preview builds succeeded for both projects. A production Next.js instance used the locally packaged Nest function for a persisted list edit and account deletion. Hosted verification remains pending.
+**Verification.** Both app type checks, 20 API tests, 31 frontend tests, six browser tests and uncached production builds passed. Local Vercel CLI preview builds succeeded for both projects. A production Next.js instance used the locally packaged Nest function for a persisted list edit and account deletion. The subsequent preview fixes added four frontend tests for 35 passing frontend tests in total.
 
-**Preview checks.** Both projects built with branch-specific settings. The first hosted API invocation exposed a CommonJS failure loading `jose`. After switching to native import, the hosted health endpoint returned 200 and the private workspace endpoint returned 401 without an app token. Frontend tests cover malformed health responses, credential forwarding and rejection of untrusted hosts. Cross-project access still requires a signed-in team check.
+**Preview checks.** Both projects built with branch-specific settings. The first hosted API invocation exposed a CommonJS failure loading `jose`. After switching to native import, the hosted health endpoint returned 200 and the private workspace endpoint returned 401 without an app token. Frontend tests cover malformed health responses, credential forwarding and rejection of untrusted hosts. On PR #5 at `1c84d35`, Chrome returned the Nest health payload through Next.js and received 401 for a private route without a Trellix session. Registration reached the email code prompt. With a disposable identity verified directly on the isolated branch, sign-in opened one workspace, an edit persisted after reload and sign-out blocked access to `/w`. Cleanup removed the test records. Google authorization started, with final consent and callback still open.
 
 **Identity checks.** Disposable fixtures used test-only verification in the isolated branch. The API refused email-only access with 409 and the browser blocked linking without prior proof. Signed test tokens covered both issuers. Two transactional link rehearsals preserved local IDs, workspaces and boards, rejected incorrect proofs and rolled back. Replaying a fixture-signed deletion twice returned 404 and left the user, workspace, board, list and card intact. Google authorization started successfully. Recovery used mocked responses and the service rejected invalid codes. Cleanup removed the test identities and preserved the original records.
 
