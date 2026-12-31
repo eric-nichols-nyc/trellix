@@ -9,11 +9,12 @@ import { useCallback, useEffect, useState } from "react";
 import { updateCardClient } from "@/lib/api/cards/update-card-client";
 import { useAuth } from "@/lib/auth/client";
 import { toast } from "@/lib/toast";
-import { boardDetailQueryKey } from "@/queries/board-detail-query";
+import { syncBoardCard } from "@/queries/board-detail-query";
+import { CardRichText } from "../card-rich-text";
 
 const TinyMCEEditor = dynamic(
   () => import("@tinymce/tinymce-react").then((mod) => mod.Editor),
-  { ssr: false },
+  { ssr: false }
 );
 
 function textFromHtml(html: string): string {
@@ -33,7 +34,6 @@ export type CardBackDescriptionProps = {
 
 export function CardBackDescription({
   cardId,
-  boardRouteKey,
   value,
   onChange,
 }: CardBackDescriptionProps) {
@@ -64,9 +64,7 @@ export function CardBackDescription({
       onChange(next);
       setIsEditing(false);
       toast.success("Description saved");
-      void queryClient.invalidateQueries({
-        queryKey: boardDetailQueryKey(boardRouteKey),
-      });
+      syncBoardCard(queryClient, cardId);
       router.refresh();
     },
     onError: () => {
@@ -88,7 +86,7 @@ export function CardBackDescription({
     setIsEditing(false);
   }, [value]);
 
-  const showAddButton = !hasMeaningfulDescription(value) && !isEditing;
+  const showAddButton = !(hasMeaningfulDescription(value) || isEditing);
   const showView = hasMeaningfulDescription(value) && !isEditing;
 
   const tinymceApiKey = process.env.NEXT_PUBLIC_TINYMCE_API_KEY;
@@ -100,7 +98,7 @@ export function CardBackDescription({
           <AlignLeft className="size-5 text-zinc-400" />
           <h2 className="font-semibold text-zinc-100">Description</h2>
         </div>
-        {showView && (
+        {showView ? (
           <Button
             className="h-auto shrink-0 py-0.5 text-xs text-zinc-400 hover:text-zinc-100"
             onClick={startEditing}
@@ -111,7 +109,7 @@ export function CardBackDescription({
             <Pencil className="mr-1 inline size-3" />
             Edit
           </Button>
-        )}
+        ) : null}
       </div>
 
       {isEditing ? (
@@ -155,7 +153,8 @@ export function CardBackDescription({
             </Button>
           </div>
         </div>
-      ) : showAddButton ? (
+      ) : null}
+      {showAddButton ? (
         <Button
           className="flex h-auto min-h-24 w-full items-start justify-start border-zinc-700 bg-zinc-800 py-3 text-left text-zinc-400 hover:bg-zinc-700/80 hover:text-zinc-200"
           onClick={startEditing}
@@ -166,12 +165,13 @@ export function CardBackDescription({
           <Pencil className="mr-2 mt-0.5 size-4 shrink-0" />
           Add a Description
         </Button>
-      ) : (
-        <div
+      ) : null}
+      {showView ? (
+        <CardRichText
           className="card-back-description__html prose prose-sm prose-invert max-w-none rounded-md border border-zinc-700 bg-zinc-800/50 p-3 text-zinc-200 prose-p:my-1 prose-ul:my-1 prose-ol:my-1 prose-a:text-(--app-blue-accent)"
-          dangerouslySetInnerHTML={{ __html: value }}
+          html={value}
         />
-      )}
+      ) : null}
     </div>
   );
 }

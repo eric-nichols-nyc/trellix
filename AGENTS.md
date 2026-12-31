@@ -97,7 +97,7 @@ Paths in this section are relative to `apps/app`. The `@/` alias points to that 
 
 1. Trace the server board response through `types/board-detail.ts`, `BoardPageContent`, and `queries/use-board-detail.ts`. The query uses server data for its initial value. Use `boardDetailQueryKey(boardKey)` for cache reads, writes, and invalidation. The route key can be a short link or UUID. A mutation's database ID can differ from the active query key.
 2. When changing a field, check the API response, normalizers, optimistic objects, and each consuming view. A board PATCH returns scalar fields. Use `mergeBoardPatchResponseIntoDetail` to preserve nested lists and cards. For optimistic writes, follow the cancellation, snapshot, rollback, and invalidation pattern in `queries/use-create-card.ts`.
-3. For title and completion edits, inspect the inline mutations in `ListCard` and `CardBackTitle`, plus `CardBackPanel` and `lib/api/cards/update-card-client.ts`. The board owns the inline title editor. Both views toggle completion. The modal receives server props and refreshes the route after saving. Query invalidation alone does not refresh those props.
+3. For title and completion edits, inspect `ListCard`, `CardBackTitle`, `CardBackPanel` and `lib/api/cards/update-card-client.ts`. Both views edit titles and toggle completion. Use `syncBoardCard` in `queries/board-detail-query.ts` to update the saved card across board keys. Refresh the dialog route after saving to renew its server props.
 4. `use-board-lists-drag.ts` owns the local title and completion maps. Its fingerprint controls synchronization after refetch. `use-board-lists-card-data.ts` derives other metadata and navigation. Check both short-link and ID routes if a modal save leaves the board stale. Verify persistence after reload and rollback on failure.
 
 ### Drag and drop
@@ -105,7 +105,7 @@ Paths in this section are relative to `apps/app`. The `@/` alias points to that 
 Start in `app/(workspace)/b/_components/BoardList/board-lists.tsx` and `use-board-lists-drag.ts`. The [Storybook drag demo](apps/app/components/dnd-board/README.md) explains the interaction model and uses local sample data.
 
 - Keep transient drag order in `listIds` and `cardsByList`. Compare against the starting snapshot at drop and restore it on cancellation. Persist numeric `pos` values through the existing helpers in `lib/board` and `@repo/card-positioning`.
-- Trace `cardMovePersistPayload` through `queries/use-move-card.ts` to the API. A single-card PATCH can change lists within one board. The list positions endpoint expects the destination list's existing cards and only writes positions. Test cross-list moves that also require rebalancing, as well as empty lists, same-list moves, cancellation, and reload.
+- Trace `cardMovePersistPayload` through `queries/use-move-card.ts` to the API. For dense cross-list moves, send both final orders in one positions request. Verify one transfer, complete membership, cancellation, rejection, empty targets and reload.
 
 ## API, auth, and database work
 

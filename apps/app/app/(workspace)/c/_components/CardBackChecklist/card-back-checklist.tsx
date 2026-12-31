@@ -2,181 +2,280 @@
 
 import { Button } from "@repo/design-system/components/ui/button";
 import { Progress } from "@repo/design-system/components/ui/progress";
-import { CheckSquare, Square } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { CheckSquare, X } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useEffect, useId, useRef, useState } from "react";
+import {
+  type ChecklistChange,
+  saveChecklist,
+} from "@/lib/api/cards/checklist-client";
+import { useAuth } from "@/lib/auth/client";
+import { toast } from "@/lib/toast";
+import { syncBoardCard } from "@/queries/board-detail-query";
+import type { BoardCard, BoardChecklist } from "@/types/board-detail";
 
-import type { BoardCard } from "@/types/board-detail";
+type Saved = Awaited<ReturnType<typeof saveChecklist>>;
 
-type ChecklistItem = {
-  id: string;
-  text: string;
-  completed: boolean;
-};
-
-export type CardBackChecklistProps = {
-  card: BoardCard;
-};
-
-function flattenChecklists(card: BoardCard): ChecklistItem[] {
-  const rows: ChecklistItem[] = [];
-  const lists = [...card.checklists].sort((a, b) => a.pos - b.pos);
-  for (const cl of lists) {
-    const items = [...cl.items].sort((a, b) => a.pos - b.pos);
-    for (const it of items) {
-      rows.push({
-        id: it.id,
-        text: it.name,
-        completed: it.completed,
-      });
-    }
+function applyChange(groups: BoardChecklist[], result: Saved) {
+  if (result.type === "group") {
+    return [...groups, result.group];
   }
-  return rows;
+  return groups.map((group) => {
+    if (result.type === "delete") {
+      return {
+        ...group,
+        items: group.items.filter((row) => row.id !== result.id),
+      };
+    }
+    const item = result.item;
+    if (item.checklistId !== group.id) {
+      return group;
+    }
+    return {
+      ...group,
+      items: [...group.items.filter((row) => row.id !== item.id), item],
+    };
+  });
 }
 
-export function CardBackChecklist({ card }: CardBackChecklistProps) {
-  const [checklistItems, setChecklistItems] = useState<ChecklistItem[]>(() =>
-    flattenChecklists(card)
-  );
-  const [isAddingItem, setIsAddingItem] = useState(false);
-  const [newItemText, setNewItemText] = useState("");
+function byPosition(a: { pos: number }, b: { pos: number }) {
+  return a.pos - b.pos;
+}
 
-  useEffect(() => {
-    setChecklistItems(flattenChecklists(card));
-    setIsAddingItem(false);
-    setNewItemText("");
-  }, [card.id, card.updatedAt]);
-
-  const completedCount = useMemo(
-    () => checklistItems.filter((item) => item.completed).length,
-    [checklistItems]
-  );
-  const progress = useMemo(
-    () =>
-      checklistItems.length > 0
-        ? (completedCount / checklistItems.length) * 100
-        : 0,
-    [checklistItems.length, completedCount]
-  );
-
-  const addChecklistItem = useCallback(() => {
-    const t = newItemText.trim();
-    if (t.length > 0) {
-      setChecklistItems((prev) => [
-        ...prev,
-        { id: `local-${Date.now()}`, text: t, completed: false },
-      ]);
-      setNewItemText("");
-      setIsAddingItem(false);
-    }
-  }, [newItemText]);
-
-  const toggleChecklistItem = useCallback((id: string) => {
-    setChecklistItems((prev) =>
-      prev.map((item) =>
-        item.id === id ? { ...item, completed: !item.completed } : item
-      )
-    );
-  }, []);
-
-  const deleteChecklist = useCallback(() => {
-    setChecklistItems([]);
-  }, []);
-
+export function CardBackChecklist({ card }: { card: BoardCard }) {
+  const client = useQueryClient();
+  const { getToken } = useAuth();
+  const router = useRouter();
+  const [saved, setSaved] = useState<{
+    source: BoardChecklist[];
+    groups: BoardChecklist[];
+  }>();
+  const groups =
+    saved?.source === card.checklists ? saved.groups : card.checklists;
+  const mutation = useMutation({
+    mutationFn: async (change: ChecklistChange) => {
+      const token = await getToken();
+      if (!token) {
+        throw new Error("Sign in required");
+      }
+      return saveChecklist(change, token);
+    },
+    onSuccess: (result) => {
+      const checklists = applyChange(groups, result);
+      setSaved({ source: card.checklists, groups: checklists });
+      syncBoardCard(client, card.id, { checklists });
+      router.refresh();
+    },
+    onError: () => {
+      toast.error("Could not save the checklist. Try again.");
+    },
+  });
+  const pending = mutation.isPending ? mutation.variables : undefined;
   return (
-    <div>
-      <div className="mb-3 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <CheckSquare className="size-5 text-zinc-400" />
-          <h2 className="font-semibold text-zinc-100">Checklist</h2>
-        </div>
-        <Button
-          className="border-zinc-700 bg-transparent text-zinc-300 hover:bg-zinc-800 hover:text-zinc-100"
-          onClick={deleteChecklist}
-          size="sm"
-          type="button"
-          variant="outline"
-        >
-          Delete
-        </Button>
-      </div>
+    <div className="space-y-6">
+      {[...groups].sort(byPosition).map((group) => (
+        <ChecklistGroup
+          checklist={group}
+          key={group.id}
+          pending={pending}
+          save={mutation.mutate}
+        />
+      ))}
+      <AddForm
+        disabled={mutation.isPending}
+        label="Add checklist"
+        name="Checklist name"
+        submit={(name, done) =>
+          mutation.mutate(
+            { type: "group", cardId: card.id, name },
+            { onSuccess: done }
+          )
+        }
+      />
+    </div>
+  );
+}
 
-      <div className="mb-4 flex items-center gap-3">
-        <span className="text-sm text-zinc-400">{Math.round(progress)}%</span>
-        <Progress className="h-2 flex-1 bg-zinc-700" value={progress} />
-      </div>
-
-      {checklistItems.map((item) => (
-        <div className="mb-2 flex items-center gap-3" key={item.id}>
-          <button
-            className="text-zinc-400 hover:text-zinc-200"
-            onClick={() => toggleChecklistItem(item.id)}
-            type="button"
-          >
-            {item.completed ? (
-              <CheckSquare className="size-5 text-green-500" />
-            ) : (
-              <Square className="size-5" />
-            )}
-          </button>
-          <span
-            className={
-              item.completed ? "text-zinc-500 line-through" : "text-zinc-200"
-            }
-          >
-            {item.text}
+function ChecklistGroup({
+  checklist,
+  pending,
+  save,
+}: {
+  checklist: BoardChecklist;
+  pending?: ChecklistChange;
+  save: (change: ChecklistChange, options?: { onSuccess: () => void }) => void;
+}) {
+  const headingId = useId();
+  const items = [...checklist.items].sort(byPosition);
+  const checked = (item: BoardChecklist["items"][number]) =>
+    pending?.type === "toggle" && pending.id === item.id
+      ? pending.completed
+      : item.completed;
+  const completed = items.filter(checked).length;
+  const progress = items.length
+    ? Math.round((100 * completed) / items.length)
+    : 0;
+  return (
+    <section aria-labelledby={headingId}>
+      <h2
+        className="mb-3 flex items-start gap-2 font-semibold text-zinc-100"
+        id={headingId}
+      >
+        <CheckSquare
+          aria-hidden
+          className="mt-0.5 size-5 shrink-0 text-zinc-400"
+        />
+        <span className="wrap-anywhere">{checklist.name}</span>
+      </h2>
+      {items.length === 0 ? (
+        <p className="mb-2 text-sm text-zinc-400">No items yet</p>
+      ) : (
+        <div className="mb-3 flex items-center gap-3">
+          <span className="text-sm text-zinc-400 tabular-nums">
+            {progress}%
           </span>
+          <Progress
+            aria-label={`${checklist.name} progress`}
+            aria-valuenow={progress}
+            aria-valuetext={`${completed} of ${items.length} complete`}
+            className="h-2 flex-1 bg-zinc-700"
+            value={progress}
+          />
+        </div>
+      )}
+      {items.map((item) => (
+        <div className="flex items-start gap-2" key={item.id}>
+          <label className="flex min-w-0 flex-1 cursor-pointer items-start gap-3 py-1">
+            <input
+              checked={checked(item)}
+              className="mt-0.5 size-5 shrink-0 cursor-pointer accent-green-500"
+              disabled={!!pending}
+              onChange={() =>
+                save({
+                  type: "toggle",
+                  id: item.id,
+                  completed: !item.completed,
+                })
+              }
+              type="checkbox"
+            />
+            <span
+              className={
+                checked(item)
+                  ? "wrap-anywhere text-zinc-400 line-through"
+                  : "wrap-anywhere text-zinc-200"
+              }
+            >
+              {item.name}
+            </span>
+          </label>
+          <Button
+            aria-label={`Delete ${item.name}`}
+            disabled={!!pending}
+            onClick={() => save({ type: "delete", id: item.id })}
+            size="icon-sm"
+            type="button"
+            variant="ghost"
+          >
+            <X aria-hidden className="size-4" />
+          </Button>
         </div>
       ))}
+      <AddForm
+        disabled={!!pending}
+        label="Add an item"
+        name={`New item for ${checklist.name}`}
+        submit={(name, done) =>
+          save(
+            { type: "add", checklistId: checklist.id, name },
+            { onSuccess: done }
+          )
+        }
+      />
+    </section>
+  );
+}
 
-      {isAddingItem ? (
-        <div className="mt-3 space-y-2">
-          <input
-            autoFocus
-            className="w-full rounded-md border border-zinc-700 bg-zinc-800 px-3 py-2 text-zinc-200 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-600"
-            onChange={(e) => setNewItemText(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                addChecklistItem();
-              }
-            }}
-            placeholder="Add an item"
-            type="text"
-            value={newItemText}
-          />
-          <div className="flex gap-2">
-            <Button
-              className="bg-zinc-100 text-zinc-900 hover:bg-zinc-200"
-              onClick={addChecklistItem}
-              size="sm"
-              type="button"
-            >
-              Add
-            </Button>
-            <Button
-              className="text-zinc-400 hover:text-zinc-200"
-              onClick={() => {
-                setIsAddingItem(false);
-                setNewItemText("");
-              }}
-              size="sm"
-              type="button"
-              variant="ghost"
-            >
-              Cancel
-            </Button>
-          </div>
-        </div>
-      ) : (
+function AddForm({
+  disabled,
+  label,
+  name,
+  submit,
+}: {
+  disabled: boolean;
+  label: string;
+  name: string;
+  submit: (value: string, done: () => void) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (open) {
+      input.current?.focus();
+    }
+  }, [open]);
+  function close() {
+    setOpen(false);
+    requestAnimationFrame(() => trigger.current?.focus());
+  }
+  if (!open) {
+    return (
+      <Button
+        className="mt-2 border-zinc-700 bg-transparent text-zinc-300"
+        disabled={disabled}
+        onClick={() => setOpen(true)}
+        ref={trigger}
+        size="sm"
+        type="button"
+        variant="outline"
+      >
+        {label}
+      </Button>
+    );
+  }
+  return (
+    <form
+      className="mt-3 space-y-2"
+      onSubmit={(event) => {
+        event.preventDefault();
+        const value = input.current?.value.trim() ?? "";
+        if (value.length > 0 && !disabled) {
+          submit(value, close);
+        }
+      }}
+    >
+      <input
+        aria-label={name}
+        className="w-full rounded-md border border-zinc-700 bg-zinc-800 px-3 py-2 text-zinc-200"
+        disabled={disabled}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") {
+            event.preventDefault();
+            event.stopPropagation();
+            close();
+          }
+        }}
+        placeholder={name}
+        ref={input}
+        required
+        type="text"
+      />
+      <div className="flex gap-2">
+        <Button disabled={disabled} size="sm" type="submit">
+          Add
+        </Button>
         <Button
-          className="mt-2 border-zinc-700 bg-transparent text-zinc-300 hover:bg-zinc-800 hover:text-zinc-100"
-          onClick={() => setIsAddingItem(true)}
+          disabled={disabled}
+          onClick={close}
           size="sm"
           type="button"
-          variant="outline"
+          variant="ghost"
         >
-          Add an item
+          Cancel
         </Button>
-      )}
-    </div>
+      </div>
+    </form>
   );
 }

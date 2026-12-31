@@ -21,7 +21,7 @@ function pendingTemplateIdFromVariables(
   variables: CreateBoardClientInput | undefined
 ): string | undefined {
   if (variables === undefined) {
-    return undefined;
+    return;
   }
   return "templateId" in variables ? variables.templateId : undefined;
 }
@@ -62,6 +62,7 @@ export function TemplateGallery({
         });
         onBoardCreated?.();
         router.push(`/b/${encodeURIComponent(boardKey)}`);
+        router.refresh();
       } catch {
         /* mutation error state */
       }
@@ -70,8 +71,9 @@ export function TemplateGallery({
   );
 
   const activeTemplateId = pendingTemplateIdFromVariables(variables);
-  const failedTemplateId =
-    isError ? pendingTemplateIdFromVariables(variables) : undefined;
+  const failedTemplateId = isError
+    ? pendingTemplateIdFromVariables(variables)
+    : undefined;
   const rowErrorMessage =
     isError && error instanceof Error ? error.message : null;
 
@@ -81,7 +83,9 @@ export function TemplateGallery({
 
   if (!isSignedIn) {
     return (
-      <p className="px-3 py-2 text-sm text-zinc-500">Sign in to load templates.</p>
+      <p className="px-3 py-2 text-sm text-zinc-500">
+        Sign in to load templates.
+      </p>
     );
   }
 
@@ -105,10 +109,31 @@ export function TemplateGallery({
     );
   }
 
+  const rows = templates.map((t) => {
+    const message =
+      failedTemplateId === t.id ? (rowErrorMessage ?? undefined) : undefined;
+    const pending = isPending && activeTemplateId === t.id;
+    return (
+      <TemplateRowButton
+        errorMessage={message}
+        isRowPending={pending}
+        key={t.id}
+        onPick={() => {
+          handleTemplatePick(t);
+        }}
+        template={t}
+        workspaceMissing={workspaceId === null}
+        workspacePending={isPending}
+      />
+    );
+  });
   return (
     <div className="flex max-h-[min(50dvh,360px)] flex-col px-1.5 pb-2 pt-1">
       {workspaceId === null ? (
-        <p className="mb-1 px-2 text-destructive text-xs leading-snug" role="alert">
+        <p
+          className="mb-1 px-2 text-destructive text-xs leading-snug"
+          role="alert"
+        >
           No workspace found. Create a workspace before adding a board.
         </p>
       ) : null}
@@ -128,25 +153,7 @@ export function TemplateGallery({
         )}
       </button>
       {sectionOpen ? (
-        <div className="flex flex-col gap-0.5 overflow-y-auto">
-          {templates.map((t) => (
-            <TemplateRowButton
-              errorMessage={
-                failedTemplateId === t.id
-                  ? (rowErrorMessage ?? undefined)
-                  : undefined
-              }
-              isRowPending={isPending && activeTemplateId === t.id}
-              key={t.id}
-              onPick={() => {
-                void handleTemplatePick(t);
-              }}
-              template={t}
-              workspaceMissing={workspaceId === null}
-              workspacePending={isPending}
-            />
-          ))}
-        </div>
+        <div className="flex flex-col gap-0.5 overflow-y-auto">{rows}</div>
       ) : null}
     </div>
   );

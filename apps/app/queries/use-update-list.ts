@@ -15,6 +15,9 @@ function mergeListPatchIntoBoard(
   listId: string,
   updates: UpdateListPatchBody
 ): BoardDetail {
+  if (updates.closed === true) {
+    return { ...old, lists: old.lists.filter((list) => list.id !== listId) };
+  }
   const nextLists = old.lists.map((l) => {
     if (l.id !== listId) {
       return l;
@@ -77,7 +80,12 @@ export function useUpdateList() {
         queryClient.setQueryData(key, context.previous);
       }
     },
-    onSettled: (_data, _error, { boardKey }) => {
+    onSettled: (_data, _error, { boardKey, updates }) => {
+      if (updates.closed !== undefined) {
+        queryClient.invalidateQueries({ queryKey: ["archive"] });
+        queryClient.invalidateQueries({ queryKey: ["board", "detail"] });
+        return;
+      }
       queryClient.invalidateQueries({
         queryKey: boardDetailQueryKey(boardKey),
       });

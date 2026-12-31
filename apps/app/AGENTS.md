@@ -5,9 +5,9 @@ Use this guide alongside the [root instructions](../../AGENTS.md). Paths are rel
 ## Workspace selection and board discovery
 
 - Use `lib/workspaces/workspace-routing.ts` to build and resolve workspace URLs. `workspaceUrlSegment` prefers a nonblank short link and falls back to the ID. If adding a static page under `/w`, check the reserved segments in `workspaceSegmentFromPathname` so the navigation does not interpret the page name as a workspace.
-- Test with two workspaces. `app/(workspace)/layout.tsx` passes the **first** workspace ID to `GlobalHeader`. The dashboard in `w/_components/workspace-dashboard/workspace-boards-dashboard.tsx` filters boards by the **selected** workspace ID. Check the actual `workspaceId` sent from each creation entry point while viewing the second workspace.
+- Test with two workspaces. The header resolves the current workspace or board before falling back to the first workspace. Verify the destination selector and submitted `workspaceId` in the shared chooser from the header, dashboard tile and empty state.
 - For workspace profile edits, start in that dashboard's save handler. Clearing the description sends `null` and a successful save refreshes the route. Check the displayed name and description again after navigating away and back.
-- An empty grid can mean a failed `getMyBoards` call. Inspect the server fetch before debugging client filtering. The shell supplies board summaries to search and the switcher. Use the accessors in `lib/boards/board-list-utils.ts` for those loosely typed records.
+- Show workspace and board fetch failures separately from the empty grid. The shell supplies board summaries to search and the switcher. Use the accessors in `lib/boards/board-list-utils.ts` for those records.
 - When a board changes, check its tile, search result and open board separately. `queries/use-update-board-starred.ts` refreshes server-rendered summaries on settlement. `queries/use-update-board.ts` does not. For visual differences, compare the preview fallback rules in `lib/boards/board-list-utils.ts` with `lib/board/get-board-background-style.ts`.
 
 ## Creating a board
@@ -16,7 +16,7 @@ Both flows use `lib/api/boards/create-board-client.ts`. It sends the Zod union's
 
 | Flow | Where to change it | What to preserve |
 | --- | --- | --- |
-| Blank board | `w/_components/create-board-popover/create-board-form.tsx` calls `createBoardClient` directly. | Require a workspace, a trimmed title and a color or photo. Keep submit disabled while saving. |
+| Blank board | `w/_components/create-board-popover/create-board-form.tsx` uses `queries/use-create-board-mutation.ts`. | Require a workspace, a trimmed title and a color or photo. Keep submit disabled while saving. Reuse the request ID for retries of the same input. |
 | Template | `w/_components/TemplateGallery/template-gallery.tsx` uses `queries/use-board-templates.ts` and `queries/use-create-board-mutation.ts`. | Wait for the Better Auth session to load and sign in before fetching. Send `templateId` with the name and workspace. |
 
 The response parser requires a UUID even when a short link is present. Navigate with the encoded returned `boardKey`. Exercise header creation, the empty workspace and the existing board grid as applicable. Check that a rejected request leaves a usable form and that retry creates one board.
@@ -32,7 +32,7 @@ The response parser requires a UUID even when a short link is present. Navigate 
 ## Card detail and multi-step saves
 
 - TinyMCE produces HTML. In `c/_components/Comments/card-back-comments.tsx`, preserve the meaningful-content check and deduplication by comment ID. `queries/use-create-card-comment.ts` also refreshes server data. Verify that a posted comment appears once after refresh and an empty formatted draft cannot be submitted. Review HTML safety separately from empty-content checks.
-- `CardBackChecklist` currently handles item edits in local state. Verify persistence by reopening the card after a reload. Copying a card uses a different path. `b/_components/CopyCardPopover/copy-card-popover.tsx` creates the card first, then posts selected checklists and items sequentially. A failed copy can leave a partial result.
+- `CardBackChecklist` saves each group or item through `lib/api/cards/checklist-client.ts`. Match by ID, update the badge across groups and check rollback, reload and direct links. `CopyCardPopover` submits the selected checklists and items in one card create request. Render rich text through `c/_components/card-rich-text.tsx`.
 - `queries/use-upload-card-cover.ts` uploads the image before saving `secureUrl` to the card. Simulate failure of the second request. For attachments, check the detail rows and the board's `_count.attachments` badge together.
 
 ## Regression tests

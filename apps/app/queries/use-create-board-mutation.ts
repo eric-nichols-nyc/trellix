@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
+import { useRef } from "react";
 import {
   type CreateBoardClientInput,
   createBoardClient,
@@ -13,13 +14,20 @@ import { useAuth } from "@/lib/auth/client";
 export function useCreateBoardMutation() {
   const { getToken } = useAuth();
 
+  const pending = useRef<{ fingerprint: string; id: string } | null>(null);
   return useMutation({
     mutationFn: async (input: CreateBoardClientInput) => {
       const token = await getToken();
       if (!token) {
         throw new Error("Not authenticated");
       }
-      return createBoardClient(input, token);
+      const fingerprint = JSON.stringify(input);
+      if (pending.current?.fingerprint !== fingerprint) {
+        pending.current = { fingerprint, id: crypto.randomUUID() };
+      }
+      const result = await createBoardClient(input, token, pending.current.id);
+      pending.current = null;
+      return result;
     },
   });
 }

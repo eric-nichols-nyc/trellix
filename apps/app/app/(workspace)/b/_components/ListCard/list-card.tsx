@@ -7,7 +7,7 @@ import { type MouseEvent, memo, useCallback, useEffect, useState } from "react";
 import { updateCardClient } from "@/lib/api/cards/update-card-client";
 import { useAuth } from "@/lib/auth/client";
 import { toast } from "@/lib/toast";
-import { boardDetailQueryKey } from "@/queries/board-detail-query";
+import { syncBoardCard } from "@/queries/board-detail-query";
 
 import { CardBadges, type CardBadgesProps } from "../CardBadges/card-badges";
 import { CardEditorPopover } from "../CardEditorPopover/card-editor-popover";
@@ -161,18 +161,15 @@ export const ListCard = memo(function ListCardFrame({
       }
       return updateCardClient(cardId, { completed: nextCompleted }, token);
     },
-    onSuccess: (data) => {
+    onSuccess: (data, next) => {
       const record = data as Record<string, unknown>;
       if (typeof record.completed === "boolean") {
         onCardCompletedChange(record.completed);
       }
-      queryClient
-        .invalidateQueries({
-          queryKey: boardDetailQueryKey(boardKey),
-        })
-        .catch(() => {
-          /* best-effort refresh */
-        });
+      syncBoardCard(queryClient, cardId, {
+        completed:
+          typeof record.completed === "boolean" ? record.completed : next,
+      });
     },
   });
 
@@ -207,13 +204,7 @@ export const ListCard = memo(function ListCardFrame({
           : submittedName.trim();
       onCardTitleChange?.(resolved);
       setTitleEditing(false);
-      queryClient
-        .invalidateQueries({
-          queryKey: boardDetailQueryKey(boardKey),
-        })
-        .catch(() => {
-          /* best-effort refresh */
-        });
+      syncBoardCard(queryClient, cardId, { name: resolved });
     },
     onError: () => {
       toast.error("Could not update card title");
@@ -344,7 +335,7 @@ export const ListCard = memo(function ListCardFrame({
         <div className={LIST_CARD_CONTENT_ROW_CLASSNAME}>
           <div className="relative z-2 flex min-w-0 flex-1 flex-col">
             <ListCardTitle
-              className={titleEditing ? "translate-x-0" : undefined}
+              className={titleEditing ? "translate-x-0" : ""}
               completed={completed}
               completion={{
                 checked: completed,

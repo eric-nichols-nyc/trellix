@@ -8,9 +8,9 @@ import {
   CardTitle,
 } from "@repo/design-system/components/ui/card";
 import { cn } from "@repo/design-system/lib/utils";
-import { Activity, Archive, Info, X } from "lucide-react";
+import { Activity, Info, X } from "lucide-react";
 import type { BoardBackgroundStyleSource } from "@/lib/board/get-board-background-style";
-
+import { ArchivedItems } from "./archived-items";
 import { ChangeBackgroundMenuButton } from "./change-background-menu-button";
 import { CloseBoardButton } from "./close-board-button";
 import { StarBoardButton } from "./star-board-button";
@@ -18,6 +18,7 @@ import { StarBoardButton } from "./star-board-button";
 export type BoardMenuPopoverProps = {
   boardBackground: BoardBackgroundStyleSource;
   boardId: string;
+  starred: boolean;
   boardKey: string;
   boardName?: string;
   /** Called only from explicit dismiss controls (header X, footer Close). */
@@ -38,6 +39,7 @@ export function BoardMenuPopover({
   boardId,
   boardKey,
   boardName,
+  starred,
   className,
   onDismiss,
 }: BoardMenuPopoverProps) {
@@ -75,7 +77,11 @@ export function BoardMenuPopover({
             <Info aria-hidden className="size-4 shrink-0" strokeWidth={2} />
             About this board
           </Button>
-          <StarBoardButton />
+          <StarBoardButton
+            boardId={boardId}
+            boardKey={boardKey}
+            starred={starred}
+          />
           <ChangeBackgroundMenuButton boardBackground={boardBackground} />
           <Button
             className={menuButtonClass}
@@ -86,15 +92,7 @@ export function BoardMenuPopover({
             <Activity aria-hidden className="size-4 shrink-0" strokeWidth={2} />
             Activitiy
           </Button>
-          <Button
-            className={menuButtonClass}
-            disabled
-            type="button"
-            variant="ghost"
-          >
-            <Archive aria-hidden className="size-4 shrink-0" strokeWidth={2} />
-            Archived items
-          </Button>
+          <ArchivedItems boardId={boardId} />
           <CloseBoardButton
             boardId={boardId}
             boardKey={boardKey}

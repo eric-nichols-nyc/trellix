@@ -23,6 +23,7 @@ export type MoveCardMutationVariables =
       mode: "reorder";
       listId: string;
       cardIds: string[];
+      source?: { listId: string; cardIds: string[] };
     };
 
 type MoveCardMutationContext = {
@@ -42,9 +43,14 @@ export function useMoveCard() {
       if (variables.mode === "patch") {
         return patchCardClient(variables.cardId, variables.body, token);
       }
-      return reorderListCardsClient(variables.listId, {
-        cardIds: variables.cardIds,
-      }, token);
+      return reorderListCardsClient(
+        variables.listId,
+        {
+          cardIds: variables.cardIds,
+          source: variables.source,
+        },
+        token
+      );
     },
     onMutate: async (
       variables: MoveCardMutationVariables

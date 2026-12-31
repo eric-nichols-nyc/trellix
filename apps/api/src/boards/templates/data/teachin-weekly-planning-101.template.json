@@ -16,7 +16,25 @@
         },
         {
           "name": "Set up Trello Boards",
-          "description": "Checklist: six onboarding steps for your class boards (0/6 when new)."
+          "description": "Six onboarding steps for your class boards.",
+          "checklists": [
+            {
+              "name": "Prepare the board",
+              "items": [
+                { "name": "Create a list for each unit" },
+                { "name": "Add assignment cards" },
+                { "name": "Review due dates" }
+              ]
+            },
+            {
+              "name": "Prepare for class",
+              "items": [
+                { "name": "Attach the syllabus" },
+                { "name": "Check resource links" },
+                { "name": "Review the board with students" }
+              ]
+            }
+          ]
         },
         {
           "name": "Set up dropbox folders",

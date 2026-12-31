@@ -10,9 +10,9 @@ export class ListsService {
 
   findByBoardForUser(boardId: string, userId: string) {
     return this.prisma.list.findMany({
-      where: { boardId, board: { userId } },
+      where: { boardId, closed: false, board: { userId } },
       orderBy: { pos: "asc" },
-      include: { cards: { orderBy: { pos: "asc" } } },
+      include: { cards: { where: { closed: false }, orderBy: { pos: "asc" } } },
     });
   }
 
@@ -39,7 +39,7 @@ export class ListsService {
       where: { id, board: { userId } },
       include: {
         board: true,
-        cards: { orderBy: { pos: "asc" } },
+        cards: { where: { closed: false }, orderBy: { pos: "asc" } },
       },
     });
   }

@@ -6,9 +6,9 @@ Check off each task when you can demonstrate its outcome. Keep feature numbers s
 
 ## Current Focus
 
-**Current focus — 2.4 Show named checklists in the card dialog**
+**Current focus — 4.3 Create a connected board**
 
-**Next in [2.4](#24--card-context-and-recovery).** Open a card with two named checklists that share an item label. Verify that each group keeps its name, order and checked states after reload. The current dialog combines all items into one list.
+**Next in [4.3](#43--create-a-connected-board).** Start from the read-only preview, confirm the document revision and destination workspace, then save the board and its source mappings together. Phase 2 verified the ordinary board behavior needed for this step. No file write access is needed.
 
 **Personal learning project.** Optimize for one owner using the existing Neon database. Test the workflow on a sample board and check that existing boards still open. For schema changes, review the specific migration and have a recovery path before changing stored records. Rebuilding the database from scratch can wait.
 
@@ -16,7 +16,7 @@ Check off each task when you can demonstrate its outcome. Keep feature numbers s
 
 **First milestone.** Select a Markdown file and view it as a Kanban board. Edit tasks in Obsidian, Codex or another editor. Choose **Sync Roadmap** in Trellix to refresh the board and progress. Trellix only reads the file during this milestone.
 
-**Work order.** Start with checklist display in 2.4. Build the ordered save from 2.6 as part of the first import in 4.3. Protect mapped content in 4.4 before using real roadmaps. The full creation menu in 2.7 can follow. Manual sync in phase 5 and progress views in phase 6 come before AI planning and [checkbox write-back](#53--safe-completion-write-back).
+**Work order.** Complete 4.3 and protect mapped content in 4.4 before using real roadmaps. Manual sync in phase 5 and progress views in phase 6 come before AI planning and [checkbox write-back](#53--safe-completion-write-back).
 
 ## Phase 0 — Application modernization and audit
 
@@ -302,130 +302,149 @@ A workspace deletion cascades into project data. Inspect the [controller](apps/a
 
 Preserve ordinary boards while adding connected and AI-assisted creation. Keep private operations scoped to the owner. Verify creation, editing, ordering, multiple checklists and failure recovery in API and browser tests under PRD §§5, 7, 12 and 14.
 
+**Verification scope.** The app and API suites passed 96 and 26 tests respectively. The app, API and shared schemas passed type checking. The browser checks used Chromium, a local Next.js server and Nest with test identities and disposable PostgreSQL records. The database check in 2.6 used the configured Neon database separately. No migration was required.
+
 ### 2.1 — Consistent card edits
 
 #### Save and refresh
 
-- [ ] Match the board cache entry when the route key differs from the short link.
-- [ ] Update the local card map after a save.
-- [ ] Refresh the open dialog with the saved card.
-- [ ] Save a card title inline on the board.
-- [ ] Save a title in the card dialog.
-- [ ] Toggle completion on the board.
-- [ ] Toggle completion in the dialog.
+- [x] Match the board cache entry when the route key differs from the short link.
+- [x] Update the local card map after a save.
+- [x] Refresh the open dialog with the saved card.
+- [x] Save a card title inline on the board.
+- [x] Save a title in the card dialog.
+- [x] Toggle completion on the board.
+- [x] Toggle completion in the dialog.
 
 #### Verify the saved state
 
-- [ ] Reopen the dialog after a board edit.
-- [ ] Close the dialog after an edit and compare the board card.
-- [ ] Open the edited card by direct link.
-- [ ] Reload a board opened by UUID.
-- [ ] Reload the same board by short link.
-- [ ] Keep a rejected title draft available for retry.
-- [ ] Restore the confirmed completion state after a rejected toggle.
-- [ ] Preserve the last good board when a background refetch fails.
+- [x] Reopen the dialog after a board edit.
+- [x] Close the dialog after an edit and compare the board card.
+- [x] Open the edited card by direct link.
+- [x] Reload a board opened by UUID.
+- [x] Reload the same board by short link.
+- [x] Keep a rejected title draft available for retry.
+- [x] Restore the confirmed completion state after a rejected toggle.
+- [x] Preserve the last good board when a background refetch fails.
+
+**Evidence.** Chromium saved edits in both directions, opened the direct card URL and reloaded both board routes. Rejected edits preserved the title draft and restored completion. A failed refetch left the saved title visible. [Cache tests](apps/app/queries/board-detail-query.test.ts) also check isolation from other boards.
 
 ### 2.2 — Persistent ordering
 
-- [ ] Reject a bulk reorder that omits a list member.
-- [ ] Reject an unexpected card in a reorder.
-- [ ] Reject duplicate card IDs.
-- [ ] Rebalance both lists in one operation for a cross-list move.
-- [ ] Move a card within the same list.
-- [ ] Drop a card into an empty list.
-- [ ] Move a card between populated lists.
-- [ ] Reorder cards with tightly spaced positions.
-- [ ] Cancel a drag without changing the saved order.
-- [ ] Recover the prior order after a rejected save.
-- [ ] Reload each board and confirm every card occurs exactly once.
+- [x] Reject a bulk reorder that omits a list member.
+- [x] Reject an unexpected card in a reorder.
+- [x] Reject duplicate card IDs.
+- [x] Rebalance both lists in one operation for a cross-list move.
+- [x] Move a card within the same list.
+- [x] Drop a card into an empty list.
+- [x] Move a card between populated lists.
+- [x] Reorder cards with tightly spaced positions.
+- [x] Cancel a drag without changing the saved order.
+- [x] Recover the prior order after a rejected save.
+- [x] Reload each board and confirm every card occurs exactly once.
+
+**Evidence.** The [ordering tests](apps/api/src/cards/cards.service.spec.ts) and HTTP checks covered invalid membership and a two-list transfer. Reload preserved all 18 distinct card IDs. Chromium sent no save on Escape and restored the prior order after a rejected drop.
 
 ### 2.3 — Board creation and discovery
 
-- [ ] Show the destination workspace in the header creation menu.
-- [ ] Show the destination on the dashboard creation tile.
-- [ ] Show the destination in the empty workspace.
-- [ ] Keep templates available during manual creation.
-- [ ] Create boards in two workspaces and verify their destinations.
-- [ ] Edit one template instance without changing another.
-- [ ] Star a board and verify it appears in starred results.
-- [ ] Find a board by search.
-- [ ] Navigate back to the originating workspace.
-- [ ] Show a fetch failure separately from the empty state.
+- [x] Show the destination workspace in the header creation menu.
+- [x] Show the destination on the dashboard creation tile.
+- [x] Show the destination in the empty workspace.
+- [x] Keep templates available during manual creation.
+- [x] Create boards in two workspaces and verify their destinations.
+- [x] Edit one template instance without changing another.
+- [x] Star a board and verify it appears in starred results.
+- [x] Find a board by search.
+- [x] Navigate back to the originating workspace.
+- [x] Show a fetch failure separately from the empty state.
+
+**Evidence.** Two workspaces received independent copies of a template. Chromium checked creation, starred results, search and the link back to the board’s workspace. A simulated 503 showed the retry message in place of the empty workspace prompt.
 
 ### 2.4 — Card context and recovery
 
 #### Checklists
 
-For 4.3, verify display and reload first. Ordinary checklist editing can proceed independently. Mapped items stay read-only.
+These checks cover ordinary cards. Connected items will follow the read-only rules in 4.4.
 
-- [ ] Render each checklist under its own name.
-- [ ] Preserve checklist order after reload.
-- [ ] Preserve item order within each group after reload.
-- [ ] Show the saved completion state of each item after reload.
-- [ ] Test identical task text in two groups.
-- [ ] Render an empty checklist.
-- [ ] Compare the card badge with the item totals.
+- [x] Render each checklist under its own name.
+- [x] Preserve checklist order after reload.
+- [x] Preserve item order within each group after reload.
+- [x] Show the saved completion state of each item after reload.
+- [x] Test identical task text in two groups.
+- [x] Render an empty checklist.
+- [x] Compare the card badge with the item totals.
+- [x] Reopen a saved sample card through the board and its direct URL to verify the full API and dialog flow.
+
+**Display checks.** The [component tests](apps/app/app/%28workspace%29/c/_components/CardBackChecklist/card-back-checklist.test.tsx) cover repeated labels, an empty group, ordering, rollback and badge counts. Chromium added a group and an item, toggled the item, reopened its direct URL, deleted the item and verified that the group stayed empty. The board badge changed from 1/7 to 2/8 and back. The card stayed complete.
 
 **Ordinary card edits**
 
-- [ ] Add an item through the scoped API and retain its assigned ID.
-- [ ] Toggle the intended item by ID.
-- [ ] Delete one item without changing sibling IDs.
-- [ ] Refresh and verify retained IDs.
-- [ ] Roll back a rejected toggle.
-- [ ] Verify manual card completion remains independent.
+- [x] Add an item through the scoped API and retain its assigned ID.
+- [x] Toggle the intended item by ID.
+- [x] Delete one item without changing sibling IDs.
+- [x] Refresh and verify retained IDs.
+- [x] Roll back a rejected toggle.
+- [x] Verify manual card completion remains independent.
 
 #### Other content on the same card
 
-- [ ] Save a date.
-- [ ] Set a cover.
-- [ ] Reopen a formatted description.
-- [ ] Add a comment.
-- [ ] Attach a file.
-- [ ] Follow a saved link.
-- [ ] Define recovery for a partial copy.
-- [ ] Define recovery for an interrupted upload.
+- [x] Save a date.
+- [x] Set a cover.
+- [x] Reopen a formatted description.
+- [x] Add a comment.
+- [x] Attach a file.
+- [x] Follow a saved link.
+- [x] Define recovery for a partial copy.
+- [x] Define recovery for an interrupted upload.
+
+**Recovery.** Copy writes the card and selected checklists together. A failed child insert aborts the copy. On an interrupted upload, refresh the attachment list before retrying to avoid a duplicate. HTTP checks simulated Cloudinary success and failure. Chromium verified the description and opened a saved link against an intercepted destination. Live Cloudinary and TinyMCE services were outside these checks.
 
 ### 2.5 — Archive and restore boundaries
 
-- [ ] Exclude archived lists from active board reads.
-- [ ] Exclude archived cards from active board reads.
-- [ ] Update local maps after archival.
-- [ ] Remove archived content from drag targets.
-- [ ] Refresh the board and verify archived content stays hidden.
-- [ ] Verify completing a card does not archive it.
-- [ ] Exclude archived content from active counts.
-- [ ] Restore an archived card with its comments intact.
-- [ ] Verify its attachments are still available.
+- [x] Exclude archived lists from active board reads.
+- [x] Exclude archived cards from active board reads.
+- [x] Update local maps after archival.
+- [x] Remove archived content from drag targets.
+- [x] Refresh the board and verify archived content stays hidden.
+- [x] Verify completing a card does not archive it.
+- [x] Exclude archived content from active counts.
+- [x] Restore an archived card with its comments intact.
+- [x] Verify its attachments are still available.
+
+**Evidence.** The API checks archived and restored a list and a card. Chromium reloaded the board with the card hidden, then restored it from the board menu. The card retained one comment and two attachments.
 
 ### 2.6 — Ordered board creation and safe content
 
-- [ ] Load the 2.4 checklist fixtures from the existing database on a disposable board.
-- [ ] Create ordered checklists in the board transaction.
-- [ ] Create items in their original order.
-- [ ] Assign all new record IDs on the server.
-- [ ] Reject text exceeding the agreed limits.
-- [ ] Render untrusted text safely.
-- [ ] Check links before rendering them.
-- [ ] Force a child insert to fail and verify the whole tree rolls back.
-- [ ] Replay a successful request and verify only one board exists.
-- [ ] Reload the tree and compare its order with the input.
+- [x] Load the 2.4 checklist fixtures from the existing database on a disposable board.
+- [x] Create ordered checklists in the board transaction.
+- [x] Create items in their original order.
+- [x] Assign all new record IDs on the server.
+- [x] Reject text exceeding the agreed limits.
+- [x] Render untrusted text safely.
+- [x] Check links before rendering them.
+- [x] Force a child insert to fail and verify the whole tree rolls back.
+- [x] Replay a successful request and verify only one board exists.
+- [x] Reload the tree and compare its order with the input.
+
+**Evidence.** The configured Neon database returned both active boards for the linked owner. A temporary template board with three checklist groups was read back inside a transaction. After rollback the temporary board was absent and the original board count was unchanged. In local PostgreSQL, a forced child failure left no board and two concurrent submissions using one request ID returned the same board. [Rendering tests](apps/app/app/%28workspace%29/c/_components/card-rich-text.test.tsx) verify safe formatted text and link handling.
 
 ### 2.7 — Creation method selection
 
-- [ ] Offer manual creation from the existing menu.
-- [ ] Add the AI planning choice.
-- [ ] Add the Markdown connection choice.
-- [ ] Explain why an unavailable method is disabled.
-- [ ] Disable local-file actions on hosted deployments.
-- [ ] Show a distinct icon for each option.
-- [ ] Describe each option in plain language.
-- [ ] Choose a method with the keyboard.
-- [ ] Use Back to return to the chooser.
-- [ ] Verify Cancel creates no board.
-- [ ] Return focus to the trigger after closing.
-- [ ] Check the chooser on a narrow screen.
-- [ ] Check the chooser on a large screen.
+- [x] Offer manual creation from the existing menu.
+- [x] Add the AI planning choice.
+- [x] Add the Markdown connection choice.
+- [x] Explain why an unavailable method is disabled.
+- [x] Disable local-file actions on hosted deployments.
+- [x] Show a distinct icon for each option.
+- [x] Describe each option in plain language.
+- [x] Choose a method with the keyboard.
+- [x] Use Back to return to the chooser.
+- [x] Verify Cancel creates no board.
+- [x] Return focus to the trigger after closing.
+- [x] Check the chooser on a narrow screen.
+- [x] Check the chooser on a large screen.
+
+**Evidence.** Chromium exercised the chooser at 360 and 1380 pixels, including keyboard activation, Back, template selection, focus return and zero creation requests on Cancel. AI planning is disabled pending phase 3. Markdown opens the existing preview only in configured local development. Saving a connection starts in 4.3.
 
 ## Phase 3 — AI-assisted software planning
 
@@ -523,7 +542,7 @@ This acceptance feature follows 3.3–3.6 and preserves its original number.
 
 ## Phase 4 — Visualize a Markdown roadmap in read-only mode
 
-Map existing documents without AI under PRD §§10.1–10.7 and 10.12. After verifying named checklist display in 2.4, start 4.3 from the local preview. Require explicit confirmation, enforce workspace ownership and save the board and mappings together using 2.6. Keep file access read-only and local. Verify the restrictions in 4.4 before using the feature on personal boards.
+Map existing documents without AI under PRD §§10.1–10.7 and 10.12. Start 4.3 from the local preview. Require explicit confirmation, enforce workspace ownership and save the board and mappings together using the ordering and transaction rules in 2.6. Keep file access read-only and local. Verify the restrictions in 4.4 before using the feature on personal boards.
 
 ### 4.1 — Read-only access to one Markdown roadmap
 

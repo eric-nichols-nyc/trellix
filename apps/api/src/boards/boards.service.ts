@@ -1,23 +1,53 @@
+import { createHash } from "node:crypto";
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   Injectable,
   InternalServerErrorException,
   NotFoundException,
 } from "@nestjs/common";
+import type { Prisma } from "../../generated/prisma/client";
+import { randomShortLink } from "../common/short-link";
 // biome-ignore lint/style/useImportType: value import needed so PrismaService type includes PrismaClient (.board)
 import { PrismaService } from "../prisma/prisma.service";
-import { randomShortLink } from "../common/short-link";
-import type { Prisma } from "../../generated/prisma/client";
 import type { UpdateBoardDto } from "./dto/update-board.dto";
+import { updateBoardDtoToPrismaData } from "./dto/update-board-dto-to-prisma";
 import type { CreateBoardInput } from "./schemas/create-board.schema";
 import type { BoardTemplateDefinition } from "./templates/board-template.schema";
 import { getBoardTemplateById } from "./templates/registry";
-import { updateBoardDtoToPrismaData } from "./dto/update-board-dto-to-prisma";
 
 type BoardCreatePayload = Omit<CreateBoardInput, "templateId"> & {
   userId: string;
 };
+
+// Retries share an owner-scoped, server-derived UUID. No client can choose a board ID.
+// The existing primary key also serializes simultaneous submissions.
+function boardRequestId({
+  userId,
+  workspaceId,
+  requestId,
+}: BoardCreatePayload) {
+  if (!requestId) {
+    return;
+  }
+  const bytes = createHash("sha256")
+    .update(JSON.stringify([userId, workspaceId, requestId]))
+    .digest();
+  // biome-ignore lint/suspicious/noBitwiseOperators: UUID version 8 occupies the high nibble.
+  bytes[6] = (bytes[6] & 15) | 128;
+  // biome-ignore lint/suspicious/noBitwiseOperators: RFC 9562 UUID variant bits.
+  bytes[8] = (bytes[8] & 63) | 128;
+  return [
+    bytes.subarray(0, 4),
+    bytes.subarray(4, 6),
+    bytes.subarray(6, 8),
+    bytes.subarray(8, 10),
+    bytes.subarray(10, 16),
+  ]
+    .map((part) => part.toString("hex"))
+    .join("-");
+}
 
 function templateCardCoverRow(card: {
   coverColor?: string;
@@ -83,8 +113,11 @@ export class BoardsService {
       where: { id },
       include: {
         lists: {
+          where: { closed: false },
           orderBy: { pos: "asc" },
-          include: { cards: { orderBy: { pos: "asc" } } },
+          include: {
+            cards: { where: { closed: false }, orderBy: { pos: "asc" } },
+          },
         },
       },
     });
@@ -106,11 +139,14 @@ export class BoardsService {
   ) {
     const t = templateBoard;
     return {
+      id: boardRequestId(data),
       name: data.name,
       workspaceId: data.workspaceId,
       userId: data.userId,
       shortLink: resolvedShortLink,
-      ...(t?.backgroundImage !== undefined ? { backgroundImage: t.backgroundImage } : {}),
+      ...(t?.backgroundImage !== undefined
+        ? { backgroundImage: t.backgroundImage }
+        : {}),
       ...(t?.backgroundBrightness !== undefined
         ? { backgroundBrightness: t.backgroundBrightness }
         : {}),
@@ -120,7 +156,9 @@ export class BoardsService {
       ...(t?.backgroundTopColor !== undefined
         ? { backgroundTopColor: t.backgroundTopColor }
         : {}),
-      ...(t?.backgroundColor !== undefined ? { backgroundColor: t.backgroundColor } : {}),
+      ...(t?.backgroundColor !== undefined
+        ? { backgroundColor: t.backgroundColor }
+        : {}),
       ...(data.backgroundImage !== undefined
         ? { backgroundImage: data.backgroundImage }
         : {}),
@@ -171,7 +209,24 @@ export class BoardsService {
           await tx.card.create({
             data: {
               name: cardDef.name,
-              description: cardDef.description ?? null,
+              description:
+                cardDef.description
+                  ?.replaceAll("&", "&amp;")
+                  .replaceAll("<", "&lt;")
+                  .replaceAll(">", "&gt;") ?? null,
+              checklists: {
+                create: cardDef.checklists.map((group, index) => ({
+                  name: group.name,
+                  pos: (index + 1) * 1000,
+                  items: {
+                    create: group.items.map((item, itemIndex) => ({
+                      name: item.name,
+                      completed: item.completed,
+                      pos: (itemIndex + 1) * 1000,
+                    })),
+                  },
+                })),
+              },
               pos: cardPos,
               closed: cardDef.closed ?? false,
               completed: cardDef.completed ?? false,
@@ -232,9 +287,11 @@ export class BoardsService {
       },
       include: {
         lists: {
+          where: { closed: false },
           orderBy: { pos: "asc" },
           include: {
             cards: {
+              where: { closed: false },
               orderBy: { pos: "asc" },
               include: {
                 _count: {
@@ -272,6 +329,23 @@ export class BoardsService {
     return board;
   }
 
+  async archivedItems(boardId: string, userId: string) {
+    const board = await this.prisma.board.findFirst({
+      where: { id: boardId, userId },
+      select: {
+        lists: { where: { closed: true }, select: { id: true, name: true } },
+        cards: {
+          where: { closed: true, list: { closed: false } },
+          select: { id: true, name: true },
+        },
+      },
+    });
+    if (!board) {
+      throw new NotFoundException("Board not found");
+    }
+    return board;
+  }
+
   async createForUser(data: CreateBoardInput & { userId: string }) {
     const workspace = await this.prisma.workspace.findUnique({
       where: { id: data.workspaceId },
@@ -286,14 +360,37 @@ export class BoardsService {
       );
     }
     const { templateId, ...boardPayload } = data;
-    if (templateId !== undefined) {
-      const template = getBoardTemplateById(templateId);
-      if (!template) {
-        throw new BadRequestException(`Unknown board template: ${templateId}`);
-      }
-      return await this.createBoardFromTemplate(boardPayload, template);
+    const template = templateId ? getBoardTemplateById(templateId) : undefined;
+    if (templateId && !template) {
+      throw new BadRequestException(`Unknown board template: ${templateId}`);
     }
-    return await this.create(data);
+    try {
+      return template
+        ? await this.createBoardFromTemplate(boardPayload, template)
+        : await this.create(data);
+    } catch (error) {
+      const id = boardRequestId(data);
+      if (
+        !(
+          id &&
+          error instanceof Error &&
+          "code" in error &&
+          error.code === "P2002"
+        )
+      ) {
+        throw error;
+      }
+      const saved = await this.prisma.board.findFirst({
+        where: { id, userId: data.userId, workspaceId: data.workspaceId },
+      });
+      if (!saved) {
+        throw error;
+      }
+      if (saved.name !== data.name) {
+        throw new ConflictException("Board request already used");
+      }
+      return saved;
+    }
   }
 
   async updateForUser(id: string, userId: string, data: UpdateBoardDto) {

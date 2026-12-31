@@ -15,6 +15,7 @@ const BOARD_MENU_PANEL_Z = 200;
 type BoardMenuButtonProps = {
   boardBackground: BoardBackgroundStyleSource;
   boardId: string;
+  starred: boolean;
   boardKey: string;
   /** For `aria-label` / future analytics. */
   boardName: string;
@@ -50,6 +51,7 @@ export function BoardMenuButton({
   boardId,
   boardKey,
   boardName,
+  starred,
   className,
 }: BoardMenuButtonProps) {
   const [open, setOpen] = useState(false);
@@ -115,6 +117,7 @@ export function BoardMenuButton({
                 boardKey={boardKey}
                 boardName={boardName}
                 onDismiss={() => setOpen(false)}
+                starred={starred}
               />
             </div>,
             document.body

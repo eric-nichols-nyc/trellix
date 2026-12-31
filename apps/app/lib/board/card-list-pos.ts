@@ -278,6 +278,7 @@ export function cardMovePersistPayload(
         mode: "reorder";
         listId: string;
         cardIds: string[];
+        source?: { listId: string; cardIds: string[] };
         nextBoardDetail: BoardDetail;
       };
     }
@@ -294,9 +295,22 @@ export function cardMovePersistPayload(
     result.updatedCards
   );
   if (result.needsRebalancing) {
+    const sourceId = boardListIdForCard(board, moved.cardId);
+    const source =
+      sourceId && sourceId !== moved.targetListId
+        ? { listId: sourceId, cardIds: cardsByList[sourceId] ?? [] }
+        : undefined;
+    for (const list of nextBoardDetail.lists) {
+      if (list.id === source?.listId || list.id === moved.targetListId) {
+        list.cards.forEach((card, index) => {
+          card.pos = (index + 1) * 1000;
+        });
+      }
+    }
     return {
       variables: {
         mode: "reorder",
+        source,
         listId: moved.targetListId,
         cardIds: cardsByList[moved.targetListId] ?? [],
         nextBoardDetail,

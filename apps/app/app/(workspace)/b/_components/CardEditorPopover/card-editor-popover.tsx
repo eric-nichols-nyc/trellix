@@ -7,14 +7,24 @@ import {
   DropdownMenuSeparator,
 } from "@repo/design-system/components/ui/dropdown-menu";
 import { cn } from "@repo/design-system/lib/utils";
-import { Pencil, SquareArrowOutUpRight, SquarePen } from "lucide-react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  Archive,
+  Pencil,
+  SquareArrowOutUpRight,
+  SquarePen,
+} from "lucide-react";
 import { TitleTooltipDropdownTrigger } from "@/components/ui/title-tooltip";
+import { updateCardClient } from "@/lib/api/cards/update-card-client";
+import { useAuth } from "@/lib/auth/client";
+import { toast } from "@/lib/toast";
+import { syncBoardCard } from "@/queries/board-detail-query";
+import { isWithinCardCoverPicker } from "../CardCoverPickerPopover/card-cover-picker-dom";
+import { CardCoverPickerTrigger } from "../CardCoverPickerPopover/card-cover-picker-trigger";
 import {
   CopyCardPopoverTrigger,
   isWithinCopyCardPopover,
 } from "../CopyCardPopover";
-import { isWithinCardCoverPicker } from "../CardCoverPickerPopover/card-cover-picker-dom";
-import { CardCoverPickerTrigger } from "../CardCoverPickerPopover/card-cover-picker-trigger";
 import { DeleteCardButton } from "./delete-card-button";
 import { EditDatesButton } from "./edit-dates-button";
 import { isWithinEditDatesPanel } from "./edit-dates-panel";
@@ -56,6 +66,23 @@ export function CardEditorPopover({
   onEditDates,
   onMove: _onMove,
 }: CardEditorPopoverProps) {
+  const { getToken } = useAuth();
+  const client = useQueryClient();
+  const archive = useMutation({
+    mutationFn: async () => {
+      const token = await getToken();
+      if (!token) {
+        throw new Error("Sign in required");
+      }
+      return updateCardClient(cardId, { closed: true }, token);
+    },
+    onSuccess: () => {
+      syncBoardCard(client, cardId, { closed: true });
+      client.invalidateQueries({ queryKey: ["archive"] });
+      toast.success("Card archived");
+    },
+    onError: () => toast.error("Could not archive card"),
+  });
   return (
     <DropdownMenu modal={false}>
       <TitleTooltipDropdownTrigger side="bottom" title="More options">
@@ -148,9 +175,20 @@ export function CardEditorPopover({
           className="p-0"
           onSelect={(event) => event.preventDefault()}
         >
-          <CopyCardPopoverTrigger boardKey={boardKey} cardId={cardId} showLabel />
+          <CopyCardPopoverTrigger
+            boardKey={boardKey}
+            cardId={cardId}
+            showLabel
+          />
         </DropdownMenuItem>
         <DropdownMenuSeparator />
+        <DropdownMenuItem
+          disabled={archive.isPending}
+          onSelect={() => archive.mutate()}
+        >
+          <Archive aria-hidden className="size-4" />
+          Archive card
+        </DropdownMenuItem>
         <DeleteCardButton boardKey={boardKey} cardId={cardId} kind="menu" />
       </DropdownMenuContent>
     </DropdownMenu>

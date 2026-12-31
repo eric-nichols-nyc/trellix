@@ -5,8 +5,7 @@ import { Label } from "@repo/design-system/components/ui/label";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useCallback, useState } from "react";
 import { BoardApiError } from "@/lib/api/boards/board-api-error";
-import { createBoardClient } from "@/lib/api/boards/create-board-client";
-import { useAuth } from "@/lib/auth/client";
+import { useCreateBoardMutation } from "@/queries/use-create-board-mutation";
 import {
   CreateBoardBackgroundPicker,
   type CreateBoardBackgroundSelection,
@@ -25,7 +24,7 @@ export function CreateBoardForm({
   onCreated,
 }: CreateBoardFormProps) {
   const router = useRouter();
-  const { getToken } = useAuth();
+  const { mutateAsync } = useCreateBoardMutation();
   const [title, setTitle] = useState("");
   const [touched, setTouched] = useState(true);
   const [background, setBackground] =
@@ -60,13 +59,10 @@ export function CreateBoardForm({
             : { backgroundImage: background.imageRootUrl }),
         };
 
-        const token = await getToken();
-        if (!token) {
-          throw new Error("Not authenticated");
-        }
-        const { boardKey } = await createBoardClient(body, token);
+        const { boardKey } = await mutateAsync(body);
         onCreated?.();
         router.push(`/b/${encodeURIComponent(boardKey)}`);
+        router.refresh();
       } catch (error) {
         let message = "Something went wrong";
         if (error instanceof BoardApiError) {
@@ -79,7 +75,7 @@ export function CreateBoardForm({
         setPending(false);
       }
     },
-    [background, getToken, onCreated, router, title, workspaceId]
+    [background, mutateAsync, onCreated, router, title, workspaceId]
   );
 
   return (

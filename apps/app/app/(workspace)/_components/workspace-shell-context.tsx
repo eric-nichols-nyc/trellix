@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  createContext,
-  type ReactNode,
-  useContext,
-  useMemo,
-} from "react";
+import { createContext, type ReactNode, useContext, useMemo } from "react";
 
 import type { MyWorkspaceSummary } from "@/lib/api/workspaces/get-my-workspaces";
 
@@ -18,6 +13,7 @@ export type WorkspaceShellValue = {
    * Lets board chrome show the current member without a client `me` query.
    */
   readonly currentUserInitials: string;
+  readonly roadmapOrigin?: string;
 };
 
 const WorkspaceShellContext = createContext<WorkspaceShellValue>({
@@ -29,17 +25,19 @@ const WorkspaceShellContext = createContext<WorkspaceShellValue>({
 export function WorkspaceShellProvider({
   workspaces,
   boards = [],
+  roadmapOrigin,
   currentUserInitials,
   children,
 }: {
   readonly workspaces: readonly MyWorkspaceSummary[];
   readonly boards?: readonly unknown[];
   readonly currentUserInitials: string;
+  readonly roadmapOrigin?: string;
   readonly children: ReactNode;
 }) {
   const value = useMemo<WorkspaceShellValue>(
-    () => ({ workspaces, boards, currentUserInitials }),
-    [workspaces, boards, currentUserInitials]
+    () => ({ workspaces, boards, currentUserInitials, roadmapOrigin }),
+    [workspaces, boards, currentUserInitials, roadmapOrigin]
   );
 
   return (
@@ -59,4 +57,8 @@ export function useWorkspaceShellBoards(): readonly unknown[] {
 
 export function useWorkspaceShellCurrentUserInitials(): string {
   return useContext(WorkspaceShellContext).currentUserInitials;
+}
+
+export function useRoadmapOrigin() {
+  return useContext(WorkspaceShellContext).roadmapOrigin;
 }

@@ -3,7 +3,8 @@
 import { Button } from "@repo/design-system/components/ui/button";
 import { cn } from "@repo/design-system/lib/utils";
 import { Star } from "lucide-react";
-import { useState } from "react";
+import { toast } from "@/lib/toast";
+import { useUpdateBoardStarred } from "@/queries/use-update-board-starred";
 
 const menuButtonClass = cn(
   "h-auto w-full justify-start rounded-sm px-2 py-2 font-normal",
@@ -12,17 +13,29 @@ const menuButtonClass = cn(
 
 export type StarBoardButtonProps = {
   className?: string;
+  boardKey: string;
+  boardId: string;
+  starred: boolean;
 };
 
-export function StarBoardButton({ className }: StarBoardButtonProps) {
-  const [starred, setStarred] = useState(false);
+export function StarBoardButton({
+  className,
+  boardId,
+  boardKey,
+  starred,
+}: StarBoardButtonProps) {
+  const update = useUpdateBoardStarred();
 
   return (
     <Button
       aria-pressed={starred}
       className={cn(menuButtonClass, className)}
+      disabled={update.isPending}
       onClick={() => {
-        setStarred((previous) => !previous);
+        update.mutate(
+          { boardId, boardKey, starred: !starred },
+          { onError: () => toast.error("Could not update star") }
+        );
       }}
       type="button"
       variant="ghost"
