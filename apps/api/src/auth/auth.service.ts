@@ -1,7 +1,6 @@
 import { Injectable, UnauthorizedException } from "@nestjs/common";
 // biome-ignore lint/style/useImportType: Nest reads the constructor at runtime.
 import { ConfigService } from "@nestjs/config";
-import { createRemoteJWKSet, jwtVerify } from "jose";
 import { z } from "zod";
 
 const claims = z.object({
@@ -9,15 +8,23 @@ const claims = z.object({
   role: z.enum(["authenticated", "admin", "user"]),
 });
 
+// Vercel runs Nest as CommonJS. Keep the ESM import native and cache each JWKS client.
+const jose = import("jose");
+
+async function loadVerifier(url: URL) {
+  const { createRemoteJWKSet, jwtVerify } = await jose;
+  return { keys: createRemoteJWKSet(url), jwtVerify };
+}
+
 @Injectable()
 export class AuthService {
   private readonly issuer: string;
-  private readonly keys: ReturnType<typeof createRemoteJWKSet>;
+  private readonly verifier: ReturnType<typeof loadVerifier>;
 
   private readonly legacy?: {
     issuer: string;
     origin: string;
-    keys: ReturnType<typeof createRemoteJWKSet>;
+    verifier: ReturnType<typeof loadVerifier>;
   };
 
   constructor(config: ConfigService) {
@@ -28,11 +35,11 @@ export class AuthService {
       this.legacy = {
         issuer,
         origin,
-        keys: createRemoteJWKSet(new URL("/.well-known/jwks.json", issuer)),
+        verifier: loadVerifier(new URL("/.well-known/jwks.json", issuer)),
       };
     }
     this.issuer = new URL(url).origin;
-    this.keys = createRemoteJWKSet(new URL(`${url}/.well-known/jwks.json`));
+    this.verifier = loadVerifier(new URL(`${url}/.well-known/jwks.json`));
   }
 
   // Only the account-link route accepts this second proof. It never grants API access.
@@ -41,7 +48,8 @@ export class AuthService {
       throw new UnauthorizedException("Account linking is disabled");
     }
     try {
-      const { payload } = await jwtVerify(token, this.legacy.keys, {
+      const { keys, jwtVerify } = await this.legacy.verifier;
+      const { payload } = await jwtVerify(token, keys, {
         issuer: this.legacy.issuer,
         algorithms: ["RS256"],
         requiredClaims: ["exp", "nbf", "iat", "sub", "sid", "azp"],
@@ -65,7 +73,8 @@ export class AuthService {
 
   async verify(token: string): Promise<string> {
     try {
-      const { payload } = await jwtVerify(token, this.keys, {
+      const { keys, jwtVerify } = await this.verifier;
+      const { payload } = await jwtVerify(token, keys, {
         algorithms: ["EdDSA"],
         issuer: this.issuer,
         audience: this.issuer,

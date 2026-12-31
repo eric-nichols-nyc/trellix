@@ -19,6 +19,8 @@ Trellix uses Neon-managed Better Auth. Next.js handles sign-in and cookies. Nest
 
 ## Vercel rollout and rollback
 
+Nest runs as CommonJS. Keep the native dynamic import of `jose` in `AuthService` and the inherited NodeNext module settings. To reproduce Vercel’s module loading locally, build the API and run `pnpm --filter api exec node --no-experimental-require-module dist/main.js` on a free port. Verify `GET /api/health` returns 200 and an unauthenticated `GET /api/workspaces/mine` returns 401. A successful build alone does not exercise function startup.
+
 Use separate preview configuration for the frontend and API. Set the API origin in both Next.js URL variables before building. Set Nest's `APP_ORIGIN` and the allowed auth redirect origin to the exact preview frontend origin. Use a stable, approved hostname for migration. Check that deployment protection permits the intended server and browser traffic. Never put a protection bypass secret in the browser.
 
 Test cold start, email delivery, recovery, Google callback, session restore, sign-out and direct browser writes. Test both owners, including anonymous denial and rejected cross-owner deletion. Verify the retired webhook path returns 404. A signed bearer token can outlive sign-out until expiry (15 minutes observed on the development branch). Removing the managed identity blocks it immediately.
