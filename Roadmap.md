@@ -249,15 +249,22 @@ A workspace deletion cascades into project data. Inspect the [controller](apps/a
 - [ ] Complete Google consent and the callback with a disposable Google account.
 - [ ] Exercise Link my accounts with a real Clerk session on a shared hostname.
 - [x] Confirm that two replays of a test-signed Clerk deletion cannot delete data.
-- [ ] Rehearse restore from a fresh recovery point and reconcile post-cutover writes.
+- [x] Restore an isolated branch at a fresh recovery point and reconcile later fixture writes.
+- [ ] Verify a production recovery point and reconcile any live writes during the approved cutover.
 - [ ] Approve and stage production configuration for both apps.
 - [ ] Disable every legacy Clerk webhook receiver before switching traffic.
 
 **Identity checks.** Next and Nest use Neon-managed Better Auth. Signed JWT tests cover both issuers. The API refused email-only linking and the UI blocked a missing legacy proof. Two transactional tests retained the local owner, workspaces, boards, lists, cards, assignments, labels, checklists, items, comments and attachments. Wrong and repeated proofs failed. A read-only join confirmed an existing dual-mapped owner still had one workspace, two boards, fourteen lists and 25 cards. Both deletion webhook requests returned 404 and the test chain remained intact.
 
+**Recovery rehearsal.** A new Neon child restored at the recorded WAL position matched all eleven product tables. A later workspace rename and new board were absent as expected. Replaying just those two changes on the child reproduced the source contents. Removing the source fixture restored its baseline. This was an isolated [point-in-time rehearsal](apps/api/docs/better-auth.md#recovery-rehearsal). No production restore was attempted.
+
+**Two-session rehearsal.** A live Better Auth session and a temporary local signing service exercised the actual Next and Nest routes. The browser displayed the link prompt. Cross-origin submission, a missing cookie, the wrong authorized party, an unrelated subject and replay all failed. The successful link retained the owner and both boards after reload. A real Clerk issuer and Google consent are still required. See the [provider checks](apps/api/docs/better-auth.md#provider-checks-on-disposable-accounts).
+
 **Session checks.** Chromium opened a new account directly and reloaded its dashboard with no signup code. Expiring a disposable managed session blocked token issuance with 401 and redirected to sign-in after the session cache cleared. An issued bearer can still work until expiry after logout. Deleting the managed identity blocks it immediately.
 
 **Integrated checks.** With Node 24.22.1 and pnpm 10.24.0 the frozen install, both type checks, 82 frontend tests, 21 API tests, six pinned Playwright cases and both uncached production builds passed. A scoped Biome check passed on fifteen source and test files. Removing the six disposable accounts left all eleven product tables identical to their initial contents.
+
+**Provider regression checks.** Four [link route tests](apps/app/__tests__/account-link.test.ts) cover cross-origin rejection, missing proofs, restricted forwarding and conflict handling. The [login form test](apps/app/app/%28auth%29/auth-form.test.tsx) checks the Google callback destination and retry. Both type checks, 87 frontend tests, 21 API tests and scoped Biome passed. After a Chromium timing failure, the browser test now waits for signup navigation before asserting the form. All six pinned Playwright checks passed after restarting Next.
 
 **Hosted evidence.** On PR #5 at `1c84d35`, protected previews served health, denied anonymous workspace reads and persisted a workspace edit after login with a disposable identity. The API uses a native dynamic import of jose and the protected browser client uses the same-team rewrite. The registration flow has since changed. See the PR for current deployment results.
 

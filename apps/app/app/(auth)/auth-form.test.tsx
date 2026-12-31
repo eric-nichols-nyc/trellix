@@ -3,7 +3,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { AuthForm } from "./auth-form";
 
 const api = vi.hoisted(() => ({
-  signIn: { email: vi.fn() },
+  signIn: { email: vi.fn(), social: vi.fn() },
   signUp: { email: vi.fn() },
   emailOtp: {
     requestPasswordReset: vi.fn(),
@@ -33,6 +33,20 @@ it("keeps invalid passwords out of the workspace and supports retry", async () =
   click("Sign in");
   expect(await screen.findByRole("alert")).toHaveTextContent("try again");
   expect(screen.getByRole("button", { name: "Sign in" })).toBeEnabled();
+});
+
+it("returns Google sign-in to this app and permits retry on failure", async () => {
+  api.signIn.social.mockResolvedValue({ error: { message: "Unavailable" } });
+  render(<AuthForm initial="login" />);
+  click("Continue with Google");
+  expect(await screen.findByRole("alert")).toHaveTextContent("try again");
+  expect(api.signIn.social).toHaveBeenCalledExactlyOnceWith({
+    provider: "google",
+    callbackURL: `${window.location.origin}/w`,
+  });
+  expect(
+    screen.getByRole("button", { name: "Continue with Google" })
+  ).toBeEnabled();
 });
 
 it("opens a new workspace without a signup email challenge", async () => {

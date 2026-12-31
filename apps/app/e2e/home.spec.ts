@@ -25,6 +25,8 @@ test("protects workspaces and exposes sign-up and recovery", async ({
   ).toBeVisible();
   await page.getByRole("button", { name: "Back to sign in" }).click();
   await page.getByRole("link", { name: "Create account" }).click();
+  // Wait for the App Router transition before checking the rendered form.
+  await page.waitForURL("**/sign-up");
   await expect(page.getByLabel("Full name")).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Continue with Google" })
