@@ -2,15 +2,17 @@
 
 [Product requirements](PRD.md) · [Technical decisions and evidence](Architecture.md) · [Working agreement](AGENTS.md)
 
-This file tracks progress. Each numbered feature keeps its ID even when priorities change. Checked tasks record verified work. Open tasks include existing behavior that still needs proof. Earlier verification notes describe their original revisions. Current scope follows the Version 1 PRD section numbers.
+Check off each task when you can demonstrate its outcome. Keep feature numbers stable when priorities change. An open task may describe existing behavior that still needs verification. Earlier results apply to the revision tested.
 
 ## Current Focus
 
 **Current focus — 1.1 Workspace ownership**
 
-Awaiting review of the audit and plan. The first proposed implementation is to protect workspace reads and deletion. Start by defining the expected access matrix. No implementation has begun under this audit.
+**Next in [1.1](#11--workspace-ownership).** Define the workspace access matrix against the identity available after the Better Auth work is integrated. The read-only preview in 4.2 is complete. Keep board creation in 4.3 pending until its ownership, database and board prerequisites pass.
 
-After review, finish the baseline and owner protections, then strengthen ordinary boards. Validate the local file boundary early. Deliver phases 4, 5 and 6 before the full AI workflow in phase 3. Phase 3 keeps its existing ID and can proceed independently once shared prerequisites pass. Phase 7 verifies the combined release.
+**First milestone.** Select a Markdown file and view it as a Kanban board. Edit tasks in Obsidian, Codex or another editor. Choose **Sync Roadmap** in Trellix to refresh the board and progress. Trellix only reads the file during this milestone.
+
+**Work order.** Complete the owner protections and ordinary board prerequisites before persisting connected boards. Deliver read-only visualization in phase 4, manual sync in phase 5 and progress views in phase 6 before the full AI workflow in phase 3. Phase 7 revisits [checkbox write-back](#53--safe-completion-write-back) before final Version 1 verification.
 
 ## Phase 0 — Application modernization and audit
 
@@ -18,63 +20,136 @@ Establish what works before changing the product. Depends on the existing checko
 
 ### 0.1 — Establish the development workflow
 
-- [x] Link the product requirements, current architecture and roadmap from the root working agreement.
-- [x] Document frontend and API conventions in their respective workspaces.
-- [x] Verify local links, referenced source paths and the roadmap's feature numbering.
+- [x] Link [PRD.md](PRD.md) from the root working agreement.
+- [x] Link [Architecture.md](Architecture.md) from the root working agreement.
+- [x] Link this roadmap from the root working agreement.
+- [x] Document frontend conventions in [apps/app/AGENTS.md](apps/app/AGENTS.md).
+- [x] Document API conventions in [apps/api/AGENTS.md](apps/api/AGENTS.md).
+- [x] Check local Markdown links.
+- [x] Verify the case of referenced source paths.
+- [x] Check that each feature number is unique.
 
 **Verification.** Checked all seven Markdown files for local link targets, path casing and whitespace. Matched filtered commands to workspace manifests, confirmed unique feature numbers and mapped all eight PRD requirements to roadmap work.
 
 ### 0.2 — Align database tooling with Neon
 
-- [x] Remove unused database CLI configuration and update editor guidance and documentation to reflect the current stack.
-- [x] Verify that the local API still points to Neon and the Prisma configuration, schema and application dependencies are unchanged.
+- [x] Remove the unused database CLI configuration.
+- [x] Update editor guidance for the current database stack.
+- [x] Update the database setup documentation.
+- [x] Confirm that the local API points to Neon.
+- [x] Verify the Prisma configuration stayed unchanged.
+- [x] Verify the Prisma schema stayed unchanged.
+- [x] Verify application dependencies stayed unchanged.
 
 **Verification.** A repository scan found no remaining references to the retired provider. The local connection hostname matched Neon, and the tracked API, frontend, shared packages and lockfile had no changes.
 
 ### 0.3 — Clean up generated files and empty placeholders
 
-- [x] Remove Finder metadata, empty Qodo directories, the redundant public directory placeholder and saved Playwright results from the optimization example.
-- [x] Verify the ignore rules with `git check-ignore --no-index`. All seven cleanup paths matched. An unrelated placeholder, a public asset and the Playwright test source remained visible to Git.
+- [x] Remove Finder metadata.
+- [x] Remove empty Qodo directories.
+- [x] Remove the redundant public directory placeholder.
+- [x] Remove saved Playwright results from the optimization example.
+- [x] Check all seven cleanup paths with `git check-ignore --no-index`.
+- [x] Confirm Git still sees an unrelated placeholder.
+- [x] Confirm Git still sees a public asset.
+- [x] Confirm Git still sees the Playwright test source.
 
 ### 0.4 — Upgrade Trellix to Node.js 24
 
-- [x] Pin Node.js 24 in `.nvmrc` and the root, frontend and API manifests. Update the setup guides and retain pnpm 10.24.0 and the existing lockfile.
-- [x] Verify both apps on Node.js 24.22.1. Both type checks, 28 frontend tests, 4 API tests and uncached production builds passed. The built API and frontend returned HTTP 200 from `/api/health` and `/api/backend-health` on localhost.
+- [x] Pin Node.js 24 in [.nvmrc](.nvmrc).
+- [x] Set the Node.js 24 requirement in the root manifest.
+- [x] Set the Node.js 24 requirement in the frontend manifest.
+- [x] Set the Node.js 24 requirement in the API manifest.
+- [x] Update the setup guides for Node.js 24.
+- [x] Retain pnpm 10.24.0.
+- [x] Keep the existing lockfile.
+- [x] Pass the frontend type check on Node.js 24.22.1.
+- [x] Pass the API type check on Node.js 24.22.1.
+- [x] Pass all 28 frontend tests.
+- [x] Pass all four API tests.
+- [x] Build the frontend without cached output.
+- [x] Build the API without cached output.
+- [x] Confirm `/api/health` returns HTTP 200 on localhost.
+- [x] Confirm `/api/backend-health` returns HTTP 200 on localhost.
 
 **Follow-up.** The frontend health check timed out when Next.js was served at `127.0.0.1`. The cause is unverified. Vercel deployment was outside this local upgrade.
 
 ### 0.5 — Audit the Version 1 baseline
 
-- [x] Trace existing behavior and gaps across the frontend, API, database, packages and test infrastructure.
-- [x] Record reproducible checks, including unresolved lint and browser failures, in the [verification record](Architecture.md#verification-record).
-- [x] Compare local file strategies, document recovery and AI design options, and identify decisions for review.
+- [x] Trace the existing frontend workflows.
+- [x] Identify gaps in API coverage.
+- [x] Review the database schema against the product requirements.
+- [x] Map dependencies between shared packages.
+- [x] Inventory the existing test infrastructure.
+- [x] Record reproducible checks in the [verification record](Architecture.md#verification-record).
+- [x] Document unresolved lint failures.
+- [x] Document browser test failures.
+- [x] Compare local file access strategies.
+- [x] Evaluate recovery after interrupted document updates.
+- [x] Compare AI planning approaches.
+- [x] Identify technical decisions that need review.
 
-These checks cover the investigation. Approval, implementation and release verification remain open.
+These checks cover the audit. Each feature below tracks its own implementation and release evidence.
 
 ### 0.6 — Restore the browser smoke test
 
-- [ ] Agree on the signed-out landing page assertion and provide matching Playwright browsers in the test environment.
-- [ ] Run the smoke test against a known local origin, verify the sign-in entry and explain any differences between localhost and IPv4 loopback.
+- [ ] Choose a stable assertion for the signed-out landing page.
+- [ ] Match installed browser binaries to the Playwright version.
+- [ ] Run the smoke test on `http://localhost:3005`.
+- [ ] Verify the sign-in entry opens from the landing page.
+- [ ] Repeat the smoke test on `http://127.0.0.1:3005`.
+- [ ] Explain any difference between the two origins.
 
 ### 0.7 — Establish actionable lint checks
 
-- [ ] Reproduce the source snapshot results with the installed toolchain and identify why full scans take longer.
-- [ ] Resolve findings in focused changes, prioritizing correctness and accessibility. Verify clean checks without disabling rules to hide errors.
+- [ ] Reproduce the [source snapshot lint results](Architecture.md#verification-record) with the installed toolchain.
+- [ ] Identify why full scans take longer than source-only checks.
+- [ ] Resolve correctness findings in focused changes.
+- [ ] Resolve accessibility findings.
+- [ ] Address formatting diagnostics.
+- [ ] Resolve import ordering diagnostics.
+- [ ] Verify a clean scan without disabling rules.
 
 ### 0.8 — Retire approved demo workspaces
 
-- [ ] Confirm consumers and deployment ownership for each [cleanup candidate](Architecture.md#what-can-be-removed). Record decisions on examples, zone scripts and obsolete migration commands.
-- [ ] For each approved removal, update references and lockfile together. Verify a frozen install, retained builds, Storybook and tests before removing the next group.
+- [ ] Identify consumers of each [cleanup candidate](Architecture.md#what-can-be-removed).
+- [ ] Confirm who owns each deployment.
+- [ ] Record which demo workspaces can be retired.
+- [ ] Decide which [zone scripts](scripts/dev-zones.sh) to keep.
+- [ ] Record the decision on obsolete migration commands.
+
+#### Repeat for each approved group
+
+- [ ] Remove only the approved workspaces.
+- [ ] Update references to the removed workspaces.
+- [ ] Refresh the lockfile in the same change.
+- [ ] Verify a frozen install.
+- [ ] Build the retained applications.
+- [ ] Verify Storybook still runs.
+- [ ] Run the affected tests before starting the next group.
 
 ### 0.9 — Review unused shared packages
 
-- [ ] After 0.8 and the SDK decision in 3.1, check workspace imports, aliases, build scripts and external usage for each candidate package.
-- [ ] Remove only approved groups in isolated changes and rerun the retained dependency and build checks.
+Start after the demo workspace review in 0.8 and the SDK decision in 3.1.
+
+- [ ] Check imports for each candidate package.
+- [ ] Check TypeScript aliases for hidden dependencies.
+- [ ] Check build scripts for package references.
+- [ ] Confirm whether external consumers still use the package.
+- [ ] Remove each approved group in its own change.
+- [ ] Verify retained dependencies resolve.
+- [ ] Rebuild the retained applications.
 
 ### 0.10 — Align visible branding and setup instructions
 
-- [ ] Review duplicate header rendering, old product labels, template setup text and environment examples against the current app.
-- [ ] Verify the signed-out and workspace pages, keyboard navigation and a fresh local setup using documented variable names only.
+- [ ] Check for duplicate headers.
+- [ ] Identify obsolete product labels.
+- [ ] Compare template setup text with the actual onboarding flow.
+- [ ] Check documented environment variables against the application.
+- [ ] Verify the signed-out page.
+- [ ] Verify the workspace page.
+- [ ] Navigate the header using only the keyboard.
+- [ ] Run a fresh local setup using only documented variable names.
 
 ## Phase 1 — Protect owner data and make setup reproducible
 
@@ -84,34 +159,82 @@ Preserve the sign-in experience and prevent cross-account access under PRD §§6
 
 A workspace deletion cascades into project data. Inspect the [controller](apps/api/src/workspaces/workspaces.controller.ts), [service](apps/api/src/workspaces/workspaces.service.ts) and [identity flow](Architecture.md#identity-provisioning-and-access).
 
+#### Access matrix
+
+- [ ] Define who can list all workspaces.
+- [ ] Define who can read one workspace.
+- [ ] Define who can create a workspace.
+- [ ] Define who can update a workspace.
+- [ ] Define who can delete a workspace.
+- [ ] Define what the signed-in user's workspace list may return.
+- [ ] Identify unused workspace operations.
+
 #### Implementation
 
-- [ ] Define the intended access for listing, individual reads, creation, updates, deletion and the owner’s workspace list. Identify unused operations.
-- [ ] Guard each retained private route and scope every query and mutation to the verified owner. Retire unused routes only after confirming consumers.
+- [ ] Require authentication on every retained private route.
+- [ ] Scope reads to the verified owner.
+- [ ] Scope mutations to the verified owner.
+- [ ] Confirm whether any clients still use each route proposed for removal.
+- [ ] Retire only routes with no remaining consumers.
 
-#### Verification
+#### HTTP verification on disposable data
 
-- [ ] Exercise the actual HTTP handlers with missing credentials, the owner and a second account on disposable fixtures.
-- [ ] Confirm denied reads expose no private records and denied deletion leaves every dependent row intact.
-- [ ] Verify the owner can load the dashboard, edit the workspace and create a board. Exercise permitted deletion only with isolated test data.
+- [ ] Request each private operation without credentials.
+- [ ] Request each operation as the owner.
+- [ ] Repeat the requests as a second user.
+- [ ] Confirm denied reads expose no private records.
+- [ ] Verify a denied deletion leaves every dependent row intact.
+- [ ] Load the dashboard as the owner.
+- [ ] Edit a workspace as the owner.
+- [ ] Create a board in the owner's workspace.
+- [ ] Delete an isolated workspace as its owner.
 
 ### 1.2 — Repeatable database setup
 
-- [ ] Reconcile the seven migrations with the [Prisma schema](apps/api/prisma/schema.prisma). Plan backward-compatible backfills, constraints and rollback.
-- [ ] Rehearse both empty setup and an upgrade on representative fixtures. Compare ownership, relations, counts and sample board reads before and after.
+- [ ] Compare the seven migrations with the [Prisma schema](apps/api/prisma/schema.prisma).
+- [ ] Plan backward-compatible backfills.
+- [ ] Identify missing database constraints.
+- [ ] Document how to roll back the upgrade.
+- [ ] Rehearse setup on an empty database.
+- [ ] Rehearse an upgrade on representative fixtures.
+- [ ] Compare ownership before and after migration.
+- [ ] Check that parent-child relationships survive migration.
+- [ ] Compare row counts against expected changes.
+- [ ] Read a sample board after migration.
 
 ### 1.3 — Account provisioning and recovery
 
-- [ ] Test initial setup, delayed delivery, retry and sign-out. Make concurrent provisioning safe if duplicate default workspaces are reproducible.
-- [ ] Verify replayed events create one default workspace and repeated deletion is safe. Exercise user lookup and recovery across both processes.
+- [ ] Verify that first sign-in provisions a user.
+- [ ] Test delayed provisioning.
+- [ ] Retry a failed provisioning request.
+- [ ] Test sign-out while setup is pending.
+- [ ] Attempt concurrent provisioning for the same account.
+- [ ] Prevent duplicate default workspaces if the race reproduces.
+- [ ] Verify replayed events leave exactly one default workspace.
+- [ ] Repeat a deletion without damaging other accounts.
+- [ ] Trace user lookup from Next.js through NestJS.
+- [ ] Verify the browser recovers after the API user becomes available.
 
 ### 1.4 — Switch from Clerk to Better Auth
 
-**Prior plan pending a release decision.** PRD §13 preserves authentication and signup. Confirm timing and compatibility before changing providers. This work depends on 1.1–1.3 and does not block the planning features.
+**Separate workstream.** Better Auth is in progress on its own branch. These release checks remain open on this branch until the results are reconciled. Preserve signup and sign-in under PRD §13. Verify 1.1–1.3 before cutover.
 
-- [ ] Evaluate Neon-managed Better Auth on Vercel with Next.js and NestJS. Compare self-hosting on Neon if the managed option cannot support the required sign-in experience.
-- [ ] Verify account ownership before linking to an existing User ID. Rehearse migration and rollback with two users and repeat the access matrix.
-- [ ] Prove signup, session restoration, recovery, sign-out, account deletion and exactly one default workspace without Clerk webhooks before retiring Clerk dependencies or credentials.
+- [ ] Evaluate Neon-managed Better Auth on Vercel with Next.js.
+- [ ] Verify NestJS can validate the resulting session.
+- [ ] Compare self-hosting on Neon if managed sign-in falls short.
+- [ ] Verify account ownership before linking an existing user ID.
+- [ ] Rehearse migration with two users.
+- [ ] Rehearse rollback with those users.
+- [ ] Repeat the access matrix from 1.1.
+
+#### Before retiring Clerk
+
+- [ ] Complete signup without a Clerk webhook.
+- [ ] Restore a session after reload.
+- [ ] Recover account access.
+- [ ] Verify sign-out invalidates the session.
+- [ ] Delete a test account.
+- [ ] Confirm exactly one default workspace is created without Clerk.
 
 ## Phase 2 — Make the board reliable for daily planning
 
@@ -119,40 +242,122 @@ Preserve ordinary boards while establishing primitives for both new creation flo
 
 ### 2.1 — Consistent card edits
 
-- [ ] Reconcile board cache keys, local maps and dialog props where the route key differs from the short link.
-- [ ] Save a title inline and toggle completion in either view. Verify dialog, direct link, UUID and short-link boards agree after closing and reloading.
-- [ ] Test rejected saves and failed background refetches separately. Preserve the last good board and recoverable drafts.
+#### Save and refresh
+
+- [ ] Match the board cache entry when the route key differs from the short link.
+- [ ] Update the local card map after a save.
+- [ ] Refresh the open dialog with the saved card.
+- [ ] Save a card title inline on the board.
+- [ ] Save a title in the card dialog.
+- [ ] Toggle completion on the board.
+- [ ] Toggle completion in the dialog.
+
+#### Verify the saved state
+
+- [ ] Reopen the dialog after a board edit.
+- [ ] Close the dialog after an edit and compare the board card.
+- [ ] Open the edited card by direct link.
+- [ ] Reload a board opened by UUID.
+- [ ] Reload the same board by short link.
+- [ ] Keep a rejected title draft available for retry.
+- [ ] Restore the confirmed completion state after a rejected toggle.
+- [ ] Preserve the last good board when a background refetch fails.
 
 ### 2.2 — Persistent ordering
 
-- [ ] Enforce exact membership and uniqueness for bulk reorder. Handle cross-list rebalancing as one consistent operation.
-- [ ] Verify same-list, empty-list, cross-list, tightly spaced positions, cancellation and rejected saves. Reload and assert every card occurs exactly once.
+- [ ] Reject a bulk reorder that omits a list member.
+- [ ] Reject an unexpected card in a reorder.
+- [ ] Reject duplicate card IDs.
+- [ ] Rebalance both lists in one operation for a cross-list move.
+- [ ] Move a card within the same list.
+- [ ] Drop a card into an empty list.
+- [ ] Move a card between populated lists.
+- [ ] Reorder cards with tightly spaced positions.
+- [ ] Cancel a drag without changing the saved order.
+- [ ] Recover the prior order after a rejected save.
+- [ ] Reload each board and confirm every card occurs exactly once.
 
 ### 2.3 — Board creation and discovery
 
-- [ ] Choose a visible workspace destination across header, dashboard and empty state. Keep templates accessible in the manual path.
-- [ ] Test two workspaces, independent template instances, starring, search and return navigation. Distinguish a failed fetch from an empty workspace.
+- [ ] Show the destination workspace in the header creation menu.
+- [ ] Show the destination on the dashboard creation tile.
+- [ ] Show the destination in the empty workspace.
+- [ ] Keep templates available during manual creation.
+- [ ] Create boards in two workspaces and verify their destinations.
+- [ ] Edit one template instance without changing another.
+- [ ] Star a board and verify it appears in starred results.
+- [ ] Find a board by search.
+- [ ] Navigate back to the originating workspace.
+- [ ] Show a fetch failure separately from the empty state.
 
 ### 2.4 — Card context and recovery
 
-- [ ] Render ordered, separately named checklists and preserve item IDs through add, toggle, delete and refresh using the scoped API.
-- [ ] Verify two groups with identical task text and an empty group. Reopen after reload, compare badges and roll back a rejected toggle. Preserve manual card completion.
-- [ ] Exercise dates, covers, formatted descriptions, comments, attachments and links on the same card. Define recovery for partial copies and uploads.
+#### Checklists
+
+- [ ] Render each checklist under its own name.
+- [ ] Preserve checklist order after reload.
+- [ ] Add an item through the scoped API and retain its assigned ID.
+- [ ] Toggle the intended item by ID.
+- [ ] Delete one item without changing sibling IDs.
+- [ ] Refresh and verify retained IDs.
+- [ ] Test identical task text in two groups.
+- [ ] Render an empty checklist.
+- [ ] Verify the checklists survive a page reload.
+- [ ] Compare the card badge with the item totals.
+- [ ] Roll back a rejected toggle.
+- [ ] Verify manual card completion remains independent.
+
+#### Other content on the same card
+
+- [ ] Save a date.
+- [ ] Set a cover.
+- [ ] Reopen a formatted description.
+- [ ] Add a comment.
+- [ ] Attach a file.
+- [ ] Follow a saved link.
+- [ ] Define recovery for a partial copy.
+- [ ] Define recovery for an interrupted upload.
 
 ### 2.5 — Archive and restore boundaries
 
-- [ ] Make closed lists and cards consistent across reads, local maps, drag targets and refresh. Keep completion and archival independent.
-- [ ] Verify archived content is excluded from active counts and remains recoverable with comments and attachments intact.
+- [ ] Exclude archived lists from active board reads.
+- [ ] Exclude archived cards from active board reads.
+- [ ] Update local maps after archival.
+- [ ] Remove archived content from drag targets.
+- [ ] Refresh the board and verify archived content stays hidden.
+- [ ] Verify completing a card does not archive it.
+- [ ] Exclude archived content from active counts.
+- [ ] Restore an archived card with its comments intact.
+- [ ] Verify its attachments are still available.
 
 ### 2.6 — Ordered board creation and safe content
 
-- [ ] After 1.2 and 2.4, extend transactional creation to ordered checklists and items with server-generated identity and bounded, safely rendered text.
-- [ ] Inject a failed child insert and replay a successful request. Verify no incomplete or duplicate tree, safe links and preserved ordering.
+- [ ] Verify the 2.4 checklist fixtures work with the database setup from 1.2.
+- [ ] Create ordered checklists in the board transaction.
+- [ ] Create items in their original order.
+- [ ] Assign all new record IDs on the server.
+- [ ] Reject text exceeding the agreed limits.
+- [ ] Render untrusted text safely.
+- [ ] Check links before rendering them.
+- [ ] Force a child insert to fail and verify the whole tree rolls back.
+- [ ] Replay a successful request and verify only one board exists.
+- [ ] Reload the tree and compare its order with the input.
 
 ### 2.7 — Creation method selection
 
-- [ ] Extend the existing creation menu with manual, AI and Markdown choices. Explain unavailable paths until enabled and keep hosted local-file actions disabled.
-- [ ] Verify keyboard selection, descriptions, icons, Back, Cancel and focus return at small and large viewport sizes. Confirm cancellation creates nothing.
+- [ ] Offer manual creation from the existing menu.
+- [ ] Add the AI planning choice.
+- [ ] Add the Markdown connection choice.
+- [ ] Explain why an unavailable method is disabled.
+- [ ] Disable local-file actions on hosted deployments.
+- [ ] Show a distinct icon for each option.
+- [ ] Describe each option in plain language.
+- [ ] Choose a method with the keyboard.
+- [ ] Use Back to return to the chooser.
+- [ ] Verify Cancel creates no board.
+- [ ] Return focus to the trigger after closing.
+- [ ] Check the chooser on a narrow screen.
+- [ ] Check the chooser on a large screen.
 
 ## Phase 3 — AI-assisted software planning
 
@@ -160,128 +365,432 @@ Deliver ordinary editable boards from natural language under PRD §9. Depends on
 
 ### 3.1 — Define the first assisted planning task
 
-- [ ] Use a software brief and a general-purpose request as acceptance examples. Compare a reusable template, a single TypeScript agent, the existing AI wrapper and direct API calls.
-- [ ] Verify server compatibility, schema support, tool limits, citation handling and streamed events. Agree on permitted context, cost ceiling and quality criteria.
+- [ ] Choose a software brief as an acceptance example.
+- [ ] Choose a general-purpose planning request.
+- [ ] Use a reusable template as the comparison baseline.
+- [ ] Evaluate a single TypeScript agent against that baseline.
+- [ ] Evaluate the existing AI wrapper.
+- [ ] Evaluate direct API calls.
+- [ ] Verify server runtime compatibility.
+- [ ] Check structured output support.
+- [ ] Check tool limits.
+- [ ] Verify citation handling.
+- [ ] Confirm streamed events reach the client.
+- [ ] Agree on the context the model may receive.
+- [ ] Set a cost ceiling.
+- [ ] Define how to judge plan quality.
 
 ### 3.2 — Verify the approved planning workflow
 
 This acceptance feature follows 3.3–3.6 and preserves its original number.
 
-- [ ] Demonstrate detailed and ambiguous prompts through creation, navigation and editing with mocked AI and search. Compare task quality and planning effort with the manual baseline.
-- [ ] Test invalid output, authorization failures, quota exhaustion, timeout, cancellation, duplicate submit and failed refinement. Preserve manual planning and prior successful content.
+#### Acceptance with mocked AI and search
+
+- [ ] Create a board from a detailed prompt.
+- [ ] Create a board after clarifying an ambiguous request.
+- [ ] Verify navigation to the generated board.
+- [ ] Edit a generated card.
+- [ ] Compare task quality against the manual baseline.
+- [ ] Compare planning effort against the manual baseline.
+
+#### Failure cases
+
+- [ ] Reject invalid output before creating a board.
+- [ ] Reject an unauthorized request.
+- [ ] Handle an exhausted quota.
+- [ ] Recover from a timeout.
+- [ ] Cancel generation without leaving a partial board.
+- [ ] Submit twice and verify only one board exists.
+- [ ] Keep prior content when refinement fails.
+- [ ] Verify manual planning remains available after an AI failure.
 
 ### 3.3 — Prompt and clarification
 
-- [ ] Build the full-screen greeting, editable examples, multiline prompt and cancel flow. Permit one contextual round with up to three questions, choices, custom text and Decide for me.
-- [ ] Verify detailed prompts skip clarification, retries preserve text and extra rounds cannot be submitted.
+- [ ] Show the full-screen greeting.
+- [ ] Let users edit an example before submitting.
+- [ ] Support multiline prompts.
+- [ ] Allow cancellation without creating a board.
+- [ ] Ask at most three relevant questions in one round.
+- [ ] Offer answer choices.
+- [ ] Accept a custom answer.
+- [ ] Provide a Decide for me option.
+- [ ] Skip clarification for a detailed prompt.
+- [ ] Preserve entered text on retry.
+- [ ] Reject a second clarification round.
 
 ### 3.4 — Methodology and optional research
 
-- [ ] Load separate methodology Markdown for software requests. Allow bounded web research only when useful and preserve clickable citations.
-- [ ] Test ordinary requests, software prompts, current-information requests and untrusted search results. Verify no private roadmap data enters requests.
+- [ ] Load the methodology Markdown for software prompts.
+- [ ] Check that an ordinary request skips software methodology.
+- [ ] Verify a current-information request can trigger bounded research.
+- [ ] Skip web research when it would add no value.
+- [ ] Keep source citations clickable.
+- [ ] Verify untrusted search results cannot override planning instructions.
+- [ ] Check outgoing requests for private roadmap data.
 
 ### 3.5 — Validated generation and feedback
 
-- [ ] Stream real activity states, enforce owner budgets, validate the entire plan and create one ordinary board with a default color through 2.6.
-- [ ] Verify ordered lists, cards, linked checklists, citations and direct navigation. Ensure no reasoning or secrets appear in progress events.
+- [ ] Stream activity as each step actually starts.
+- [ ] Enforce the owner's budget.
+- [ ] Validate the entire generated plan before persistence.
+- [ ] Create one ordinary board through 2.6.
+- [ ] Apply a default board color.
+- [ ] Compare list order with the validated plan.
+- [ ] Compare card order with the validated plan.
+- [ ] Verify each checklist belongs to the intended card.
+- [ ] Check the generated citations.
+- [ ] Navigate directly to the new board.
+- [ ] Keep private reasoning out of progress events.
+- [ ] Keep secrets out of progress events.
 
 ### 3.6 — Temporary refinement
 
-- [ ] Offer a dismissible refinement panel immediately after generation. Apply validated changes only to the intended board and revision.
-- [ ] Verify Finish and dismissal keep the board, stale edits fail safely and a failed change preserves unrelated work.
+- [ ] Show the temporary refinement panel immediately after generation.
+- [ ] Validate the proposed change before applying it.
+- [ ] Restrict the change to the intended board.
+- [ ] Reject an edit based on a stale revision.
+- [ ] Verify Finish keeps the generated board.
+- [ ] Dismiss the panel without losing the board.
+- [ ] Preserve unrelated work when a change fails.
 
-## Phase 4 — Connect a local Markdown roadmap
+## Phase 4 — Visualize a Markdown roadmap in read-only mode
 
-Map existing documents without AI under PRD §§10.1–10.7 and 10.12. Begin file feasibility after 0.5. Persist only after 1.1, 1.2, 2.4, 2.6 and 2.7. Exit with an owner-confirmed read-only projection and a demonstrated host boundary.
+Map existing documents without AI under PRD §§10.1–10.7 and 10.12. Begin after 0.5. Persist only after 1.1, 1.2, 2.4, 2.6 and 2.7. The owner can review the board without granting write permission. Local file access stays unavailable on hosted deployments.
 
-### 4.1 — Local file authorization and write feasibility
+### 4.1 — Read-only access to one Markdown roadmap
 
-- [ ] Compare the [four access options](Architecture.md#choosing-the-local-file-boundary) against required browsers, consent, Neon storage and permission renewal. Restrict access to one explicitly authorized document.
-- [ ] On disposable files, simulate another editor saving during a write. Record supported guarantees, conflict behavior and environments where write-back must stay disabled.
-- [ ] Verify hosted client and API cannot enable local file operations. Check denied access, relocated files and relinking.
+#### Select one document
+
+- [x] Compare the [four access options](Architecture.md#choosing-the-local-file-boundary).
+- [x] Check picker availability in Chrome on localhost.
+- [x] Check picker availability in Firefox on localhost.
+- [x] Check picker availability in WebKit on localhost.
+- [x] Require explicit selection of one Markdown document in the [read-only file reader](apps/app/lib/roadmaps/local-roadmap.ts).
+- [x] Reject multiple selections before reading any bytes.
+- [x] Bound the amount of data read for a preview.
+- [x] Document what a future connection would store in Neon.
+- [x] Define how a user renews permission.
+
+#### Permission and recovery
+
+- [x] Simulate cancelling the picker.
+- [x] Simulate an initial permission denial.
+- [x] Simulate revocation between reads.
+- [x] Simulate a missing file after relocation.
+- [x] Verify that selecting an identical copy yields a fresh preview.
+- [x] Choose a disposable file through the native picker in a supported browser.
+- [x] Verify that opening the document requests read permission only.
+- [x] Revoke real browser access and verify the next read stops.
+- [x] Move the file in the operating system and verify the old selection fails.
+- [x] Reauthorize the relocated file through an explicit user action.
+
+#### Earlier write experiment
+
+- [x] Simulate an editor save before the final revision check.
+- [x] Reproduce an intervening save lost during file replacement.
+- [x] Detect an editor save after replacement but before read-back.
+- [x] Test exclusive browser writers in Chrome's private origin storage.
+- [x] Record where write-back must remain disabled.
+
+#### Hosted restrictions
+
+- [x] Reject local file access by default.
+- [x] Reject a local opt-in on a hosted browser origin.
+- [x] Reject a local opt-in in a production client build simulation.
+- [x] Verify the test API in hosted mode returns 404 for preview requests.
+- [x] Verify the test API in hosted mode returns 404 for connection requests.
+- [x] Verify the test API in hosted mode returns 404 for sync requests.
+- [x] Verify the test API in hosted mode returns 404 for checkbox requests.
+- [x] Verify the test API in hosted mode returns 404 for confirmation requests.
+- [x] Verify the deployed frontend cannot open a roadmap picker.
+- [x] Verify the deployed API rejects local operations even with forged capability flags.
+
+**Verification.** The [local file page](apps/app/app/roadmap-file/page.tsx) is opt-in and read-only. In a Chrome Dev guest window, the isolated component read a disposable file, stopped after revocation and required a fresh selection after relocation. The file stayed byte-for-byte identical. The existing hosted page and proposed API routes returned 404. The branch was tested locally without deploying. See [setup and observations](Architecture.md#file-access-experiment).
+
+**Checks.** All 57 frontend tests and four API tests passed. Both type checks passed. The frontend production build passed with the local option set. Biome passed on the seven new source and test files. The existing card dialog still emits accessibility warnings. The build warned about browser data age and dependency resolution.
+
+**Write-back remains deferred.** The [write experiment](apps/app/__tests__/roadmap-write-race.test.ts) lost an intervening edit even though the final read matched. See [5.3 in phase 7](#53--safe-completion-write-back).
 
 ### 4.2 — Parse and preview
 
-- [ ] Parse this roadmap and the PRD §10.3 example as independent fixtures. Preserve ordered phases, numbered features, H4 groups, direct tasks, prose, links, current focus, empty phases and deferred work.
-- [ ] Compare the preview with known titles, counts and completion. Exercise fences, malformed headings, duplicates and unsupported input. Do not write during preview.
+#### Parse the fixtures
+
+- [x] Parse [this roadmap](Roadmap.md) as a standalone fixture.
+- [x] Parse the [PRD §10.3 example](PRD.md#103-supported-markdown-structure) separately.
+- [x] Keep phases in document order.
+- [x] Preserve feature numbers as strings so 0.10 stays distinct from 0.1.
+- [x] Map each H4 group to its own checklist.
+- [x] Put direct tasks in a default checklist.
+- [x] Retain supporting prose.
+- [x] Preserve links.
+- [x] Identify the explicit current focus.
+- [x] Retain empty phases.
+- [x] Separate deferred work from active totals.
+
+#### Verify the preview
+
+- [x] Compare the detected title with the source heading.
+- [x] Check the number of phases.
+- [x] Check the number of feature cards.
+- [x] Check the number of checklists.
+- [x] Compare completed items with the source.
+- [x] Compare the total number of active items with the source.
+- [x] Ignore task syntax inside fenced code.
+- [x] Report malformed headings.
+- [x] Flag ambiguous duplicate entries.
+- [x] Reject unsupported input.
+- [x] Verify preview leaves the source bytes unchanged.
+- [x] Verify preview creates no database records.
+
+**Verification.** The [parser tests](apps/app/__tests__/parse-roadmap.test.ts) compare this roadmap with an independent count of its active tasks. At completion it had eight phases, 39 cards, 54 checklists and 107 completed tasks out of 501. The 32 deferred tasks were excluded. The separate PRD example produced one phase, two cards, three checklists and two completed tasks out of seven.
+
+**Browser check.** A Chrome Dev guest session loaded the PRD sample through the native picker in the isolated preview component. The focused card opened with two exercise checklists. Expanding the second card showed direct tasks. The source bytes stayed unchanged. [Page tests](apps/app/__tests__/roadmap-file-page.test.tsx) verified refresh, clearing, warnings and zero preview fetches. No board was created. See [local setup](Architecture.md#file-access-experiment).
 
 ### 4.3 — Create a connected board
 
-- [ ] Bind a confirmed document revision to a unique workspace connection and persist the mapping and board together.
-- [ ] Verify concurrent confirmations, repeated imports, changed previews and failed child inserts. Reject cross-owner access and accidental duplicate connections.
+#### Confirm the connection
+
+- [ ] Bind confirmation to the document revision shown in preview.
+- [ ] Scope the connection to the selected workspace.
+- [ ] Enforce one connection per document within that workspace.
+- [ ] Save the mapping and board in a single transaction.
+- [ ] Race two confirmations and verify only one connection exists.
+- [ ] Repeat an import without duplicating the board.
+- [ ] Reject a confirmation after the document changes.
+- [ ] Force a child insert failure and check for partial records.
+- [ ] Reject a connection request from a different owner.
+
+#### Verify the read-only board
+
+- [ ] Show each phase as a list in document order.
+- [ ] Show each numbered feature as a card in its phase.
+- [ ] Open a card to see its named checklists.
+- [ ] Match each displayed checkbox to its saved Markdown state.
+- [ ] Verify that creating the board leaves the file byte-for-byte unchanged.
 
 ### 4.4 — Enforce connected editing rules
 
-- [ ] Protect mapped structure and progress at each API entry point. Disable corresponding drag, rename, deletion and standalone completion actions in the UI.
-- [ ] Test direct mutation requests, parent actions and nested writes. Preserve scoped comments, attachments, metadata and appearance. Verify standard boards remain editable.
+- [ ] Label mapped checklists as read-only.
+- [ ] Prevent toggling mapped checkboxes from the board.
+- [ ] Prevent toggling mapped checkboxes from the card dialog.
+- [ ] Protect mapped structure at every API entry point.
+- [ ] Protect source-controlled progress at every API entry point.
+- [ ] Disable drag operations on mapped content.
+- [ ] Disable renaming mapped content.
+- [ ] Disable deletion of mapped content.
+- [ ] Disable independent completion of connected cards.
+- [ ] Test direct mutation requests.
+- [ ] Test actions on a parent that would change protected children.
+- [ ] Test nested writes to protected records.
+- [ ] Verify scoped comments remain usable.
+- [ ] Verify scoped attachments remain usable.
+- [ ] Preserve card metadata.
+- [ ] Preserve board appearance.
+- [ ] Verify standard boards remain fully editable.
 
-## Phase 5 — Synchronize and write individual checkboxes
+## Phase 5 — Manually sync changes from Markdown to Trellix
 
-Use the file as authority for PRD §§10.8–10.13. Depends on Phase 4 and 2.5. Exit only after byte-preservation and recovery tests pass using disposable files and database fixtures.
+After phase 4 and feature 2.5, implement one-way sync under [PRD §10.8](PRD.md#108-manual-synchronization) and §§10.10–10.13. Sync updates the stored board from the source file. It never edits that file or requests write permission.
 
 ### 5.1 — Manual synchronization
 
-- [ ] Read the latest authorized document on explicit Sync. Match existing IDs, preview changes, flag ambiguous matches and apply one validated diff.
-- [ ] Verify unchanged sync is idempotent. Exercise renames, moves, duplicate wording and additions. Display last successful sync and stale status when unavailable.
+- [ ] Add a **Sync Roadmap** action to connected boards.
+- [ ] Explain how to edit the source file and refresh with Sync Roadmap.
+- [ ] Keep the last saved board snapshot when reopening a board.
+- [ ] Read the latest authorized file only on explicit Sync.
+- [ ] Show when a sync is in progress.
+- [ ] Match existing document elements to their saved IDs.
+- [ ] Preview the proposed changes.
+- [ ] Flag ambiguous matches for review.
+- [ ] Apply the validated changes once.
+- [ ] Preserve Trellix-specific metadata during sync.
+- [ ] Keep the last good snapshot if parsing fails.
+- [ ] Offer a retry after a failed sync.
+- [ ] Display the last successful sync time.
+- [ ] Mark the snapshot stale when the source is unavailable.
+
+#### Verify one-way synchronization
+
+- [ ] Edit a task in an external editor and confirm the board stays unchanged until Sync.
+- [ ] Run Sync Roadmap and verify the edited task appears.
+- [ ] Check an item in Markdown and verify Sync displays it as complete.
+- [ ] Uncheck the same item in Markdown and verify Sync displays it as open.
+- [ ] Verify Sync works with read permission alone.
+- [ ] Compare the source bytes immediately before and after Sync.
+- [ ] Repeat an unchanged sync without creating duplicates.
+- [ ] Verify a rename retains identity when the match is clear.
+- [ ] Verify a moved item retains identity.
+- [ ] Test duplicate task wording.
+- [ ] Import a new item once.
 
 ### 5.2 — Archive and reconcile removed content
 
-- [ ] Archive only confirmed removals from a valid parse. Preserve metadata and restore stable identities when reliable.
-- [ ] Verify missing, truncated or unreadable files cause no mass archival. Confirm returned content retains attachments and comments.
-
-### 5.3 — Safe completion write-back
-
-- [ ] After 4.1 proves the safety boundary, write only the intended checkbox at the accepted revision and verify it before publishing completion.
-- [ ] Compare bytes on check and uncheck across Unicode, CRLF, links, comments and duplicate tasks. Refuse stale, ambiguous or unauthorized writes.
-
-### 5.4 — Interrupted operation recovery
-
-- [ ] Reconcile pending writes after restart or a lost acknowledgment. Offer an explicit recovery action and retain last-known status until resolved.
-- [ ] Inject failures on each side of file close and database commit. Verify replay never toggles twice or overwrites a newer document.
+- [ ] Archive removals only after confirming a valid parse.
+- [ ] Keep metadata on archived records.
+- [ ] Restore the original ID when a returning item can be matched reliably.
+- [ ] Verify a missing file causes no archival.
+- [ ] Verify a truncated file causes no mass archival.
+- [ ] Verify an unreadable file causes no archival.
+- [ ] Restore a returning item's attachments.
+- [ ] Restore its comments.
 
 ## Phase 6 — Show roadmap progress
 
-Expose progress under PRD §11 after 4.3 and 5.1. Verify live completion updates after 5.3. Exit when displayed counts equal source counts regardless of filters.
+After 4.3 and 5.1, calculate progress from the last successful import or manual sync under PRD §11. The read-only milestone is complete when the board and progress match that snapshot regardless of filters. No write permission is needed.
 
 ### 6.1 — Progress calculations
 
-- [ ] Derive card completion from active tasks. Show one overall bar and completed over total for each phase.
-- [ ] Check archived and deferred exclusions, mixed states, empty groups, zero tasks and recalculation after sync and toggles.
+- [ ] Derive card completion from active tasks.
+- [ ] Show one overall progress bar.
+- [ ] Show completed tasks over total tasks for each phase.
+- [ ] Exclude archived tasks from progress.
+- [ ] Exclude deferred tasks from progress.
+- [ ] Verify totals for a partially completed card.
+- [ ] Verify the count for an empty checklist.
+- [ ] Handle a roadmap with zero tasks.
+- [ ] Recalculate progress after sync.
+- [ ] Verify an external checkbox edit changes progress only after Sync.
 
 ### 6.2 — Focus and filtering
 
-- [ ] Highlight and link only explicitly matched focus. Support hiding completed cards or phases, identifying partial features and restoring all content.
-- [ ] Test out-of-order work, missing focus and filters. Verify neither the source bytes nor the overall denominator changes.
+- [ ] Highlight only an explicitly matched focus.
+- [ ] Open the focused card from the focus link.
+- [ ] Handle a missing focus without guessing.
+- [ ] Hide completed cards.
+- [ ] Hide completed phases.
+- [ ] Identify partially completed features.
+- [ ] Restore all content by clearing filters.
+- [ ] Verify out-of-order completion does not move focus.
+- [ ] Confirm filters leave source bytes unchanged.
+- [ ] Confirm filters leave the overall denominator unchanged.
 
-## Phase 7 — Verify Version 1
+## Phase 7 — Add safe checkbox write-back and verify Version 1
 
-Require the retained baseline and both new workflows under PRD §§12–15. Exit when release evidence covers local and hosted behavior and all outstanding limitations are recorded.
+Start after the read-only milestone. Features 5.3 and 5.4 keep their original IDs. [PRD §10.9](PRD.md#109-completion-updates) still applies to the full Version 1 release. Keep write-back disabled wherever an external edit could be lost. Manual sync must continue to work independently.
+
+### 5.3 — Safe completion write-back
+
+- [ ] Demonstrate a safe conditional write against an independent editor on disposable files.
+- [ ] Keep unsupported environments in read-only mode.
+- [ ] Request separate write permission only when the user opts in.
+- [ ] Verify declining write access leaves manual sync available.
+- [ ] Reject a stale revision.
+- [ ] Reject an ambiguous target.
+- [ ] Reject an unauthorized write.
+- [ ] Change only the selected checkbox marker.
+- [ ] Verify the saved bytes before publishing completion.
+- [ ] Recalculate progress after a confirmed toggle.
+
+#### Compare bytes when checking and unchecking
+
+- [ ] Preserve Unicode text.
+- [ ] Preserve CRLF line endings.
+- [ ] Preserve links.
+- [ ] Preserve Markdown comments.
+- [ ] Leave duplicate tasks untouched outside the selected item.
+
+### 5.4 — Interrupted operation recovery
+
+- [ ] Reconcile a pending write after restart.
+- [ ] Recover from a lost acknowledgment.
+- [ ] Offer an explicit recovery action.
+- [ ] Show the last confirmed status until reconciliation completes.
+- [ ] Simulate failure before file close.
+- [ ] Simulate failure after file close.
+- [ ] Simulate failure before database commit.
+- [ ] Simulate failure after database commit.
+- [ ] Replay the operation without toggling twice.
+- [ ] Verify replay cannot overwrite a newer document.
 
 ### 7.1 — Integrated regression suite
 
-- [ ] Run Vitest, owner-scoped database integration tests and Playwright across all three creation methods, edits, retries, sync and filtering. Mock external AI and search.
-- [ ] Verify keyboard use, focus, labels, status announcements, contrast, reduced motion and responsive layouts. Resolve dialog accessibility warnings.
+Verify the retained baseline and both new workflows under PRD §§12–15. Record local and hosted results separately.
+
+#### Workflow coverage
+
+- [ ] Run the Vitest suites.
+- [ ] Run owner-scoped database integration tests.
+- [ ] Mock external AI services.
+- [ ] Mock search results.
+- [ ] Create a manual board in Playwright.
+- [ ] Create an AI-assisted board in Playwright.
+- [ ] Connect a Markdown roadmap in Playwright.
+- [ ] Verify edits survive reload.
+- [ ] Drag a card to a different list and check its saved position.
+- [ ] Answer a clarification question before generation.
+- [ ] Refine a generated board using natural language.
+- [ ] Complete the read-only workflow in Playwright without granting write permission.
+- [ ] Toggle a connected checklist item on a disposable file after 5.3 and 5.4 pass.
+- [ ] Retry a failed operation without duplicating data.
+- [ ] Run an explicit sync in the browser.
+- [ ] Check progress with filters applied.
+
+#### Accessibility and layout
+
+- [ ] Complete the main workflows using only the keyboard.
+- [ ] Check focus after opening and closing dialogs.
+- [ ] Check accessible control labels.
+- [ ] Verify status changes are announced.
+- [ ] Check color contrast.
+- [ ] Test reduced motion.
+- [ ] Verify responsive layouts.
+- [ ] Resolve dialog title warnings.
+- [ ] Resolve dialog description warnings.
 
 ### 7.2 — Deployment and release review
 
-- [ ] Verify type checks, lint, clean product builds, migration rehearsal, safe rollback, hosted stream limits and local-only restrictions. Keep live AI evaluations separate and explicitly budgeted.
-- [ ] Review every PRD §15 criterion against evidence, update technical decisions and record unresolved failures before declaring completion.
+- [ ] Pass frontend type checking.
+- [ ] Pass API type checking.
+- [ ] Pass the agreed lint checks.
+- [ ] Build the frontend from a clean checkout.
+- [ ] Build the API from a clean checkout.
+- [ ] Rehearse the migration on disposable data.
+- [ ] Verify rollback preserves existing data.
+- [ ] Test hosted streaming limits.
+- [ ] Verify hosted deployments cannot enable local files.
+- [ ] Run any approved live AI evaluation separately within its budget.
+- [ ] Link the release evidence to each [PRD §15 success criterion](PRD.md#15-version-1-success-criteria).
+- [ ] Update the technical decisions in [Architecture.md](Architecture.md).
+- [ ] Record unresolved failures before declaring completion.
 
 ## To Do Later
 
-Version 2 under PRD §16. These items are deliberately outside active completion totals.
+These ideas remain outside Version 1. Exclude this section from active progress totals.
 
-- AI-generated backgrounds, card covers and stickers.
-- Persistent conversational assistance and multiple specialized agents.
-- Automatic file monitoring, synchronization on open and hosted continuous local sync.
-- Bidirectional structure editing and reordering connected content by drag and drop.
-- GitHub integration, automatic commit or pull request progress, direct Obsidian support and MCP integration.
-- Advanced analytics, editable methodology settings and multiple methodology profiles.
-- Automatic PRD and architecture generation and exporting Markdown roadmaps from boards.
+### Version 2 ideas from PRD §16
 
-Earlier deferred ideas still require separate scope decisions.
+- [ ] Generate board backgrounds with AI.
+- [ ] Generate card covers with AI.
+- [ ] Generate stickers with AI.
+- [ ] Keep a conversational assistant available on the board.
+- [ ] Monitor the filesystem automatically.
+- [ ] Sync a connected roadmap when its board opens.
+- [ ] Support bidirectional roadmap structure edits.
+- [ ] Reorder connected content by drag and drop.
+- [ ] Integrate with GitHub.
+- [ ] Update progress from commits.
+- [ ] Update progress from pull requests.
+- [ ] Integrate directly with Obsidian.
+- [ ] Add MCP integration.
+- [ ] Explore continuous local synchronization from a hosted deployment.
+- [ ] Use multiple specialized AI agents.
+- [ ] Add advanced project analytics.
+- [ ] Allow editing methodology settings.
+- [ ] Support multiple methodology profiles.
+- [ ] Generate a PRD automatically.
+- [ ] Generate an architecture document automatically.
+- [ ] Export a board as a Markdown roadmap.
 
-- Workspace invitations, roles, assignments and shared editing.
-- Real-time updates and conflict handling across sessions.
-- Cross-board moves, full attachment management and additional board customization.
-- Plan limits and billing, if the product requires them.
+### Earlier ideas that need a separate scope decision
+
+- [ ] Invite users to a workspace.
+- [ ] Assign workspace roles.
+- [ ] Assign cards to users.
+- [ ] Support shared editing.
+- [ ] Publish real-time updates across sessions.
+- [ ] Resolve conflicting edits across sessions.
+- [ ] Move cards between boards.
+- [ ] Expand attachment management.
+- [ ] Add more board customization options.
+- [ ] Evaluate plan limits.
+- [ ] Evaluate billing.
