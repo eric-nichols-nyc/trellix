@@ -12,6 +12,10 @@ out/
 *.tsbuildinfo
 prisma.config.js
 
+# Playwright output in any workspace
+playwright-report/
+test-results/
+
 # Environment
 .env
 .env.local
@@ -20,8 +24,12 @@ prisma.config.js
 # IDE and OS
 .idea/
 .vscode/
+/.qodo/
 .DS_Store
 *.log
+
+# The app's public directory already contains tracked assets
+/apps/app/public/.gitkeep
 
 # Package manager
 .pnpm-store/
