@@ -213,6 +213,38 @@ After a successful mutation, update or invalidate the active board cache, refres
 
 Local access still matters when the API uses Neon. Explain before confirmation that mapped content will be stored in the configured database. Keep paths, unrelated text and file handles local. Send bounded document bytes only to the explicitly local parser when required, never to the model, logs or hosted endpoints. The browser is the file authority. Nest can validate submitted bytes and the derived diff, but cannot independently attest to a device write. A stronger guarantee would require a trusted local writer.
 
+#### File access experiment
+
+**4.1 decision.** Use the browser's single-file picker for read-only access. The [development page](apps/app/app/roadmap-file/page.tsx) lets a signed-in user check one Markdown file. The [reader](apps/app/lib/roadmaps/local-roadmap.ts) accepts a single `.md` or `.markdown` file up to 1 MiB. The [component](apps/app/app/roadmap-file/roadmap-file.tsx) displays its name and byte count. No file bytes, paths or handles go to the API or Neon. Parsing starts in 4.2. Before any future connection, disclose the mapped content that would go to Neon and require separate confirmation.
+
+**Run locally.** With the normal frontend sign-in environment configured, run the following from the repository root. Pick an unused port and use it in both places.
+
+```sh
+TRELLIX_LOCAL_ROADMAP_ORIGIN=http://127.0.0.1:3015 pnpm --filter app exec next dev --hostname 127.0.0.1 --port 3015
+```
+
+Visit `http://127.0.0.1:3015/roadmap-file` in a supported browser. Choose a disposable Markdown document. **Check access again** reads a fresh snapshot on demand. **Clear selection** drops Trellix's in-memory reference. Browser permissions can be revoked separately through the site's file access controls. There is no file watcher or background refresh.
+
+**Browser coverage.** Playwright served a synthetic page at `http://localhost:3005` without starting Next. Chrome 159 exposed the picker. Firefox 141 and WebKit 26 did not. These results describe the installed builds. If the picker is unavailable, the page explains that the browser lacks support. The local Nest option would need its own consent and renewal UI. A companion would need device pairing and revocation. A desktop app would need to renew native grants. None avoids the database disclosure or demonstrates safe external writes.
+
+**Permission lifecycle.** Opening the picker requires a user gesture. Before each read, query read permission where supported. A pending prompt or denial stops the read. If access ends or the file goes missing, clear the selection and require a fresh choice. An identical replacement must still go through explicit confirmation in any future connection flow.
+
+**Native check.** In a Chrome Dev guest session on macOS, the isolated component read a 30-byte fixture through the native picker. Chrome listed view access. Removing access stopped the next read. After selecting again and renaming the file on disk, the old selection reported it missing. Explicitly selecting the new name restored access. Clearing the selection returned the empty state. A byte comparison matched the original fixture. This check used the component on a temporary loopback port without signing into the app. The [page tests](apps/app/__tests__/roadmap-file-page.test.tsx) cover the Next page separately. The [reader tests](apps/app/__tests__/local-roadmap.test.ts) cover failure modes and fresh snapshots.
+
+**Write experiment.** Reproduce with `pnpm --filter app test:run __tests__/roadmap-write-race.test.ts __tests__/local-roadmap.test.ts`. The [race tests](apps/app/__tests__/roadmap-write-race.test.ts) stage a replacement in a temporary directory and force an independent save at each boundary. They model filesystem behavior without writing to a user-selected document.
+
+| Editor saves | Observed result | Required action |
+| --- | --- | --- |
+| Before the final comparison | Original bytes differ. The external change survives. | Stop and request Sync. |
+| Between comparison and replacement | Replacement drops the editor's notes. Read-back still matches the staged bytes. | Reject this write strategy. |
+| After replacement but before read-back | The new bytes differ from the expected result. | Reconcile before publishing progress. |
+
+Chrome rejected a second exclusive writable stream with `NoModificationAllowedError` in origin-private storage. That check only covers competing browser streams. It gives no evidence of exclusion against an independent editor on a user-selected file.
+
+**Hosted boundary.** The Next page returns 404 unless the server is running in development outside Vercel with an explicit [loopback origin](apps/app/lib/roadmaps/local-origin.ts) and matching request host. The browser separately checks development mode, a secure top-level window and exact origin equality. Production compilation disables both entry points even with a local origin configured. There is no Nest file route. Future API endpoints must enforce their own deployment policy and owner checks.
+
+**Deployment checks.** The existing Vercel frontend returned 404 for `/roadmap-file` with and without a local claim. The existing API returned 200 for health and 404 on all five proposed POST routes below with synthetic local capability flags. An isolated production-mode Nest instance also returned those statuses with a stubbed database. These observations cover the current deployments. This branch was built locally and was not deployed. Repeat the checks after deployment and whenever a route is added.
+
 ### Parsing and identity
 
 Use a deterministic Markdown parser with task-list support, source ranges and a fixture suite. Convert offsets to byte positions against the original UTF-8 bytes. Preserve BOM, CRLF, Unicode, indentation, inline formatting, comments, blank lines and final newline. Ignore code examples and fenced checkboxes. Render safe text and allowed links. Never round-trip the entire file through a serializer to change a single checkbox.
