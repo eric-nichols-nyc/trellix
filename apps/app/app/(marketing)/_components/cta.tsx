@@ -1,8 +1,8 @@
 "use client";
 
-import { SignUpButton } from "@repo/clerk/client";
 import { Button } from "@repo/design-system/components/ui/button";
 import { ArrowRight } from "lucide-react";
+import Link from "next/link";
 
 /** Closing conversion band before the footer. */
 export function CTA() {
@@ -18,12 +18,12 @@ export function CTA() {
               Join millions of teams using App to ship better products, faster.
             </p>
             <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
-              <SignUpButton mode="redirect">
-                <Button className="gap-2" size="lg">
+              <Button asChild className="gap-2" size="lg">
+                <Link href="/sign-up">
                   Start free today
                   <ArrowRight className="h-4 w-4" />
-                </Button>
-              </SignUpButton>
+                </Link>
+              </Button>
               <Button size="lg" type="button" variant="outline">
                 Talk to sales
               </Button>

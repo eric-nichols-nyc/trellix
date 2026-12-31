@@ -1,12 +1,12 @@
 "use client";
 
-import { useAuth } from "@repo/clerk/client";
 import { Input } from "@repo/design-system/components/ui/input";
 import { Label } from "@repo/design-system/components/ui/label";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useCallback, useState } from "react";
 import { BoardApiError } from "@/lib/api/boards/board-api-error";
 import { createBoardClient } from "@/lib/api/boards/create-board-client";
+import { useAuth } from "@/lib/auth/client";
 import {
   CreateBoardBackgroundPicker,
   type CreateBoardBackgroundSelection,

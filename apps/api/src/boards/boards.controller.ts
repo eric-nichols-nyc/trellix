@@ -3,17 +3,14 @@ import {
   Controller,
   Delete,
   Get,
-  NotFoundException,
   Param,
   Patch,
   Post,
   UseGuards,
 } from "@nestjs/common";
-import { ClerkAuthGuard } from "../auth/clerk-auth.guard";
+import { AuthGuard } from "../auth/auth.guard";
 import { CurrentUser } from "../auth/current-user.decorator";
 import { ZodValidationPipe } from "../common/pipes/zod-validation.pipe";
-// biome-ignore lint/style/useImportType: Nest DI needs the UsersService class reference
-import { UsersService } from "../users/users.service";
 // biome-ignore lint/style/useImportType: Nest DI needs the BoardsService class reference
 import { BoardsService } from "./boards.service";
 // biome-ignore lint/style/useImportType: DTO classes required at runtime for ValidationPipe metadata
@@ -24,81 +21,42 @@ import { createBoardSchema } from "./schemas/create-board.schema";
 
 @Controller("boards")
 export class BoardsController {
-  constructor(
-    private readonly boardsService: BoardsService,
-    private readonly usersService: UsersService
-  ) {}
+  constructor(private readonly boardsService: BoardsService) {}
 
   @Get()
-  @UseGuards(ClerkAuthGuard)
-  async findAll(@CurrentUser("sub") clerkUserId: string) {
-    const user = await this.usersService.findByClerkId(clerkUserId);
-    if (!user) {
-      throw new NotFoundException(
-        "User not found. Sync the Clerk user to the database first."
-      );
-    }
-    return this.boardsService.findAllByUserId(user.id);
+  @UseGuards(AuthGuard)
+  findAll(@CurrentUser() userId: string) {
+    return this.boardsService.findAllByUserId(userId);
   }
 
   @Get(":id")
-  @UseGuards(ClerkAuthGuard)
-  async findOne(
-    @Param("id") id: string,
-    @CurrentUser("sub") clerkUserId: string
-  ) {
-    const user = await this.usersService.findByClerkId(clerkUserId);
-    if (!user) {
-      throw new NotFoundException(
-        "User not found. Sync the Clerk user to the database first."
-      );
-    }
-    return this.boardsService.findOneForUser(id, user.id);
+  @UseGuards(AuthGuard)
+  findOne(@Param("id") id: string, @CurrentUser() userId: string) {
+    return this.boardsService.findOneForUser(id, userId);
   }
 
   @Post()
-  @UseGuards(ClerkAuthGuard)
-  async create(
+  @UseGuards(AuthGuard)
+  create(
     @Body(new ZodValidationPipe(createBoardSchema)) body: CreateBoardDto,
-    @CurrentUser("sub") clerkUserId: string
+    @CurrentUser() userId: string
   ) {
-    const user = await this.usersService.findByClerkId(clerkUserId);
-    if (!user) {
-      throw new NotFoundException(
-        "User not found. Sync the Clerk user to the database first."
-      );
-    }
-    return this.boardsService.createForUser({ ...body, userId: user.id });
+    return this.boardsService.createForUser({ ...body, userId });
   }
 
   @Patch(":id")
-  @UseGuards(ClerkAuthGuard)
-  async update(
+  @UseGuards(AuthGuard)
+  update(
     @Param("id") id: string,
     @Body() body: UpdateBoardDto,
-    @CurrentUser("sub") clerkUserId: string
+    @CurrentUser() userId: string
   ) {
-    const user = await this.usersService.findByClerkId(clerkUserId);
-    if (!user) {
-      throw new NotFoundException(
-        "User not found. Sync the Clerk user to the database first."
-      );
-    }
-    return this.boardsService.updateForUser(id, user.id, body);
+    return this.boardsService.updateForUser(id, userId, body);
   }
 
   @Delete(":id")
-  @UseGuards(ClerkAuthGuard)
-  async remove(
-    @Param("id") id: string,
-    @CurrentUser("sub") clerkUserId: string
-  ) {
-    const user = await this.usersService.findByClerkId(clerkUserId);
-    if (!user) {
-      throw new NotFoundException(
-        "User not found. Sync the Clerk user to the database first."
-      );
-    }
-    return this.boardsService.removeForUser(id, user.id);
+  @UseGuards(AuthGuard)
+  remove(@Param("id") id: string, @CurrentUser() userId: string) {
+    return this.boardsService.removeForUser(id, userId);
   }
 }

@@ -1,16 +1,15 @@
 "use client";
 
-import { useAuth } from "@repo/clerk/client";
 import { useQuery } from "@tanstack/react-query";
-
 import { fetchBoardDetailClient } from "@/lib/api/boards/fetch-board-detail-client";
+import { useAuth } from "@/lib/auth/client";
 import type { BoardDetail } from "@/types/board-detail";
 
 import { boardDetailQueryKey } from "./board-detail-query";
 
 /**
  * Client board detail cache: seeds from SSR `initialBoard`, refetches via Nest
- * with Clerk session token.
+ * with Better Auth token.
  */
 export function useBoardDetail(boardKey: string, initialBoard: BoardDetail) {
   const { getToken } = useAuth();

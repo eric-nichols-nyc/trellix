@@ -12,7 +12,7 @@ const postCardClientMock = vi.hoisted(() =>
   vi.fn().mockResolvedValue({ id: "server-card" })
 );
 
-vi.mock("@repo/clerk/client", () => ({
+vi.mock("@/lib/auth/client", () => ({
   useAuth: () => ({
     getToken: vi.fn().mockResolvedValue("test-token"),
   }),

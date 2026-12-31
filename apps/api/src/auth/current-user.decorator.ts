@@ -1,20 +1,17 @@
-import { createParamDecorator, type ExecutionContext } from "@nestjs/common";
-import { CLERK_AUTH_PAYLOAD } from "./clerk-auth.guard";
-import type { ClerkAuthPayload } from "./clerk-auth.service";
+import {
+  createParamDecorator,
+  type ExecutionContext,
+  UnauthorizedException,
+} from "@nestjs/common";
+import type { OwnerRequest } from "./auth.guard";
 
+/** The application owner UUID, never the external login subject. */
 export const CurrentUser = createParamDecorator(
-  (data: keyof ClerkAuthPayload | undefined, ctx: ExecutionContext) => {
-    const request = ctx.switchToHttp().getRequest();
-    const payload = request[CLERK_AUTH_PAYLOAD] as ClerkAuthPayload | undefined;
-
-    if (!payload) {
-      return;
+  (_: unknown, ctx: ExecutionContext) => {
+    const id = ctx.switchToHttp().getRequest<OwnerRequest>().ownerId;
+    if (!id) {
+      throw new UnauthorizedException();
     }
-
-    if (data) {
-      return payload[data];
-    }
-
-    return payload;
+    return id;
   }
 );

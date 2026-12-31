@@ -1,12 +1,11 @@
 "use client";
 
-import { useAuth } from "@repo/clerk/client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-
 import {
   patchListClient,
   type UpdateListPatchBody,
 } from "@/lib/api/lists/patch-list-client";
+import { useAuth } from "@/lib/auth/client";
 import type { BoardDetail } from "@/types/board-detail";
 
 import { boardDetailQueryKey } from "./board-detail-query";

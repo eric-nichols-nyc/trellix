@@ -1,4 +1,3 @@
-import { auth } from "@repo/clerk/server";
 import { redirect } from "next/navigation";
 import { BoardApiError } from "@/lib/api/boards/board-api-error";
 import { getMyBoards } from "@/lib/api/boards/get-boards";
@@ -7,14 +6,13 @@ import { workspaceUrlSegment } from "@/lib/workspaces/workspace-routing";
 import { WorkspaceBoardsDashboard } from "./_components/workspace-dashboard/workspace-boards-dashboard";
 
 export default async function WorkSpacePage() {
-  await auth();
 
   let workspaces: Awaited<ReturnType<typeof getMyWorkspaces>> = [];
   try {
     workspaces = await getMyWorkspaces();
     if (workspaces.length === 0) {
       console.warn(
-        "[workspace page] GET /workspaces/mine returned 0 rows. If a row exists in the DB, its ownerId must match your app User.id for the current Clerk account (see User.clerkUserId).",
+        "[workspace page] GET /workspaces/mine returned 0 rows. If a row exists in the DB, its ownerId must match your app User.id for the current account.",
       );
     }
   } catch (error) {

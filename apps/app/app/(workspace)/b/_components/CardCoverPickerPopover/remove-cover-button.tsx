@@ -1,10 +1,9 @@
 "use client";
 
-import { useAuth } from "@repo/clerk/client";
 import { Button } from "@repo/design-system/components/ui/button";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-
 import { updateCardClient } from "@/lib/api/cards/update-card-client";
+import { useAuth } from "@/lib/auth/client";
 import { toast } from "@/lib/toast";
 import { boardDetailQueryKey } from "@/queries/board-detail-query";
 

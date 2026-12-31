@@ -2,7 +2,7 @@
 
 Trellix is a Trello-style project and task management app. Users sign in, open a workspace, create boards, organize lists, and move cards through a workflow. Cards hold descriptions, due dates, completion status, comments, covers, and attachments.
 
-This directory, `apps/app`, contains the Next.js frontend, its public marketing site, and two small server endpoints. The main REST API and database access live in [`apps/api`](../api). Run both applications for the full experience.
+This directory, `apps/app`, contains the Next.js frontend, its public marketing site, and server routes for authentication, accounts and health checks. The main REST API and database access live in [`apps/api`](../api). Run both applications for the full experience.
 
 The repository started from next-forge, so the root README still describes the original template. This README describes the implementation in this checkout. Some components and UI strings retain the older names **Trellnode** or **Trello**.
 
@@ -26,7 +26,7 @@ The repository started from next-forge, so the root README still describes the o
 ### Public site and authentication
 
 - The landing page introduces Trellix through a hero, workflow, features, social proof, testimonials, pricing, and calls to action.
-- Clerk supplies sign-in, sign-up, session management, and account UI.
+- Neon-managed Better Auth supports Google sign-in, immediate email and password signup, and password recovery.
 - Signed-in visitors to `/` are redirected to `/w`.
 - Workspace, board, and card routes require authentication.
 
@@ -61,7 +61,7 @@ Versions below come from the checked-in package manifests.
 | Web framework | Next.js 16.0.10 with the App Router |
 | UI runtime | React and React DOM 19.2.1 |
 | Language | TypeScript |
-| Authentication | Clerk, wrapped by `@repo/clerk` |
+| Authentication | `@neon/auth` with Next.js handlers and local session hooks |
 | Server data in the browser | TanStack Query v5 |
 | Drag and drop | `@dnd-kit/react`, `@dnd-kit/dom`, `@dnd-kit/helpers`, and related packages |
 | Styling | Tailwind CSS v4 and `@repo/design-system` |
@@ -77,7 +77,6 @@ Versions below come from the checked-in package manifests.
 
 | Package | Responsibility |
 | --- | --- |
-| [`@repo/clerk`](../../packages/clerk) | Clerk client/server exports, authentication provider, environment validation |
 | [`@repo/design-system`](../../packages/design-system) | UI primitives, theme support, tooltips, toasts, shared styles, and providers |
 | [`@repo/schemas`](../../packages/schemas) | Shared request schemas and ordering types used by frontend and API |
 | [`@repo/card-positioning`](../../packages/card-positioning) | Pure card-position calculations used when persisting drag operations |
@@ -111,7 +110,7 @@ cp -n apps/app/.env.example apps/app/.env.local
 cp -n apps/api/.env.example apps/api/.env
 ```
 
-Configure the frontend as shown in [Environment variables](#environment-variables). In particular, add **`API_URL`**, which is read by server-side loaders but is currently missing from `apps/app/.env.example`.
+Configure the frontend as shown in [Environment variables](#environment-variables).
 
 Use these local ports consistently:
 
@@ -122,7 +121,7 @@ Use these local ports consistently:
 
 The API otherwise defaults to port **3000**. Setting `PORT=3001` aligns it with the frontend example configuration.
 
-In `apps/api/.env`, configure a development PostgreSQL connection, Clerk keys from the same Clerk application as the frontend, and a Clerk webhook signing secret. The [API startup check](../api/src/config/env.validation.ts) also requires `CLOUDINARY_URL` or all three individual Cloudinary credentials, even if you skip upload testing.
+Set the API database and auth endpoint to the same development branch. [API startup](../api/src/config/env.validation.ts) also requires Cloudinary configuration, even when skipping uploads.
 
 ### 3. Prepare a development database
 
@@ -151,85 +150,14 @@ pnpm --filter app dev
 
 Open [Trellix locally](http://localhost:3005).
 
-### 5. Connect Clerk provisioning
+### 5. Verify sign-in
 
-A valid Clerk session alone does not create the app's database user or workspace. The API provisions them from Clerk webhooks.
-
-Expose the local API through a public HTTPS tunnel and configure the Clerk webhook endpoint as:
-
-```text
-https://<your-api-tunnel-host>/api/webhooks/clerk
-```
-
-Use the `/api` prefix: `apps/api/src/main.ts` applies it to all Nest controllers. Some older API documentation omits it.
-
-Configure `CLERK_WEBHOOK_SECRET` in the API with the endpoint's signing secret. The controller handles:
-
-- `user.created` and `user.updated`: synchronize the local user and ensure a default workspace exists.
-- `session.created`: synchronize only when the event includes `data.user`.
-- `user.deleted`: remove the local user; related records follow the Prisma cascade rules.
-
-For a new account, the handler creates **My workspace** when the user owns no workspace. If your Clerk user already existed before the endpoint was configured, deliver a supported user event for that account. The workspace shell shows a provisioning screen until the API returns a workspace.
-
-### 6. Optional demo content
-
-The API includes a seed script. To attach demo content to your actual, already-provisioned Clerk user:
-
-```bash
-SEED_CLERK_USER_ID=user_your_clerk_user_id pnpm --filter api db:seed
-```
-
-Without that variable, the seed script uses a synthetic demo user, so those boards will not automatically belong to the account you use to sign in. See the [API seed documentation](../api/README.md) for workspace selection and reset behavior.
+Create a test account and open `/w` without an email challenge. Reload and check that the same workspace opens. An address conflict requires [owner review](../api/docs/better-auth.md#keep-an-existing-workspace).
 
 ## Environment variables
 
-### Frontend: `apps/app/.env.local`
-
-```dotenv
-# Clerk keys from the same Clerk application used by the Nest API
-NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_your_publishable_key
-CLERK_SECRET_KEY=sk_your_secret_key
-
-# Required by @repo/clerk/keys
-NEXT_PUBLIC_CLERK_SIGN_IN_URL=/sign-in
-NEXT_PUBLIC_CLERK_SIGN_UP_URL=/sign-up
-NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL=/w
-NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL=/w
-
-# Origin only: do not append /api or a trailing slash
-API_URL=http://localhost:3001
-NEXT_PUBLIC_API_URL=http://localhost:3001
-
-# Configure for the hosted TinyMCE description/comment editors
-NEXT_PUBLIC_TINYMCE_API_KEY=your_tinymce_api_key
-```
-
-| Variable | Used by | Purpose |
-| --- | --- | --- |
-| `API_URL` | Next.js server | Initial board/card/workspace loads, current user, and backend health proxy |
-| `NEXT_PUBLIC_API_URL` | Browser | Direct authenticated calls to Nest for queries and mutations |
-| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Clerk frontend | Initializes the Clerk UI and session integration |
-| `CLERK_SECRET_KEY` | Clerk server integration | Server authentication and the account-deletion endpoint |
-| Four `NEXT_PUBLIC_CLERK_*_URL` variables above | Shared environment schema and Clerk | Authentication route configuration; all four must start with `/` |
-| `NEXT_PUBLIC_TINYMCE_API_KEY` | Description and comment editors | API key passed to TinyMCE; omitted from the current example file |
-
-`env.ts` validates the Clerk environment through `@repo/clerk/keys`, and `next.config.ts` imports it. The API URLs and TinyMCE key are not covered by that validation. Although the Clerk key fields are optional in the schema, usable keys are needed to run the authenticated app.
-
-The two API variables normally identify the same service. In a deployed environment, `API_URL` may use an address reachable by the Next.js server while `NEXT_PUBLIC_API_URL` must be reachable by users' browsers. Both helpers append `/api/...` themselves. Public variables are included in the client build; rebuild after changing their production values.
-
-### Backend: `apps/api/.env`
-
-| Variable | Purpose |
-| --- | --- |
-| `PORT=3001` | Local API port used by this guide |
-| `DATABASE_URL` | PostgreSQL connection for the API |
-| `CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` | Clerk backend integration |
-| `CLERK_WEBHOOK_SECRET` | Webhook signature verification; controller also accepts `CLERK_WEBHOOK_SIGNING_SECRET` |
-| `CLERK_AUTHORIZED_PARTIES` | Optional comma-separated frontend origins for JWT verification; include `http://localhost:3005` when enabling it locally |
-| `CLOUDINARY_URL` | Combined Cloudinary credentials, as an alternative to the three fields below |
-| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Separate Cloudinary credentials for image and attachment uploads |
-
-Database, Cloudinary secrets, and webhook secrets belong on the API server. They do not need `NEXT_PUBLIC_` versions in this app.
+- **Next.js** uses [`.env.local`](.env.example). Set `NEON_AUTH_BASE_URL` to the branch’s full auth URL and generate a separate `NEON_AUTH_COOKIE_SECRET` of at least 32 characters. Keep both server-side. Set `API_URL` and `NEXT_PUBLIC_API_URL` to the Nest origin without a path or trailing slash. The hosted editors use `NEXT_PUBLIC_TINYMCE_API_KEY`.
+- **Nest** uses [`.env`](../api/.env.example). Set the same auth endpoint, the matching pooled `DATABASE_URL`, an exact frontend `APP_ORIGIN`, the API `PORT` and Cloudinary credentials. See the [setup and migration guide](../api/docs/better-auth.md) for provider settings.
 
 ## Routes and navigation
 
@@ -238,8 +166,8 @@ Parenthesized App Router folders group files without adding URL segments.
 | Route | Access | Behavior |
 | --- | --- | --- |
 | `/` | Public | Marketing page; authenticated visitors redirect to `/w` |
-| `/sign-in/[[...sign-in]]` | Public | Clerk sign-in flow |
-| `/sign-up/[[...sign-up]]` | Public | Clerk sign-up flow |
+| `/sign-in/[[...sign-in]]` | Public | Better Auth sign-in flow |
+| `/sign-up/[[...sign-up]]` | Public | Better Auth sign-up flow |
 | `/w` | Authenticated | Resolves the first workspace and redirects to its URL when available |
 | `/w/[id]` | Authenticated | Workspace dashboard; accepts workspace ID or short link |
 | `/w/new` | Authenticated | Older placeholder page; use the working create-board popovers |
@@ -248,7 +176,8 @@ Parenthesized App Router folders group files without adding URL segments.
 | `/b/[id]` | Authenticated | Board view; route key can be a board short link or ID |
 | `/c/[shortlink]` | Authenticated | Card detail; links prefer a card short link and fall back to its ID |
 | `/api/backend-health` | Public | Next.js probes Nest's `/api/health` and returns health/error JSON |
-| `/api/account` | Authenticated | `DELETE` removes the current Clerk account |
+| `/api/account` | Authenticated | `DELETE` removes the current identity and app data. |
+| `/api/auth/*` | Session dependent | Managed Better Auth endpoints |
 
 ### Card overlays and direct links
 
@@ -262,14 +191,14 @@ Workspace URL helpers prefer `shortLink` and fall back to `id`. The board cache 
 apps/app/
 ├── app/
 │   ├── (marketing)/          Landing page and public-site components
-│   ├── (auth)/               Clerk sign-in and sign-up pages
+│   ├── (auth)/               Better Auth sign-in and sign-up pages
 │   ├── (workspace)/
 │   │   ├── _components/      Workspace context and provisioning screen
 │   │   ├── w/                Dashboard, settings, navigation, board creation
 │   │   ├── b/                Board routes and board/list/card-front components
 │   │   ├── c/                Card route and card-detail components
 │   │   └── @modal/           Intercepted card detail route
-│   ├── api/                  Health proxy and account deletion
+│   ├── api/                  Health, authentication and account handlers
 │   ├── layout.tsx            Root providers, metadata, dynamic rendering
 │   ├── styles.css            Fonts and app-specific styling
 │   ├── error.tsx             Route error boundary
@@ -292,8 +221,8 @@ apps/app/
 ├── public/                   Fonts, imagery, icons, sample board JSON
 ├── __tests__/                Smoke and card-position tests
 ├── e2e/                      Playwright tests
-├── proxy.ts                  Clerk route protection and home redirect
-├── env.ts                    Shared Clerk environment validation
+├── proxy.ts                  Session middleware
+├── env.ts                    Server environment validation
 └── package.json              App scripts and dependencies
 ```
 
@@ -304,22 +233,19 @@ Component tests also live beside their source files under `app/` and `queries/`.
 ```mermaid
 flowchart LR
     Browser[Browser / React UI] -->|Page requests| Next[Next.js server]
-    Next -->|API_URL + Clerk bearer token| API[NestJS API]
-    Browser -->|NEXT_PUBLIC_API_URL + Clerk bearer token| API
+    Next -->|API_URL + Better Auth bearer token| API[NestJS API]
+    Browser -->|NEXT_PUBLIC_API_URL + Better Auth bearer token| API
     API -->|Prisma| DB[(PostgreSQL)]
     API -->|File uploads| Cloudinary[Cloudinary]
-    Clerk[Clerk] -->|Signed user webhooks| API
+    Next -->|Session| Auth[Neon Auth]
 ```
 
 ### Authentication and the workspace shell
 
-1. `proxy.ts` applies Clerk middleware. Public routes are explicitly listed; other matching routes call `auth.protect()`.
-2. The workspace layout requests `/api/workspaces/mine` using a server-side Clerk session token.
-3. A missing DB user (`404`) or empty workspace list produces the provisioning screen. Network/configuration/server failures produce its error variant.
-4. When workspaces are available, the layout loads board summaries and user initials, renders `GlobalHeader`, and supplies `WorkspaceShellProvider`.
-5. Dashboard, search, board switcher, and related UI consume this shell data.
-
-The API's Clerk guard verifies JWTs; provisioning happens separately in the webhook handler. This is why successful sign-in and a ready workspace are two distinct steps.
+1. `proxy.ts` gates private pages. The landing page sends authenticated visitors to `/w`.
+2. The workspace layout requests `/api/workspaces/mine` with the session JWT from `lib/auth/server.ts`.
+3. Nest checks the token and active identity, then resolves the owner or provisions the first workspace. HTTP 409 blocks a conflicting email without transferring any data.
+4. The shell loads board summaries and user initials for the header, dashboard, search and board switcher.
 
 ### Initial board load and browser cache
 
@@ -335,7 +261,7 @@ The query client is new for each server invocation and reused in the browser. De
 
 Many mutation hooks follow this pattern:
 
-1. Obtain a Clerk token with `useAuth().getToken()`.
+1. Obtain a Better Auth token with `useAuth().getToken()`.
 2. Cancel an in-flight board query and snapshot its cached value.
 3. Update the cache immediately so the UI responds before the request completes.
 4. Send the authenticated REST request.
@@ -386,11 +312,11 @@ Pointer activation requires an 8-pixel movement, and a keyboard sensor is config
 - Cover images go through `/api/uploads/image`, then the returned image URL is saved on the card.
 - File attachments go through `/api/cards/:id/attachments`; links use `/api/cards/:id/attachments/link`.
 - The API's Cloudinary service limits cover images to **5 MiB** and attachments to **25 MiB**, with MIME-type allowlists. Cover images support JPEG, PNG, GIF, and WebP.
-- Account deletion calls the Next.js `/api/account` endpoint, which deletes the Clerk user and then signs the browser out. Local app-data cleanup depends on delivery of Clerk's `user.deleted` webhook to Nest.
+- Account deletion calls the same-origin Next.js `/api/account` endpoint. Nest deletes the identity and app data in one transaction. The browser then signs out.
 
 ## API integration
 
-These paths are on the **Nest API origin**. Protected requests carry `Authorization: Bearer <Clerk session token>`.
+These paths are on the **Nest API origin**. Protected requests carry `Authorization: Bearer <Better Auth session token>`.
 
 | Method and path | Frontend use |
 | --- | --- |
@@ -420,17 +346,17 @@ These paths are on the **Nest API origin**. Protected requests carry `Authorizat
 
 Most request helpers are under `lib/api/`. Checklist-copy requests currently live inside `CopyCardPopover`. Server loaders read `API_URL`; browser helpers use `nestPublicBaseUrl()`. `BoardApiError` preserves HTTP status for callers that distinguish missing resources from other failures.
 
-The two endpoints in this Next.js app are separate from this table: `/api/backend-health` is a same-origin proxy, and `/api/account` calls Clerk directly. Next.js does not proxy the rest of the REST API.
+Next.js hosts `/api/backend-health`, `/api/auth/*` and `/api/account`. Browser board requests normally go directly to Nest. For [protected Vercel previews](../api/docs/better-auth.md#vercel-rollout-and-rollback), set `NEXT_PUBLIC_API_URL=/backend` to use the same-origin rewrite.
 
 ## Styling and shared UI
 
 - `app/styles.css` imports Tailwind and the shared design-system stylesheet, defines app CSS variables, and loads the local Atlassian Sans font.
 - Geist Mono supplies the monospace font.
-- `DesignSystemProvider` composes theme support, Clerk, tooltips, and toasts.
+- `DesignSystemProvider` composes theme support, tooltips, and toasts.
 - Shared buttons, inputs, dialogs, menus, and other primitives come from `@repo/design-system`.
 - `components/stacked-popover` supports menus with nested panels, including board creation flows.
 - `lib/ui/portal-panel-viewport.ts` helps keep floating panels inside the viewport.
-- `next.config.ts` allows optimized remote images from `images.unsplash.com` and `img.clerk.com`, enables AVIF/WebP formats, and transpiles the shared card-positioning, Clerk, and schema packages.
+- `next.config.ts` allows images from `images.unsplash.com` and `lh3.googleusercontent.com`, enables AVIF/WebP formats, and transpiles card positioning and schemas.
 
 The app uses a fixed-height workspace shell with internal scrolling; the body itself has overflow hidden. Preserve that layout model when adding dashboard, board, or card panels.
 
@@ -463,9 +389,9 @@ The production `start` script does not set a port itself; the explicit argument 
 
 Vitest uses jsdom and Testing Library. It discovers tests in `__tests__/`, `app/`, and `queries/`. Existing tests cover basic positioning, optimistic card creation and rollback, quick-add form behavior, board renaming, card navigation/click behavior, the global header, and the card dialog's width behavior.
 
-Playwright is configured for Chromium, Firefox, and WebKit at `http://localhost:3005`. It starts `pnpm dev` for the frontend and can reuse an existing server outside CI; it does not start the Nest API or provision Clerk users.
+Playwright targets Chromium, Firefox and WebKit on `http://localhost:3005`. Set `E2E_PORT` for a separate worktree. It starts or reuses the frontend. Authenticated workflows also need a running API and a test account.
 
-**Known stale E2E assertion:** `e2e/home.spec.ts` expects an H1 named `App`, while the current landing-page hero reads “Organize work. Ship faster.” The existing E2E file is not yet a reliable validation of the current landing page. Authenticated board workflows also need broader end-to-end coverage.
+`e2e/home.spec.ts` checks the public homepage, workspace redirect, password recovery navigation and registration page.
 
 These are available commands and source-level coverage observations, not a claim that the build or test suite passes in every environment.
 
@@ -498,7 +424,7 @@ These distinctions are visible in the source and are useful when testing or plan
 | Extra board/header controls | Several actions are marked “Coming soon” or are presentation-only |
 | Live collaboration | The reviewed board flow uses requests, cache updates, and refetching; it has no live board subscription transport |
 | Pricing and plan enforcement | Marketing pricing is present. `lib/constants.ts` declares `MAX_ACTIVE_BOARDS = 5`, but the reviewed app/API code does not wire up that limit; do not infer an enforced plan from the constant or marketing copy |
-| Tests | A stale homepage E2E assertion and limited authenticated-flow coverage remain |
+| Tests | Authenticated board workflows still need broader end-to-end coverage |
 
 The database and API expose more capabilities than the frontend currently connects. A database model, API endpoint, dependency, or visible button alone does not mean its full product workflow is implemented.
 
@@ -506,20 +432,18 @@ The database and API expose more capabilities than the frontend currently connec
 
 | Symptom | What to check |
 | --- | --- |
-| “API_URL is not set” | Add `API_URL` to `apps/app/.env.local`; copying the current example alone is insufficient |
-| Page loads, but edits fail | Check `NEXT_PUBLIC_API_URL`, browser access to the API, the Clerk token, and CORS |
+| Missing API origin | Set both API origins in `apps/app/.env.local` and restart Next.js |
+| Page loads, but edits fail | Check `NEXT_PUBLIC_API_URL`, browser access to the API, the Better Auth token, and CORS |
 | API requests return 404 with duplicated paths | Use an origin without `/api` in both API URL variables; the clients append it |
 | Backend-unreachable alert | Check the API process and port, then `/api/backend-health` on the frontend and `/api/health` on the API |
-| Sign-in works but workspace stays on provisioning screen | Check webhook delivery to `/api/webhooks/clerk`, its signing secret, and the local `User`/`Workspace` rows for the current Clerk ID |
-| Webhook returns success but creates no user | Inspect its response body; unsupported events or a session event without `data.user` can return `synced: false` |
-| Authenticated API request returns 401 | Confirm matching Clerk application keys and any `CLERK_AUTHORIZED_PARTIES` origin restrictions |
-| Seeded boards are missing | Confirm you seeded the real Clerk user and correct workspace/database rather than the synthetic demo account |
+| Workspace unavailable (409) | Check the owner mapping in the [migration guide](../api/docs/better-auth.md) |
+| Authenticated request returns 401 | Check token expiry and matching auth endpoints in both apps |
+| Seeded boards are missing | Confirm the seed used the correct local user UUID, workspace and branch |
 | Missing database tables | Compare the live development database with `apps/api/prisma/schema.prisma`; migration history is incomplete |
 | Cannot resolve `@repo/schemas` | Run `pnpm --filter @repo/schemas build` and confirm workspace dependencies were installed |
 | TinyMCE fails to initialize | Check `NEXT_PUBLIC_TINYMCE_API_KEY` and the hosted editor configuration |
 | Upload fails | Check Cloudinary credentials in the API, file size, MIME type, and the API response |
 | New image host fails with `next/image` | Check `next.config.ts` remote image patterns before using that host with optimized images |
-| Account deleted but backend data remains | Confirm the API received and processed Clerk's `user.deleted` webhook |
 
 The health alert runs on mount and every 60 seconds. It suppresses repeated unhealthy-response alerts within the tab session and clears that suppression after a successful check. Route and root-layout error boundaries provide separate fallback screens; development error views include additional details.
 

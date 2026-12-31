@@ -6,15 +6,15 @@
  *   pnpm db:seed -- --fresh
  *
  * Modes:
- *   • Default clerk id `user_seed_local_demo` — creates synthetic user + workspace + board.
+ *   • Fixed local demo UUID — creates synthetic user + workspace + board.
  *     `--fresh` deletes that synthetic user (cascade) then recreates.
  *
- *   • `SEED_CLERK_USER_ID=user_xxx` — uses your **existing** DB user (e.g. after Clerk sign-in).
+ *   • `SEED_USER_ID=<local UUID>` — uses your **existing** DB user (e.g. after sign-in).
  *     Attaches a **"Seed board"** to `SEED_WORKSPACE_ID` or your **first** workspace.
  *     `--fresh` deletes only boards named **"Seed board"** owned by that user, then recreates.
  *
  * Env:
- *   SEED_CLERK_USER_ID   — Clerk `sub` / clerkUserId (default: user_seed_local_demo)
+ *   SEED_USER_ID         — local User.id (optional)
  *   SEED_WORKSPACE_ID    — when attaching to existing user, target workspace UUID (optional)
  *   SEED_EMAIL           — only used when creating the synthetic user
  *
@@ -27,17 +27,17 @@ import type { Prisma } from "../generated/prisma/client";
 import { PrismaClient } from "../generated/prisma/client";
 import { randomShortLink } from "../src/common/short-link";
 
-const SYNTHETIC_CLERK_ID = "user_seed_local_demo";
+const SYNTHETIC_ID = "f9456c60-3b1b-460a-8cb8-ae79aa425fc1";
 const SEED_BOARD_NAME = "Seed board";
-const CLERK_ID = process.env.SEED_CLERK_USER_ID ?? SYNTHETIC_CLERK_ID;
+const OWNER_ID = process.env.SEED_USER_ID;
 const WORKSPACE_ID_ENV = process.env.SEED_WORKSPACE_ID;
 const EMAIL = process.env.SEED_EMAIL ?? "seed-local-demo@example.com";
 const FRESH = process.argv.includes("--fresh");
-const attachToExistingUser = CLERK_ID !== SYNTHETIC_CLERK_ID;
+const attachToExistingUser = Boolean(OWNER_ID);
 
 async function seedBoardGraph(
   tx: Prisma.TransactionClient,
-  user: { id: string; clerkUserId: string; email: string },
+  user: { id: string; email: string },
   workspaceId: string
 ) {
   const board = await tx.board.create({
@@ -120,7 +120,7 @@ async function seedBoardGraph(
     data: {
       name: "Example link",
       url: "https://example.com",
-      pos: 65536,
+      pos: 65_536,
       isUpload: false,
       cardId: card1.id,
       uploadedById: user.id,
@@ -129,7 +129,6 @@ async function seedBoardGraph(
 
   return {
     userId: user.id,
-    clerkUserId: user.clerkUserId,
     email: user.email,
     workspaceId,
     boardId: board.id,
@@ -179,11 +178,11 @@ async function resolveWorkspaceId(
 
 async function runAttachToExistingUser(prisma: PrismaClient) {
   const user = await prisma.user.findUnique({
-    where: { clerkUserId: CLERK_ID },
+    where: { id: OWNER_ID },
   });
   if (!user) {
     console.error(
-      `No user with clerkUserId=${CLERK_ID}. Sign in once (API + Clerk) or run a webhook so the user row exists.`
+      "No matching owner. Sign in to Trellix before attaching demo data."
     );
     process.exit(1);
   }
@@ -209,7 +208,6 @@ async function runAttachToExistingUser(prisma: PrismaClient) {
         JSON.stringify(
           {
             userId: user.id,
-            clerkUserId: user.clerkUserId,
             email: user.email,
             workspaceId,
             boardId: dup.id,
@@ -235,26 +233,22 @@ async function runAttachToExistingUser(prisma: PrismaClient) {
 async function runSyntheticSeed(prisma: PrismaClient) {
   if (FRESH) {
     const deleted = await prisma.user.deleteMany({
-      where: { clerkUserId: CLERK_ID },
+      where: { id: SYNTHETIC_ID, authUserId: null },
     });
     console.log(
-      `--fresh: removed ${deleted.count} user(s) with clerkUserId=${CLERK_ID}`
+      `--fresh: removed ${deleted.count} user(s) with synthetic identifier=${SYNTHETIC_ID}`
     );
   }
 
   const existing = await prisma.user.findUnique({
-    where: { clerkUserId: CLERK_ID },
+    where: { id: SYNTHETIC_ID, authUserId: null },
   });
   if (existing && !FRESH) {
     console.log(
-      "Synthetic seed user already exists. Re-run with --fresh to replace, or set SEED_CLERK_USER_ID to your real Clerk id.\n"
+      "Synthetic seed user already exists. Re-run with --fresh to replace, or set SEED_USER_ID to your local user id.\n"
     );
     console.log(
-      JSON.stringify(
-        { userId: existing.id, clerkUserId: CLERK_ID, email: existing.email },
-        null,
-        2
-      )
+      JSON.stringify({ userId: existing.id, email: existing.email }, null, 2)
     );
     return;
   }
@@ -262,7 +256,7 @@ async function runSyntheticSeed(prisma: PrismaClient) {
   const result = await prisma.$transaction(async (tx) => {
     const user = await tx.user.create({
       data: {
-        clerkUserId: CLERK_ID,
+        id: SYNTHETIC_ID,
         email: EMAIL,
         firstName: "Seed",
         lastName: "User",
@@ -284,7 +278,7 @@ async function runSyntheticSeed(prisma: PrismaClient) {
   console.log("Seed complete (synthetic user). IDs for Postman / HTTPie:\n");
   console.log(JSON.stringify(result, null, 2));
   console.log(
-    "\nTip: use SEED_CLERK_USER_ID=<your JWT sub> to attach demo data to your real account instead."
+    "\nTip: use SEED_USER_ID=<local UUID> to attach demo data to your real account instead."
   );
 }
 

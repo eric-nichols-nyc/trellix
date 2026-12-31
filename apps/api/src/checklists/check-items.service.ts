@@ -8,11 +8,11 @@ import type { CreateCheckItemInput } from "./schemas/create-check-item.schema";
 export class CheckItemsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  findByChecklistForUser(checklistId: string, clerkUserId: string) {
+  findByChecklistForUser(checklistId: string, userId: string) {
     return this.prisma.checkItem.findMany({
       where: {
         checklistId,
-        checklist: { card: { board: { user: { clerkUserId } } } },
+        checklist: { card: { board: { userId } } },
       },
       orderBy: { pos: "asc" },
     });
@@ -20,11 +20,11 @@ export class CheckItemsService {
 
   async createForUser(
     checklistId: string,
-    clerkUserId: string,
+    userId: string,
     data: CreateCheckItemInput
   ) {
     const checklist = await this.prisma.checklist.findFirst({
-      where: { id: checklistId, card: { board: { user: { clerkUserId } } } },
+      where: { id: checklistId, card: { board: { userId } } },
     });
     if (!checklist) {
       throw new NotFoundException(`Checklist ${checklistId} not found`);
@@ -40,25 +40,21 @@ export class CheckItemsService {
     });
   }
 
-  findOneForUser(id: string, clerkUserId: string) {
+  findOneForUser(id: string, userId: string) {
     return this.prisma.checkItem.findFirstOrThrow({
       where: {
         id,
-        checklist: { card: { board: { user: { clerkUserId } } } },
+        checklist: { card: { board: { userId } } },
       },
       include: { checklist: true },
     });
   }
 
-  async updateForUser(
-    id: string,
-    clerkUserId: string,
-    data: UpdateCheckItemDto
-  ) {
+  async updateForUser(id: string, userId: string, data: UpdateCheckItemDto) {
     const item = await this.prisma.checkItem.findFirst({
       where: {
         id,
-        checklist: { card: { board: { user: { clerkUserId } } } },
+        checklist: { card: { board: { userId } } },
       },
       select: { id: true },
     });
@@ -71,11 +67,11 @@ export class CheckItemsService {
     });
   }
 
-  async removeForUser(id: string, clerkUserId: string) {
+  async removeForUser(id: string, userId: string) {
     const deleted = await this.prisma.checkItem.deleteMany({
       where: {
         id,
-        checklist: { card: { board: { user: { clerkUserId } } } },
+        checklist: { card: { board: { userId } } },
       },
     });
     if (deleted.count === 0) {

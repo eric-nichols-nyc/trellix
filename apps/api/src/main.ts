@@ -9,15 +9,11 @@ import { AppModule } from "./app.module";
 const expressApp = express();
 
 async function createApp() {
-  const app = await NestFactory.create(AppModule, new ExpressAdapter(expressApp), {
-    // Required for Clerk webhook signature verification (exact raw JSON bytes)
-    rawBody: true,
-  });
+  const app = await NestFactory.create(AppModule, new ExpressAdapter(expressApp));
 
   app.setGlobalPrefix("api");
   app.enableCors({
-    origin: true,
-    credentials: true,
+    origin: process.env.APP_ORIGIN,
   });
   // Basic security headers (helmet package install is blocked by workspace config)
   app.use((_: Request, res: Response, next: NextFunction) => {

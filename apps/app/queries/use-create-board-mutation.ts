@@ -1,12 +1,11 @@
 "use client";
 
-import { useAuth } from "@repo/clerk/client";
 import { useMutation } from "@tanstack/react-query";
-
 import {
-  createBoardClient,
   type CreateBoardClientInput,
+  createBoardClient,
 } from "@/lib/api/boards/create-board-client";
+import { useAuth } from "@/lib/auth/client";
 
 /**
  * Authenticated `POST /api/boards` — blank board (color/photo) or `templateId` for Nest bundled templates.

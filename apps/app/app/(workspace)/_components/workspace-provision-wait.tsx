@@ -1,9 +1,9 @@
 "use client";
 
-import { useClerk } from "@repo/clerk/client";
 import { Button } from "@repo/design-system/components/ui/button";
 import { useRouter } from "next/navigation";
 import { useCallback, useState, useTransition } from "react";
+import { signOut } from "@/lib/auth/client";
 
 /**
  * Props from `(workspace)/layout.tsx` after `getMyWorkspaces()` / Nest indicates the user
@@ -11,10 +11,10 @@ import { useCallback, useState, useTransition } from "react";
  */
 type WorkspaceProvisionWaitProps = {
   /**
-   * - **`provisioning`**: Nest 404 (no `User` yet) or empty workspace list — webhook / sync delay.
+   * - **`provisioning`**: Nest 404 (no `User` yet) or empty workspace list — setup delay.
    * - **`error`**: fetch failure, 5xx, missing `API_URL`, etc.
    */
-  variant: "provisioning" | "error";
+  variant: "provisioning" | "error" | "conflict";
   /** Optional technical hint for `error` only; keep short — no raw API response bodies. */
   detail?: string;
 };
@@ -22,14 +22,13 @@ type WorkspaceProvisionWaitProps = {
 /**
  * Full-screen blocking UI when workspace data is not available.
  * **Retry** re-runs the parent server layout (`router.refresh()` → `loadWorkspaceGateState` again).
- * **Sign out** clears Clerk and returns to `/sign-in` if the user is stuck.
+ * **Sign out** ends the session and returns to `/sign-in` if the user is stuck.
  */
 export function WorkspaceProvisionWait({
   variant,
   detail,
 }: WorkspaceProvisionWaitProps) {
   const router = useRouter();
-  const { signOut } = useClerk();
   const [pending, startTransition] = useTransition();
   const [signingOut, setSigningOut] = useState(false);
 
@@ -41,12 +40,10 @@ export function WorkspaceProvisionWait({
 
   const handleSignOut = useCallback(async () => {
     setSigningOut(true);
-    try {
-      await signOut({ redirectUrl: "/sign-in" });
-    } catch {
+    if (!(await signOut())) {
       setSigningOut(false);
     }
-  }, [signOut]);
+  }, []);
 
   const handleReloadPage = useCallback(() => {
     window.location.reload();
@@ -54,16 +51,33 @@ export function WorkspaceProvisionWait({
 
   const isProvisioning = variant === "provisioning";
 
+  if (variant === "conflict") {
+    return (
+      <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-4 p-6">
+        <h1 className="font-semibold text-2xl">Workspace unavailable</h1>
+        <p className="text-muted-foreground text-sm">
+          This email belongs to an existing workspace. Sign in with the account
+          that owns it or contact the administrator to restore access.
+        </p>
+        <Button disabled={signingOut} onClick={handleSignOut} variant="outline">
+          Sign out
+        </Button>
+      </main>
+    );
+  }
+
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center gap-6 bg-background px-6 text-center">
       {/* Copy + optional error detail */}
       <div className="max-w-md space-y-2">
         <h1 className="text-foreground text-xl font-semibold tracking-tight">
-          {isProvisioning ? "Setting up your account" : "Couldn’t load your workspace"}
+          {isProvisioning
+            ? "Setting up your account"
+            : "Couldn’t load your workspace"}
         </h1>
         <p className="text-muted-foreground text-sm leading-relaxed">
           {isProvisioning
-            ? "Your account is still syncing. This usually takes a few seconds after sign-in. You can retry, or sign out and try again."
+            ? "Your workspace is still being created. This usually takes a few seconds after sign-in. You can retry, or sign out and try again."
             : "We couldn’t reach the server or complete setup. Check your connection and try again."}
         </p>
         {!isProvisioning && detail ? (
@@ -82,9 +96,7 @@ export function WorkspaceProvisionWait({
         </Button>
         <Button
           disabled={signingOut}
-          onClick={() => {
-            void handleSignOut();
-          }}
+          onClick={() => handleSignOut()}
           type="button"
           variant="outline"
         >

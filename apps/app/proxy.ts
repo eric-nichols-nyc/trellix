@@ -1,25 +1,13 @@
-import { clerkMiddleware, createRouteMatcher } from "@repo/clerk/server";
-import { NextResponse } from "next/server";
+import { auth } from "@/lib/auth/server";
 
-const isPublicRoute = createRouteMatcher([
-  "/",
-  "/sign-in(.*)",
-  "/sign-up(.*)",
-  "/api/backend-health",
-]);
-
-export default clerkMiddleware(async (auth, request) => {
-  const { userId } = await auth();
-
-  if (userId && request.nextUrl.pathname === "/") {
-    return NextResponse.redirect(new URL("/w", request.url));
-  }
-
-  if (!isPublicRoute(request)) {
-    await auth.protect();
-  }
+export default auth.middleware({
+  loginUrl: "/sign-in",
+  publicRoutes: ["/", "/sign-in", "/sign-up", "/api/backend-health"],
 });
 
 export const config = {
-  matcher: ["/((?!.+\\.[\\w]+$|_next).*)", "/", "/(api|trpc)(.*)"],
+  matcher: [
+    "/((?!backend/api/|_next/static|_next/image|favicon.ico|.*\\.[\\w]+$).*)",
+    "/api/:path*",
+  ],
 };

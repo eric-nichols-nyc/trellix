@@ -14,10 +14,10 @@ Collection operations generally live with the child resource. The controller for
 | `src/checklists` | `card-checklists.controller.ts` under a card | `checklists.controller.ts` |
 | `src/checklists` | `checklist-items.controller.ts` under a checklist | `check-items.controller.ts` at `/checklist-items/:id` |
 
-- **Workspaces.** The global guard in `src/app.module.ts` handles throttling. In `src/workspaces/workspaces.controller.ts`, `findAll`, `findOne` and `remove` currently lack the Clerk guard used by `findMine`, `create` and `update`. Treat this as a coverage gap. Follow `findByOwnerId` and `updateForOwner` for owner-scoped access.
+- **Workspaces.** `AuthGuard` protects the controller. Keep list, summary, detail, update and delete queries scoped to the local owner. A foreign workspace returns 404. The global guard handles throttling.
 - **Boards.** `src/boards/boards.controller.ts` resolves a local user before calling the service. `findOneForUser` accepts a short link or ID. Update and delete use the primary ID. Prefer the scoped methods over similarly named unrestricted helpers in `src/boards/boards.service.ts`.
-- **Cards.** `src/cards/cards.service.ts` matches the Clerk subject through `board.user`. Individual reads, updates, deletes and attachment lookups accept either card key. Use database IDs for nested comments and checklists.
-- **Comments.** `src/comments/card-comments.controller.ts` passes both identities into creation. The Clerk subject establishes access through the card's board. The local user ID becomes the author. Derive both from the session.
+- **Cards.** `src/cards/cards.service.ts` matches the authenticated local ID through `board.userId`. Individual reads, updates, deletes and attachment lookups accept either card key. Use database IDs for nested comments and checklists.
+- **Comments.** The authenticated local user ID scopes access through the card’s board and supplies the author ID.
 
 ## Change a request or response
 
@@ -34,8 +34,8 @@ Collection operations generally live with the child resource. The controller for
 
 ## External services and process lifecycle
 
-- In `src/webhooks/webhooks.controller.ts`, `user.created` and `user.updated` carry user data directly. `session.created` needs an embedded `data.user`. A verified but ignored event can return `synced: false`. In `src/webhooks/webhooks.service.ts`, test repeated and concurrent delivery because the workspace lookup and creation are separate operations.
-- Distinguish account removal paths. `DELETE /api/users/me` in `src/app.controller.ts` removes the local record. The Next.js account route deletes the Clerk identity. A subsequent `user.deleted` webhook can find zero local rows on replay.
+- [Better Auth](docs/better-auth.md) uses the same Neon branch as Prisma. Verify tokens in `src/auth/auth.service.ts` and resolve the owner in `src/users/users.service.ts`. Test concurrent provisioning, inactive identities and refusal to link on email alone.
+- Next.js forwards account deletion to `DELETE /api/users/me`. Verify that the managed identity and local data are removed atomically on a disposable fixture. Keep the old webhook route retired.
 - `src/uploads/uploads.controller.ts` accepts a multipart `file` up to 5 MiB for images and returns upload metadata. Card attachments accept up to 25 MiB plus an optional display name. Verify card access and resolve the uploader before sending bytes to Cloudinary. Mock upload failure and a database failure after upload separately.
 - Link attachments use `normalizeHttpUrl`, a hostname fallback for the name, `isUpload: false` and null file metadata. Both attachment paths append at the current maximum `pos` plus 65,536.
 - `src/main.ts` shares `ensureApp()` between the local listener and Vercel handler. Keep common middleware inside `createApp()`. `VERCEL=1` skips local listening. When tests construct the application, close it so `src/prisma/prisma.service.ts` can disconnect Prisma and end its PostgreSQL pool.

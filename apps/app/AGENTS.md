@@ -17,7 +17,7 @@ Both flows use `lib/api/boards/create-board-client.ts`. It sends the Zod union's
 | Flow | Where to change it | What to preserve |
 | --- | --- | --- |
 | Blank board | `w/_components/create-board-popover/create-board-form.tsx` calls `createBoardClient` directly. | Require a workspace, a trimmed title and a color or photo. Keep submit disabled while saving. |
-| Template | `w/_components/TemplateGallery/template-gallery.tsx` uses `queries/use-board-templates.ts` and `queries/use-create-board-mutation.ts`. | Wait for Clerk to load and sign in before fetching. Send `templateId` with the name and workspace. |
+| Template | `w/_components/TemplateGallery/template-gallery.tsx` uses `queries/use-board-templates.ts` and `queries/use-create-board-mutation.ts`. | Wait for the Better Auth session to load and sign in before fetching. Send `templateId` with the name and workspace. |
 
 The response parser requires a UUID even when a short link is present. Navigate with the encoded returned `boardKey`. Exercise header creation, the empty workspace and the existing board grid as applicable. Check that a rejected request leaves a usable form and that retry creates one board.
 

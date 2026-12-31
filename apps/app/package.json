@@ -16,8 +16,6 @@
     "test:e2e:headed": "playwright test --headed"
   },
   "dependencies": {
-    "@clerk/themes": "^2.4.42",
-    "@clerk/ui": "^1.5.0",
     "@dnd-kit/abstract": "^0.3.2",
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/dom": "^0.3.2",
@@ -26,8 +24,8 @@
     "@dnd-kit/react": "^0.3.2",
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
+    "@neon/auth": "0.10.1",
     "@repo/card-positioning": "workspace:*",
-    "@repo/clerk": "workspace:*",
     "@repo/design-system": "workspace:*",
     "@repo/schemas": "workspace:*",
     "@tanstack/react-query": "^5.95.2",

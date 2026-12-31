@@ -1,14 +1,14 @@
 import { Global, Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
 import { UsersModule } from "../users/users.module";
-import { ClerkAuthGuard } from "./clerk-auth.guard";
-import { ClerkAuthService } from "./clerk-auth.service";
+import { AuthGuard } from "./auth.guard";
+import { AuthService } from "./auth.service";
 
 @Global()
 @Module({
   imports: [ConfigModule, UsersModule],
-  providers: [ClerkAuthService, ClerkAuthGuard],
+  providers: [AuthService, AuthGuard],
   // Re-export UsersModule so feature modules can inject UsersService without importing UsersModule.
-  exports: [ClerkAuthService, ClerkAuthGuard, UsersModule],
+  exports: [AuthService, AuthGuard, UsersModule],
 })
 export class AuthModule {}

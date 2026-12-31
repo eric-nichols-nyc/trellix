@@ -14,7 +14,7 @@ vi.mock("@dnd-kit/react/sortable", () => ({
   }),
 }));
 
-vi.mock("@repo/clerk/client", () => ({
+vi.mock("@/lib/auth/client", () => ({
   useAuth: () => ({
     getToken: vi.fn().mockResolvedValue("test-token"),
   }),

@@ -9,7 +9,7 @@ import {
 import { FileInterceptor } from "@nestjs/platform-express";
 import type { Express } from "express";
 import { memoryStorage } from "multer";
-import { ClerkAuthGuard } from "../auth/clerk-auth.guard";
+import { AuthGuard } from "../auth/auth.guard";
 // biome-ignore lint/style/useImportType: Nest DI needs the CloudinaryService class reference
 import { CloudinaryService } from "./cloudinary.service";
 
@@ -20,7 +20,7 @@ export class UploadsController {
   constructor(private readonly cloudinaryService: CloudinaryService) {}
 
   @Post("image")
-  @UseGuards(ClerkAuthGuard)
+  @UseGuards(AuthGuard)
   @UseInterceptors(
     FileInterceptor("file", {
       storage: memoryStorage(),

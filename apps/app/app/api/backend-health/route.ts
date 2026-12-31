@@ -1,52 +1,28 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
+import { fetchNest } from "@/lib/api/fetch-nest";
 
-const HEALTH_PATH = "/api/health";
+const health = z.object({ status: z.literal("ok") });
 
-/**
- * Same-origin probe for the browser: Next.js calls the Nest API using `API_URL`
- * (no CORS, no exposing the API host to the client).
- */
 export async function GET() {
-  const baseUrl = process.env.API_URL;
-  if (!baseUrl) {
-    return NextResponse.json(
-      {
-        ok: false,
-        error: "API_URL is not set on the Next.js server (apps/app).",
-      },
-      { status: 503 },
-    );
-  }
-
-  const url = `${baseUrl.replace(/\/$/, "")}${HEALTH_PATH}`;
-
   try {
-    const response = await fetch(url, {
-      cache: "no-store",
-      signal: AbortSignal.timeout(5000),
+    const response = await fetchNest("/api/health", {
+      signal: AbortSignal.timeout(10_000),
     });
-
-    if (!response.ok) {
+    const payload = response.ok
+      ? health.safeParse(await response.json().catch(() => null))
+      : null;
+    if (!payload?.success) {
       return NextResponse.json(
-        {
-          ok: false,
-          error: `Backend responded with ${response.status} (${url}).`,
-        },
-        { status: 502 },
+        { ok: false, error: "Unexpected response from the API health check." },
+        { status: 502 }
       );
     }
-
-    const payload: unknown = await response.json().catch(() => null);
-    return NextResponse.json({ ok: true, backend: payload });
-  } catch (cause) {
-    const message =
-      cause instanceof Error ? cause.message : String(cause);
+    return NextResponse.json({ ok: true, backend: payload.data });
+  } catch {
     return NextResponse.json(
-      {
-        ok: false,
-        error: `Cannot reach API at ${url}: ${message}`,
-      },
-      { status: 503 },
+      { ok: false, error: "Could not reach the API health endpoint." },
+      { status: 503 }
     );
   }
 }

@@ -1,10 +1,9 @@
 "use client";
 
 import type { CreateCardInput } from "@repo/schemas";
-import { useAuth } from "@repo/clerk/client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-
 import { postCardClient } from "@/lib/api/cards/post-card-client";
+import { useAuth } from "@/lib/auth/client";
 import type { BoardCard, BoardDetail, BoardList } from "@/types/board-detail";
 
 import { boardDetailQueryKey } from "./board-detail-query";

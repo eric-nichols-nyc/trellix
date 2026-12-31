@@ -8,21 +8,17 @@ import type { CreateListInput } from "./schemas/create-list.schema";
 export class ListsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  findByBoardForUser(boardId: string, clerkUserId: string) {
+  findByBoardForUser(boardId: string, userId: string) {
     return this.prisma.list.findMany({
-      where: { boardId, board: { user: { clerkUserId } } },
+      where: { boardId, board: { userId } },
       orderBy: { pos: "asc" },
       include: { cards: { orderBy: { pos: "asc" } } },
     });
   }
 
-  async createForUser(
-    boardId: string,
-    clerkUserId: string,
-    data: CreateListInput
-  ) {
+  async createForUser(boardId: string, userId: string, data: CreateListInput) {
     const board = await this.prisma.board.findFirst({
-      where: { id: boardId, user: { clerkUserId } },
+      where: { id: boardId, userId },
     });
     if (!board) {
       throw new NotFoundException(`Board ${boardId} not found`);
@@ -38,9 +34,9 @@ export class ListsService {
     });
   }
 
-  findOneForUser(id: string, clerkUserId: string) {
+  findOneForUser(id: string, userId: string) {
     return this.prisma.list.findFirstOrThrow({
-      where: { id, board: { user: { clerkUserId } } },
+      where: { id, board: { userId } },
       include: {
         board: true,
         cards: { orderBy: { pos: "asc" } },
@@ -48,9 +44,9 @@ export class ListsService {
     });
   }
 
-  async updateForUser(id: string, clerkUserId: string, data: UpdateListDto) {
+  async updateForUser(id: string, userId: string, data: UpdateListDto) {
     const list = await this.prisma.list.findFirst({
-      where: { id, board: { user: { clerkUserId } } },
+      where: { id, board: { userId } },
       select: { id: true },
     });
     if (!list) {
@@ -62,9 +58,9 @@ export class ListsService {
     });
   }
 
-  async removeForUser(id: string, clerkUserId: string) {
+  async removeForUser(id: string, userId: string) {
     const deleted = await this.prisma.list.deleteMany({
-      where: { id, board: { user: { clerkUserId } } },
+      where: { id, board: { userId } },
     });
     if (deleted.count === 0) {
       throw new NotFoundException(`List ${id} not found`);

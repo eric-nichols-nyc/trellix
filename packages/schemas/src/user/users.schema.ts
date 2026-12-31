@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const createUserSchema = z.object({
-  clerkUserId: z.string().min(1),
+  authUserId: z.uuid(),
   email: z.string().email(),
   firstName: z.string().optional().nullable(),
   lastName: z.string().optional().nullable(),
@@ -9,7 +9,7 @@ export const createUserSchema = z.object({
 });
 
 export const updateUserSchema = createUserSchema.partial().omit({
-  clerkUserId: true,
+  authUserId: true,
 });
 
 export type CreateUserInput = z.infer<typeof createUserSchema>;

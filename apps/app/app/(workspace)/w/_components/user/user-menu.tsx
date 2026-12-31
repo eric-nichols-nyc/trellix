@@ -1,6 +1,5 @@
 "use client";
 
-import { useClerk, useUser } from "@repo/clerk/client";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -19,6 +18,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
+import { signOut, useUser } from "@/lib/auth/client";
 import { initialsFromPersonNameFields } from "@/lib/user/user-initials";
 
 const menuItemClass =
@@ -131,7 +131,6 @@ type UserMenuProperties = {
 };
 
 export const UserMenu = ({ className }: UserMenuProperties) => {
-  const { signOut } = useClerk();
   const { isLoaded, user } = useUser();
   const { setTheme, theme } = useTheme();
   const [themeMounted, setThemeMounted] = useState(false);
@@ -140,7 +139,7 @@ export const UserMenu = ({ className }: UserMenuProperties) => {
     setThemeMounted(true);
   }, []);
 
-  const email = user?.primaryEmailAddress?.emailAddress ?? "";
+  const email = user?.email ?? "";
   const name =
     user?.fullName?.trim() ||
     [user?.firstName, user?.lastName].filter(Boolean).join(" ").trim() ||

@@ -56,7 +56,7 @@ Read the relevant sections before implementing a feature. Keep these documents s
 | Product UI, routing, client data | `apps/app` (package `app`). App Router pages live under `apps/app/app`. |
 | REST endpoints, authorization, uploads, persistence | `apps/api/src` (package `api`) and `apps/api/prisma/schema.prisma` |
 | Shared UI, styling, component examples | `packages/design-system`, `apps/app/app/styles.css`, `apps/storybook/stories` |
-| Authentication | `packages/clerk`, `apps/app/proxy.ts`, `apps/api/src/auth`, `apps/api/src/webhooks` |
+| Authentication | `apps/app/lib/auth`, `apps/app/proxy.ts`, `apps/api/src/auth`, `apps/api/src/users` and the [migration guide](apps/api/docs/better-auth.md) |
 | Request contracts and ordering | `packages/schemas/src`, `packages/card-positioning/src`, and the consuming API controller |
 | Examples and experiments | `apps/with-*`, `apps/testing-lab`, `apps/performance-workshop`. Scope changes to these workspaces when requested. |
 
@@ -80,16 +80,16 @@ Keep generated output out of source edits. Git tracks files under `apps/api/gene
 
 Use the adjacent `.env.example` files to create missing local configuration. Preserve existing values. Document new variables in the appropriate example and validator. Keep secrets, bearer tokens, and live connection strings out of logs, commits, test fixtures, and review bundles.
 
-- **Frontend** — `apps/app/.env.local` needs the Clerk keys and four redirect paths validated by `packages/clerk/keys.ts`. Add `API_URL` for server loaders even though the example omits it. Set `NEXT_PUBLIC_API_URL` for browser requests. Typically both are `http://localhost:3001` locally. Use origins without a trailing slash or `/api`. The clients append the path. The hosted editors read `NEXT_PUBLIC_TINYMCE_API_KEY`.
-- **API** — `apps/api/.env` needs `DATABASE_URL`, `CLERK_PUBLISHABLE_KEY`, and `CLERK_SECRET_KEY` for the same Clerk application. [Startup validation](apps/api/src/config/env.validation.ts) also requires `CLOUDINARY_URL` or all three individual Cloudinary credentials, even for requests without uploads. If configured, `CLERK_AUTHORIZED_PARTIES` must include the frontend origin used for testing.
-- **Diagnose connectivity** — check Nest at `GET /api/health`, then Next at `GET /api/backend-health`. The latter verifies the server's API origin. If initial loads succeed and saves fail, inspect the browser's origin, token, and response separately. Next also handles `DELETE /api/account`. Most product calls go directly to Nest.
+- **Frontend** — Set `NEON_AUTH_BASE_URL`, a private `NEON_AUTH_COOKIE_SECRET` (32 or more characters), `API_URL` and `NEXT_PUBLIC_API_URL` in `apps/app/.env.local`. Both API origins are usually `http://localhost:3001`, with no trailing slash or `/api`. The hosted editors read `NEXT_PUBLIC_TINYMCE_API_KEY`.
+- **API** — Set `NEON_AUTH_BASE_URL` to the same endpoint, `DATABASE_URL` to that Neon branch, and `APP_ORIGIN` to the exact frontend origin. [Startup validation](apps/api/src/config/env.validation.ts) also requires `CLOUDINARY_URL` or all three individual Cloudinary credentials.
+- **Diagnose connectivity** — check Nest at `GET /api/health`, then Next at `GET /api/backend-health`. The latter verifies the server's API origin. If initial loads succeed and saves fail, inspect the browser's origin, token, and response separately. Next also handles `/api/auth/*` and `DELETE /api/account`. Most product calls go directly to Nest.
 
 ## Frontend work
 
 Paths in this section are relative to `apps/app`. The `@/` alias points to that directory. Quote paths containing parentheses or brackets in shell commands.
 
-- Keep initial data loading and server credentials in server components or server helpers. Use client components for interaction, browser APIs, and TanStack Query. Follow the existing `@repo/clerk/server` and `@repo/clerk/client` imports. Keep REST helpers in `lib/api` and reusable query hooks in `queries`.
-- Follow the existing route groups. `(marketing)` serves the landing page, `(auth)` hosts Clerk, and `app/(workspace)/layout.tsx` provides the signed-in shell. `/w` resolves a workspace, `/w/[id]` shows its dashboard, and `/b/[id]` opens a board.
+- Keep initial data loading and server credentials in server components or server helpers. Use client components for interaction, browser APIs, and TanStack Query. Follow the existing `@/lib/auth/server` and `@/lib/auth/client` imports. Keep REST helpers in `lib/api` and reusable query hooks in `queries`.
+- Follow the existing route groups. `(marketing)` serves the landing page, `(auth)` hosts Better Auth forms, and `app/(workspace)/layout.tsx` provides the signed-in shell. `/w` resolves a workspace, `/w/[id]` shows its dashboard, and `/b/[id]` opens a board.
 - For card navigation, check both `app/(workspace)/@modal/(.)c/[shortlink]/page.tsx` and `app/(workspace)/c/[shortlink]/page.tsx`. They share `lib/api/cards/load-card-route.ts` and the card dialog. Exercise an in-board click, closing back to the board, and a direct visit or reload.
 - Reuse `@repo/design-system` primitives, `cn`, and existing Tailwind tokens. Keep product-specific components close to their route. Preserve the workspace's internal scroll containers, keyboard focus, and Escape behavior when changing overlays. For the board switcher, read [its component guide](apps/app/app/%28workspace%29/b/_components/BoardSwitcher/README.md).
 
@@ -113,8 +113,8 @@ Paths in this section are relative to `apps/api`. Check `src/main.ts` for the gl
 
 - Follow the feature module, controller, and service structure under `src`. Register new modules in `src/app.module.ts`. Keep runtime imports for injected services and decorated DTO classes. Nest relies on their emitted metadata.
 - Trace each controller's actual validation path. Some handlers use a local Zod schema with `ZodValidationPipe`, others use `@repo/schemas`, and decorated DTOs go through the global `ValidationPipe`. It rejects extra properties. For contract changes, compare the API validator with the browser payload and shared exports in `packages/schemas/src/index.ts` at the repo root. Similar names can hide different field sets.
-- For private operations, verify `ClerkAuthGuard` coverage and scope service queries to the authenticated owner, including nested resources and move destinations. `@CurrentUser("sub")` supplies a Clerk ID. Check whether the service expects that ID or the local `User.id`. Test missing credentials and access by a second user when changing authorization.
-- For provisioning, inspect `src/webhooks`. Signed deliveries to `POST /api/webhooks/clerk` create or update the local user and ensure a default workspace. Preserve raw request bytes for verification and configure the endpoint signing secret. The JWT guard verifies sessions separately. A 404 or empty response from `GET /api/workspaces/mine` triggers the frontend wait screen. Check webhook delivery and ownership before changing that screen.
+- Use `AuthGuard` on private operations. `@CurrentUser()` supplies the local `User.id` after JWT verification and account resolution. Scope service queries to that owner, including nested resources and move destinations. Test missing credentials and access by a second user.
+- `UsersService.resolveOwner` checks the verified identity and provisions a default workspace on first use. A 409 signals a conflicting address that requires operator review. Never transfer data on email alone. Test provisioning and deletion only with disposable identities on an isolated branch.
 - For board templates, follow [the template guide](apps/api/docs/board-templates.md), `src/boards/templates/registry.ts`, and the JSON assets copied by `nest-cli.json`. For file uploads, check controller limits and `src/uploads/cloudinary.service.ts` together.
 
 ### Database changes
@@ -138,7 +138,7 @@ Run the relevant tests, type checks and lint checks from the repository root. A 
 | Frontend | `pnpm --filter app typecheck` and `pnpm --filter app test:run`. For a focused run, append a filename such as `use-create-card.test.tsx`. The plain `test` script can enter watch mode. |
 | Nest API | `pnpm --filter api typecheck` and `pnpm --filter api test`. Vitest discovers `src/**/*.spec.ts` in Node. |
 | Shared packages | Run the changed package's `typecheck` script, rebuild schemas if affected, and check the dependent apps. Card positioning tests live in `apps/app/__tests__`. |
-| Routing or browser behavior | `pnpm --filter app test:e2e` runs Playwright. It starts Next.js only. Authenticated scenarios need a running API and provisioned test account. The existing homepage spec expects an older heading, so inspect the actual assertion on failure. |
+| Routing or browser behavior | `pnpm --filter app test:e2e` runs Playwright. It starts Next.js only. Authenticated scenarios need a running API and provisioned test account. Use `E2E_PORT` to target a separate local instance. |
 | Formatting and lint | Use `pnpm exec biome check` with the changed source paths. See `biome.jsonc` for exclusions and Nest overrides. The root `check` and `fix` scripts fetch the latest Ultracite. |
 | Build or packaging | `pnpm exec turbo build --filter=app` or `pnpm exec turbo build --filter=api` includes upstream build tasks. Build both for changes that affect both processes. |
 

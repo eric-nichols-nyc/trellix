@@ -1,8 +1,18 @@
-import "./env";
-
 import type { NextConfig } from "next";
+import { env } from "./env";
 
 const nextConfig: NextConfig = {
+  rewrites() {
+    if (env.NEXT_PUBLIC_API_URL !== "/backend") {
+      return Promise.resolve([]);
+    }
+    return Promise.resolve([
+      {
+        source: "/backend/api/:path*",
+        destination: `${env.API_URL}/api/:path*`,
+      },
+    ]);
+  },
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns: [
@@ -13,12 +23,12 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: "https",
-        hostname: "img.clerk.com",
+        hostname: "lh3.googleusercontent.com",
         pathname: "/**",
       },
     ],
   },
-  transpilePackages: ["@repo/card-positioning", "@repo/clerk", "@repo/schemas"],
+  transpilePackages: ["@repo/card-positioning", "@repo/schemas"],
 };
 
 export default nextConfig;

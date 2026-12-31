@@ -1,18 +1,17 @@
 "use client";
 
 import { useSortable } from "@dnd-kit/react/sortable";
-import { useAuth } from "@repo/clerk/client";
 import { cn } from "@repo/design-system/lib/utils";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type MouseEvent, memo, useCallback, useEffect, useState } from "react";
-
 import { updateCardClient } from "@/lib/api/cards/update-card-client";
+import { useAuth } from "@/lib/auth/client";
 import { toast } from "@/lib/toast";
 import { boardDetailQueryKey } from "@/queries/board-detail-query";
 
-import { type CardBadgesProps, CardBadges } from "../CardBadges/card-badges";
-import { CardFrontCover } from "./card-front-cover";
+import { CardBadges, type CardBadgesProps } from "../CardBadges/card-badges";
 import { CardEditorPopover } from "../CardEditorPopover/card-editor-popover";
+import { CardFrontCover } from "./card-front-cover";
 import { ListCardTitle } from "./list-card-title";
 
 // -----------------------------------------------------------------------------
@@ -306,12 +305,12 @@ export const ListCard = memo(function ListCardFrame({
 
   return (
     <li
-      data-testid="list-card"
       className={cn(
         "group relative flex list-none",
         // Hide in-list placeholder while dragging; overlay shows ListCardDragPreview.
         isDragging ? "opacity-0" : ""
       )}
+      data-testid="list-card"
       ref={setLiRef}
     >
       {/* biome-ignore lint/a11y/noNoninteractiveElementInteractions: card chrome */}
@@ -331,9 +330,9 @@ export const ListCard = memo(function ListCardFrame({
           boardKey={boardKey}
           cardId={cardId}
           cardTitle={title}
-          dueDate={dueDate}
           coverColor={coverColor ?? null}
           coverImage={coverImage ?? null}
+          dueDate={dueDate}
           hasCover={
             String(coverImage ?? "").trim() !== "" ||
             String(coverColor ?? "").trim() !== ""

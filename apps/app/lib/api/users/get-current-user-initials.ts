@@ -25,7 +25,7 @@ function personFieldsFromMeResponse(raw: unknown): PersonNameFields | null {
 
 /**
  * Server-only: one Nest round-trip for the signed-in user, then initials from DB-backed
- * `firstName` / `lastName` / `email` (aligned with Clerk-backed fields synced into `User`).
+ * `firstName` / `lastName` / `email` (aligned with account fields synced into `User`).
  *
  * Prefer this over TanStack `useQuery` for `me` here: the workspace layout already gates on Nest, so we hydrate
  * initials once and expose them through `WorkspaceShellProvider` instead of a client waterfall.

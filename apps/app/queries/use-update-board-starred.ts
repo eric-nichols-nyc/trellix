@@ -1,10 +1,9 @@
 "use client";
 
-import { useAuth } from "@repo/clerk/client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-
 import { patchBoardClient } from "@/lib/api/boards/patch-board-client";
+import { useAuth } from "@/lib/auth/client";
 import {
   type BoardDetail,
   mergeBoardPatchResponseIntoDetail,

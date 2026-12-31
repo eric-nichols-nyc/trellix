@@ -1,10 +1,9 @@
 "use client";
 
 import type { CreateListInput } from "@repo/schemas";
-import { useAuth } from "@repo/clerk/client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-
 import { postListClient } from "@/lib/api/lists/post-list-client";
+import { useAuth } from "@/lib/auth/client";
 import type { BoardDetail, BoardList } from "@/types/board-detail";
 
 import { boardDetailQueryKey } from "./board-detail-query";

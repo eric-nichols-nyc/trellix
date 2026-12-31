@@ -1,10 +1,10 @@
 "use client";
 
-import { useAuth } from "@repo/clerk/client";
 import { Separator } from "@repo/design-system/components/ui/separator";
 import { useRouter } from "next/navigation";
 import { useCallback } from "react";
 import { patchWorkspaceClient } from "@/lib/api/workspaces/patch-workspace-client";
+import { useAuth } from "@/lib/auth/client";
 import { EmptyBoards } from "../empty-boards/empty-boards";
 import { WorkspaceBanner } from "../workspace-banner/workspace-banner";
 import type { WorkspaceBannerFormValues } from "../workspace-banner/workspace-banner-form";

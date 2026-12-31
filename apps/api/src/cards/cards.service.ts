@@ -1,10 +1,10 @@
+import * as path from "node:path";
 import {
   BadRequestException,
   Injectable,
   InternalServerErrorException,
   NotFoundException,
 } from "@nestjs/common";
-import * as path from "node:path";
 import type { Express } from "express";
 import { randomShortLink } from "../common/short-link";
 // biome-ignore lint/style/useImportType: value import needed for PrismaService delegate types
@@ -59,10 +59,8 @@ function createCardCoverRow(data: CreateCardInput): {
 function applyCardCoverExclusivity(patch: UpdateCardDto): void {
   const img = patch.coverImage;
   const col = patch.coverColor;
-  const imgActive =
-    img !== undefined && img !== null && String(img).length > 0;
-  const colActive =
-    col !== undefined && col !== null && String(col).length > 0;
+  const imgActive = img !== undefined && img !== null && String(img).length > 0;
+  const colActive = col !== undefined && col !== null && String(col).length > 0;
   if (imgActive && colActive) {
     patch.coverColor = null;
     return;
@@ -99,9 +97,9 @@ export class CardsService {
     );
   }
 
-  findByListForUser(listId: string, clerkUserId: string) {
+  findByListForUser(listId: string, userId: string) {
     return this.prisma.card.findMany({
-      where: { listId, board: { user: { clerkUserId } } },
+      where: { listId, board: { userId } },
       orderBy: { pos: "asc" },
       include: {
         comments: { orderBy: { createdAt: "asc" } },
@@ -114,25 +112,25 @@ export class CardsService {
     });
   }
 
-  async createForUser(
-    listId: string,
-    clerkUserId: string,
-    data: CreateCardInput
+  // Trellix currently supports private, single-owner boards.
+  private checkAssignee(
+    assigneeId: string | null | undefined,
+    ownerId: string
   ) {
-    const list = await this.prisma.list.findUnique({
-      where: { id: listId },
-      include: { board: true },
-    });
-    if (!list || list.board.userId === undefined) {
-      throw new NotFoundException(`List ${listId} not found`);
+    if (assigneeId && assigneeId !== ownerId) {
+      throw new BadRequestException("Invalid assignee");
     }
-    const board = await this.prisma.board.findFirst({
-      where: { id: list.boardId, user: { clerkUserId } },
-      select: { id: true },
+  }
+
+  async createForUser(listId: string, userId: string, data: CreateCardInput) {
+    const list = await this.prisma.list.findFirst({
+      where: { id: listId, board: { userId } },
+      select: { boardId: true },
     });
-    if (!board) {
-      throw new NotFoundException(`List ${listId} not found`);
+    if (!list) {
+      throw new NotFoundException("List not found");
     }
+    this.checkAssignee(data.assigneeId, userId);
     const pos = data.pos ?? Date.now();
     const covers = createCardCoverRow(data);
     const resolvedShortLink =
@@ -155,10 +153,10 @@ export class CardsService {
     });
   }
 
-  findOneForUser(cardKey: string, clerkUserId: string) {
+  findOneForUser(cardKey: string, userId: string) {
     return this.prisma.card.findFirstOrThrow({
       where: {
-        board: { user: { clerkUserId } },
+        board: { userId },
         OR: [{ id: cardKey }, { shortLink: cardKey }],
       },
       include: {
@@ -168,22 +166,43 @@ export class CardsService {
             lists: { orderBy: { pos: "asc" } },
           },
         },
-        comments: { orderBy: { createdAt: "asc" }, include: { author: true } },
+        comments: {
+          orderBy: { createdAt: "asc" },
+          include: {
+            author: {
+              select: {
+                id: true,
+                firstName: true,
+                lastName: true,
+                imageUrl: true,
+                email: true,
+              },
+            },
+          },
+        },
         checklists: {
           orderBy: { pos: "asc" },
           include: { items: { orderBy: { pos: "asc" } } },
         },
         attachments: { orderBy: { pos: "asc" } },
         labels: true,
-        assignee: true,
+        assignee: {
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            imageUrl: true,
+            email: true,
+          },
+        },
       },
     });
   }
 
-  async updateForUser(cardKey: string, clerkUserId: string, data: UpdateCardDto) {
+  async updateForUser(cardKey: string, userId: string, data: UpdateCardDto) {
     const card = await this.prisma.card.findFirst({
       where: {
-        board: { user: { clerkUserId } },
+        board: { userId },
         OR: [{ id: cardKey }, { shortLink: cardKey }],
       },
       select: { id: true, boardId: true },
@@ -205,6 +224,7 @@ export class CardsService {
         );
       }
     }
+    this.checkAssignee(data.assigneeId, userId);
     const patch: UpdateCardDto = { ...data };
     applyCardCoverExclusivity(patch);
     return this.prisma.card.update({
@@ -219,11 +239,11 @@ export class CardsService {
    */
   async setListCardOrderForUser(
     listId: string,
-    clerkUserId: string,
+    userId: string,
     cardIdsInOrder: string[]
   ) {
     const list = await this.prisma.list.findFirst({
-      where: { id: listId, board: { user: { clerkUserId } } },
+      where: { id: listId, board: { userId } },
       select: { id: true },
     });
     if (!list) {
@@ -256,16 +276,16 @@ export class CardsService {
       )
     );
 
-    return this.findByListForUser(listId, clerkUserId);
+    return this.findByListForUser(listId, userId);
   }
 
   private async resolveCardAndUploaderForAttachment(
     cardKey: string,
-    clerkUserId: string
+    userId: string
   ): Promise<{ cardId: string; uploadedById: string }> {
     const card = await this.prisma.card.findFirst({
       where: {
-        board: { user: { clerkUserId } },
+        board: { userId },
         OR: [{ id: cardKey }, { shortLink: cardKey }],
       },
       select: { id: true },
@@ -274,21 +294,13 @@ export class CardsService {
       throw new NotFoundException(`Card ${cardKey} not found`);
     }
 
-    const uploader = await this.prisma.user.findUnique({
-      where: { clerkUserId },
-      select: { id: true },
-    });
-    if (!uploader) {
-      throw new NotFoundException("User not found");
-    }
-
-    return { cardId: card.id, uploadedById: uploader.id };
+    return { cardId: card.id, uploadedById: userId };
   }
 
-  async removeForUser(cardKey: string, clerkUserId: string) {
+  async removeForUser(cardKey: string, userId: string) {
     const card = await this.prisma.card.findFirst({
       where: {
-        board: { user: { clerkUserId } },
+        board: { userId },
         OR: [{ id: cardKey }, { shortLink: cardKey }],
       },
       select: { id: true },
@@ -307,18 +319,15 @@ export class CardsService {
    */
   async addAttachmentFromUploadForUser(
     cardKey: string,
-    clerkUserId: string,
+    userId: string,
     file: Express.Multer.File,
     nameRaw?: string
   ) {
     const { cardId, uploadedById } =
-      await this.resolveCardAndUploaderForAttachment(cardKey, clerkUserId);
+      await this.resolveCardAndUploaderForAttachment(cardKey, userId);
 
     const rawName = file.originalname?.trim();
-    const safeName = (rawName ? path.basename(rawName) : "file").slice(
-      0,
-      255
-    );
+    const safeName = (rawName ? path.basename(rawName) : "file").slice(0, 255);
 
     const trimmedDisplay = nameRaw?.trim();
     const resolvedName =
@@ -342,8 +351,7 @@ export class CardsService {
       where: { cardId },
       _max: { pos: true },
     });
-    const nextPos =
-      agg._max.pos == null ? 65536 : agg._max.pos + 65536;
+    const nextPos = agg._max.pos == null ? 65_536 : agg._max.pos + 65_536;
 
     return this.prisma.attachment.create({
       data: {
@@ -364,12 +372,12 @@ export class CardsService {
    */
   async addAttachmentLinkForUser(
     cardKey: string,
-    clerkUserId: string,
+    userId: string,
     urlRaw: string,
     nameRaw?: string
   ) {
     const { cardId, uploadedById } =
-      await this.resolveCardAndUploaderForAttachment(cardKey, clerkUserId);
+      await this.resolveCardAndUploaderForAttachment(cardKey, userId);
 
     const normalizedUrl = normalizeHttpUrl(urlRaw);
     const trimmedName = nameRaw?.trim();
@@ -382,8 +390,7 @@ export class CardsService {
       where: { cardId },
       _max: { pos: true },
     });
-    const nextPos =
-      agg._max.pos == null ? 65536 : agg._max.pos + 65536;
+    const nextPos = agg._max.pos == null ? 65_536 : agg._max.pos + 65_536;
 
     return this.prisma.attachment.create({
       data: {

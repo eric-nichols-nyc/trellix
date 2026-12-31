@@ -1,6 +1,5 @@
 "use client";
 
-import { useClerk, useUser } from "@repo/clerk/client";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -12,27 +11,25 @@ import {
 } from "@repo/design-system/components/ui/alert-dialog";
 import { Button } from "@repo/design-system/components/ui/button";
 import { useCallback, useState } from "react";
+import { signOut, useUser } from "@/lib/auth/client";
 
-/**
- * Deletes the account via `DELETE /api/account` (server uses Clerk Backend API).
- * Avoids client reverification, which requires configured auth factors and often
- * breaks in dev for OAuth-only test users.
- */
 export function DeleteAccountButton() {
-  const { signOut } = useClerk();
   const { isLoaded, user } = useUser();
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const handleOpenChange = useCallback((next: boolean) => {
-    if (!pending) {
-      setOpen(next);
-      if (!next) {
-        setError(null);
+  const handleOpenChange = useCallback(
+    (next: boolean) => {
+      if (!pending) {
+        setOpen(next);
+        if (!next) {
+          setError(null);
+        }
       }
-    }
-  }, [pending]);
+    },
+    [pending]
+  );
 
   const handleDelete = useCallback(async () => {
     setError(null);
@@ -56,12 +53,7 @@ export function DeleteAccountButton() {
         return;
       }
       setOpen(false);
-      // Avoid router.refresh / soft navigation: they can refetch /workspaces/mine
-      // while the JWT is still valid and the user.deleted webhook has already
-      // removed the Prisma row → Nest 404 "User not found after authentication".
-      try {
-        await signOut({ redirectUrl: "/sign-in" });
-      } catch {
+      if (!(await signOut())) {
         window.location.replace("/sign-in");
       }
     } catch {
@@ -69,9 +61,9 @@ export function DeleteAccountButton() {
     } finally {
       setPending(false);
     }
-  }, [signOut]);
+  }, []);
 
-  const disabled = !isLoaded || !user;
+  const disabled = !(isLoaded && user);
 
   return (
     <div className="space-y-2">
@@ -91,9 +83,8 @@ export function DeleteAccountButton() {
           <AlertDialogHeader>
             <AlertDialogTitle>Delete your account?</AlertDialogTitle>
             <AlertDialogDescription>
-              This permanently removes your Clerk account and signs you out. This
-              cannot be undone. Your backend should remove app data when it receives
-              Clerk&apos;s user deleted webhook.
+              This permanently deletes your Trellix account, workspaces, boards
+              and cards and signs you out. You can’t undo this.
             </AlertDialogDescription>
           </AlertDialogHeader>
           {error ? (
@@ -108,9 +99,7 @@ export function DeleteAccountButton() {
             <Button
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               disabled={pending}
-              onClick={() => {
-                void handleDelete();
-              }}
+              onClick={() => handleDelete()}
               type="button"
               variant="destructive"
             >

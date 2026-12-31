@@ -1,10 +1,9 @@
 "use client";
 
-import { useAuth } from "@repo/clerk/client";
 import { Button } from "@repo/design-system/components/ui/button";
 import { cn } from "@repo/design-system/lib/utils";
-import { Copy } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
+import { Copy } from "lucide-react";
 import {
   type ComponentProps,
   useCallback,
@@ -14,11 +13,11 @@ import {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
-
 import { fetchBoardDetailClient } from "@/lib/api/boards/fetch-board-detail-client";
+import { useAuth } from "@/lib/auth/client";
 import {
-  computePortalAnchorPosition,
   type AnchorViewportRect,
+  computePortalAnchorPosition,
 } from "@/lib/ui/portal-panel-viewport";
 import { boardDetailQueryKey } from "@/queries/board-detail-query";
 
@@ -125,12 +124,12 @@ export function CopyCardPopoverTrigger({
     typeof document !== "undefined"
       ? createPortal(
           <CopyCardPopover
-            key={cardId}
             anchorViewport={panelPlacement.anchorViewport}
             board={board}
             boardKey={boardKey}
             cardId={cardId}
             ignorePointerOutsideRef={anchorReference}
+            key={cardId}
             onClose={closePanel}
             position={panelPlacement.position}
           />,

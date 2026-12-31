@@ -1,6 +1,5 @@
 "use client";
 
-import { useUser } from "@repo/clerk/client";
 import {
   Popover,
   PopoverContent,
@@ -8,7 +7,8 @@ import {
 } from "@repo/design-system/components/ui/popover";
 import { cn } from "@repo/design-system/lib/utils";
 import { X } from "lucide-react";
-import { useMemo, useState, type ReactNode } from "react";
+import { type ReactNode, useMemo, useState } from "react";
+import { useUser } from "@/lib/auth/client";
 import {
   displayNameFromPersonNameFields,
   handleFromUserFields,
@@ -40,10 +40,9 @@ export function ProfilePopup({ initials, trigger, className }: ProfilePopupProps
       return "@…";
     }
     return handleFromUserFields({
-      email: user?.primaryEmailAddress?.emailAddress,
-      username: user?.username,
+      email: user?.email,
     });
-  }, [isLoaded, user?.primaryEmailAddress?.emailAddress, user?.username]);
+  }, [isLoaded, user?.email]);
 
   return (
     <Popover modal={false} onOpenChange={setOpen} open={open}>

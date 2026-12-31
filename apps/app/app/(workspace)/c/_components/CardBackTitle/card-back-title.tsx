@@ -1,13 +1,12 @@
 "use client";
 
-import { useAuth } from "@repo/clerk/client";
 import { Checkbox } from "@repo/design-system/components/ui/checkbox";
 import { DialogTitle } from "@repo/design-system/components/ui/dialog";
 import { cn } from "@repo/design-system/lib/utils";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-
 import { updateCardClient } from "@/lib/api/cards/update-card-client";
+import { useAuth } from "@/lib/auth/client";
 import { toast } from "@/lib/toast";
 import { boardDetailQueryKey } from "@/queries/board-detail-query";
 

@@ -6,9 +6,9 @@ Check off each task when you can demonstrate its outcome. Keep feature numbers s
 
 ## Current Focus
 
-**Current focus — 1.1 Workspace ownership**
+**Current focus — 1.4 Switch from Clerk to Better Auth**
 
-**Next in [1.1](#11--workspace-ownership).** Define the workspace access matrix against the identity available after the Better Auth work is integrated. The read-only preview in 4.2 is complete. Keep board creation in 4.3 pending until its ownership, database and board prerequisites pass.
+**Next in [1.4](#14--switch-from-clerk-to-better-auth).** Verify the production Google client and recovery sender. Both Vercel projects build from main with automatic domain assignment paused. Keep PR #5 open until the [cutover gates](apps/api/docs/better-auth.md#production-cutover) pass. Features 4.1 and 4.2 remain complete. Keep 4.3 pending.
 
 **First milestone.** Select a Markdown file and view it as a Kanban board. Edit tasks in Obsidian, Codex or another editor. Choose **Sync Roadmap** in Trellix to refresh the board and progress. Trellix only reads the file during this milestone.
 
@@ -161,80 +161,119 @@ A workspace deletion cascades into project data. Inspect the [controller](apps/a
 
 #### Access matrix
 
-- [ ] Define who can list all workspaces.
-- [ ] Define who can read one workspace.
-- [ ] Define who can create a workspace.
-- [ ] Define who can update a workspace.
-- [ ] Define who can delete a workspace.
-- [ ] Define what the signed-in user's workspace list may return.
+- [x] Define who can list all workspaces.
+- [x] Define who can read one workspace.
+- [x] Define who can create a workspace.
+- [x] Define who can update a workspace.
+- [x] Define who can delete a workspace.
+- [x] Define what the signed-in user's workspace list may return.
 - [ ] Identify unused workspace operations.
 
 #### Implementation
 
-- [ ] Require authentication on every retained private route.
-- [ ] Scope reads to the verified owner.
-- [ ] Scope mutations to the verified owner.
+- [x] Require authentication on every retained private route.
+- [x] Scope reads to the verified owner.
+- [x] Scope mutations to the verified owner.
 - [ ] Confirm whether any clients still use each route proposed for removal.
 - [ ] Retire only routes with no remaining consumers.
 
 #### HTTP verification on disposable data
 
-- [ ] Request each private operation without credentials.
-- [ ] Request each operation as the owner.
-- [ ] Repeat the requests as a second user.
-- [ ] Confirm denied reads expose no private records.
-- [ ] Verify a denied deletion leaves every dependent row intact.
-- [ ] Load the dashboard as the owner.
-- [ ] Edit a workspace as the owner.
-- [ ] Create a board in the owner's workspace.
-- [ ] Delete an isolated workspace as its owner.
+- [x] Request each private operation without credentials.
+- [x] Request each operation as the owner.
+- [x] Repeat the requests as a second user.
+- [x] Confirm denied reads expose no private records.
+- [x] Verify a denied deletion leaves every dependent row intact.
+- [x] Load the dashboard as the owner.
+- [x] Edit a workspace as the owner.
+- [x] Create a board in the owner's workspace.
+- [x] Delete an isolated workspace as its owner.
+
+**Evidence.** Both disposable owners exercised all six [workspace operations](Architecture.md#identity-provisioning-and-access). Lists returned only the caller's records. Anonymous requests returned 401. Nine cross-owner attempts to read, update or delete a workspace, board or card returned 404. The foreign board was hidden in server rendering. The owner could still read the entire test chain. The frontend calls GET /mine and PATCH /:id. Keep the other four routes for compatibility pending a review of external consumers.
 
 ### 1.2 — Repeatable database setup
 
-- [ ] Compare the seven migrations with the [Prisma schema](apps/api/prisma/schema.prisma).
+- [x] Compare the seven earlier migrations and the identity migration with the [Prisma schema](apps/api/prisma/schema.prisma).
 - [ ] Plan backward-compatible backfills.
-- [ ] Identify missing database constraints.
-- [ ] Document how to roll back the upgrade.
-- [ ] Rehearse setup on an empty database.
-- [ ] Rehearse an upgrade on representative fixtures.
-- [ ] Compare ownership before and after migration.
-- [ ] Check that parent-child relationships survive migration.
-- [ ] Compare row counts against expected changes.
-- [ ] Read a sample board after migration.
+- [x] Identify missing database constraints.
+- [x] Document how to roll back the upgrade.
+- [ ] Establish a complete setup on an empty database.
+- [x] Rehearse an upgrade on representative fixtures.
+- [x] Compare ownership before and after migration.
+- [x] Check that parent-child relationships survive migration.
+- [x] Compare row counts against expected changes.
+- [x] Read a sample board after migration.
+
+**Evidence.** A transaction replayed all eight migrations into an empty schema on the isolated Neon branch. Six product tables and twelve current foreign keys were missing. A separate rehearsal applied the [identity change](apps/api/prisma/migrations/20261230000000_better_auth_identity/migration.sql) to temporary copies of all eleven existing tables. All prior fields and counts matched, including three owners, four workspaces, three boards, eighteen lists, 39 cards, one comment and two attachments. The board-to-owner join worked. Rolling back the migration restored the legacy table shape. The full migration baseline and a live recovery drill remain open.
 
 ### 1.3 — Account provisioning and recovery
 
-- [ ] Verify that first sign-in provisions a user.
-- [ ] Test delayed provisioning.
-- [ ] Retry a failed provisioning request.
-- [ ] Test sign-out while setup is pending.
-- [ ] Attempt concurrent provisioning for the same account.
-- [ ] Prevent duplicate default workspaces if the race reproduces.
-- [ ] Verify replayed events leave exactly one default workspace.
-- [ ] Repeat a deletion without damaging other accounts.
-- [ ] Trace user lookup from Next.js through NestJS.
-- [ ] Verify the browser recovers after the API user becomes available.
+- [x] Verify that first sign-in provisions a user.
+- [x] Test the waiting screen while a workspace is unavailable.
+- [x] Retry after an empty workspace response.
+- [x] Test sign-out while setup is pending.
+- [x] Attempt concurrent provisioning for the same account.
+- [x] Prevent duplicate default workspaces if the race reproduces.
+- [x] Verify repeated owner requests leave exactly one default workspace.
+- [x] Repeat a deletion without damaging other accounts.
+- [x] Trace user lookup from Next.js through NestJS.
+- [x] Verify the browser recovers after the API user becomes available.
+
+- [x] Recover access by email and confirm both applications resolve the same owner.
+
+**Evidence.** Four simultaneous requests with one new identity returned one workspace. A duplicate signup returned 422. With a disposable workspace absent, the waiting screen allowed sign-out. After sign-in, creating the workspace and choosing Retry opened the dashboard. A real reset code reached the test inbox. The previous password and token refresh both failed with 401. The new login recovered the same local user, managed identity and workspace through Next and Nest.
 
 ### 1.4 — Switch from Clerk to Better Auth
 
-**Separate workstream.** Better Auth is in progress on its own branch. These release checks remain open on this branch until the results are reconciled. Preserve signup and sign-in under PRD §13. Verify 1.1–1.3 before cutover.
+**Release gate.** Preserve signup and sign-in under PRD §13. Registration starts a session without an email challenge. Password reset still requires a delivered code. An email match alone never transfers data. Review 1.1–1.3 and the [production checklist](apps/api/docs/better-auth.md#production-cutover) before cutover.
 
-- [ ] Evaluate Neon-managed Better Auth on Vercel with Next.js.
-- [ ] Verify NestJS can validate the resulting session.
+- [x] Evaluate Neon-managed Better Auth on Vercel with Next.js.
+- [x] Verify NestJS can validate the resulting session.
 - [ ] Compare self-hosting on Neon if managed sign-in falls short.
-- [ ] Verify account ownership before linking an existing user ID.
-- [ ] Rehearse migration with two users.
-- [ ] Rehearse rollback with those users.
-- [ ] Repeat the access matrix from 1.1.
+- [x] Verify account ownership before linking an existing user ID.
+- [x] Rehearse linking two disposable owners in isolated transactions.
+- [x] Roll back the two test links and verify their original mappings.
+- [x] Repeat the access matrix from 1.1.
 
 #### Before retiring Clerk
 
-- [ ] Complete signup without a Clerk webhook.
-- [ ] Restore a session after reload.
-- [ ] Recover account access.
-- [ ] Verify sign-out invalidates the session.
-- [ ] Delete a test account.
-- [ ] Confirm exactly one default workspace is created without Clerk.
+- [x] Complete signup without a Clerk webhook or email challenge.
+- [x] Restore a session after reload.
+- [x] Recover account access.
+- [x] Verify sign-out clears browser access to the workspace.
+- [x] Delete a test account.
+- [x] Confirm exactly one default workspace is created without Clerk.
+- [x] Verify password reset delivery through a real inbox.
+- [x] Reject expired sessions and expired JWTs.
+- [x] Start Google authorization and reject an untrusted return URL.
+- [ ] Complete Google consent and the callback with a disposable Google account.
+- [x] Remove the old provider SDK, sign-in, transfer prompt, session verifier and public transfer route.
+- [x] Rehearse the one-time owner mapping on a temporary table and reject wrong or repeated subjects.
+- [ ] Confirm the original boards after the approved production owner mapping.
+- [x] Confirm that two replays of a test-signed Clerk deletion cannot delete data.
+- [x] Restore an isolated branch at a fresh recovery point and reconcile later fixture writes.
+- [ ] Verify a production recovery point and reconcile any live writes during the approved cutover.
+- [x] Stage the approved Better Auth variables for the frontend and API.
+- [ ] Verify the production Google client and password recovery sender.
+- [ ] Disable every legacy Clerk webhook receiver before switching traffic.
+
+**Better Auth only.** The [account route tests](apps/app/__tests__/account-route.test.ts) check that no transfer action is exported and deletion requires a same-origin authenticated request. Nest returned 404 for the removed transfer and webhook routes. The owner confirmed Google login and repeat access in preview. A read-only check found the same local owner and two boards in both environments. The [one-time mapping](apps/api/docs/better-auth.md#keep-an-existing-workspace) succeeded once on a temporary table in the isolated branch and the transaction rolled back. No production data was migrated.
+
+**Removal checks.** The frozen install, both builds, app and API type checks, four package type checks, 88 frontend tests, 18 API tests and six browser tests passed. Scoped Biome checked 15 files. The production recovery rehearsal matched all eleven product tables and migration history on a separate restore. Take a fresh recovery point at cutover.
+
+**Earlier identity checks.** Before the transfer UI was retired, the API refused email-only linking and the UI blocked a missing legacy proof. Two transactional tests retained the local owner, workspaces, boards, lists, cards, assignments, labels, checklists, items, comments and attachments. Wrong and repeated proofs failed. A read-only join confirmed an existing dual-mapped owner still had one workspace, two boards, fourteen lists and 25 cards. Both deletion webhook requests returned 404 and the test chain remained intact.
+
+**Recovery rehearsal.** A new Neon child restored at the recorded WAL position matched all eleven product tables. A later workspace rename and new board were absent as expected. Replaying just those two changes on the child reproduced the source contents. Removing the source fixture restored its baseline. This was an isolated [point-in-time rehearsal](apps/api/docs/better-auth.md#recovery-rehearsal). No production restore was attempted.
+
+**Earlier two-session rehearsal (retired).** A live Better Auth session and a temporary local signing service exercised the actual Next and Nest routes. The browser displayed the link prompt. Cross-origin submission, a missing cookie, the wrong authorized party, an unrelated subject and replay all failed. The successful link retained the owner and both boards after reload. The current release uses only Better Auth.
+
+**Session checks.** Chromium opened a new account directly and reloaded its dashboard with no signup code. Expiring a disposable managed session blocked token issuance with 401 and redirected to sign-in after the session cache cleared. An issued bearer can still work until expiry after logout. Deleting the managed identity blocks it immediately.
+
+**Integrated checks.** With Node 24.22.1 and pnpm 10.24.0 the frozen install, both type checks, 82 frontend tests, 21 API tests, six pinned Playwright cases and both uncached production builds passed. A scoped Biome check passed on fifteen source and test files. Removing the six disposable accounts left all eleven product tables identical to their initial contents.
+
+**Earlier provider regression checks.** Four tests for the retired route covered cross-origin rejection, missing proofs, restricted forwarding and conflict handling. The [login form test](apps/app/app/%28auth%29/auth-form.test.tsx) checks the Google callback destination and retry. Both type checks, 87 frontend tests, 21 API tests and scoped Biome passed. After a Chromium timing failure, the browser test now waits for signup navigation before asserting the form. All six pinned Playwright checks passed after restarting Next.
+
+**Hosted evidence.** On PR #5 at `1c84d35`, protected previews served health, denied anonymous workspace reads and persisted a workspace edit after login with a disposable identity. The API uses a native dynamic import of jose and the protected browser client uses the same-team rewrite. The registration flow has since changed. See the PR for current deployment results.
 
 ## Phase 2 — Make the board reliable for daily planning
 
@@ -545,6 +584,8 @@ Map existing documents without AI under PRD §§10.1–10.7 and 10.12. Begin aft
 **Verification.** The [parser tests](apps/app/__tests__/parse-roadmap.test.ts) compare this roadmap with an independent count of its active tasks. At completion it had eight phases, 39 cards, 54 checklists and 107 completed tasks out of 501. The 32 deferred tasks were excluded. The separate PRD example produced one phase, two cards, three checklists and two completed tasks out of seven.
 
 **Browser check.** A Chrome Dev guest session loaded the PRD sample through the native picker in the isolated preview component. The focused card opened with two exercise checklists. Expanding the second card showed direct tasks. The source bytes stayed unchanged. [Page tests](apps/app/__tests__/roadmap-file-page.test.tsx) verified refresh, clearing, warnings and zero preview fetches. No board was created. See [local setup](Architecture.md#file-access-experiment).
+
+**Integration with 1.4.** In signed-in Chromium, a controlled picker handle supplied this document to the real development page. The preview showed eight phases, 39 cards and 54 checklists, with 1.4 open. Manual refresh reread the file and displayed a changed in-memory snapshot. Revocation stopped the next read. No preview requests or board inserts occurred. File bytes and modification time were unchanged. This supplements the earlier native picker check.
 
 ### 4.3 — Create a connected board
 

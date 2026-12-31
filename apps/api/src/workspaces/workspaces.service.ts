@@ -13,8 +13,9 @@ import type { CreateWorkspaceInput } from "./schemas/create-workspace.schema";
 export class WorkspacesService {
   constructor(private readonly prisma: PrismaService) {}
 
-  findAll() {
+  findAll(ownerId: string) {
     return this.prisma.workspace.findMany({
+      where: { ownerId },
       orderBy: { createdAt: "desc" },
       include: { boards: true },
     });
@@ -28,9 +29,10 @@ export class WorkspacesService {
     });
   }
 
-  async findOne(workspaceKey: string) {
+  async findOne(workspaceKey: string, ownerId: string) {
     const workspace = await this.prisma.workspace.findFirst({
       where: {
+        ownerId,
         OR: [{ id: workspaceKey }, { shortLink: workspaceKey }],
       },
       include: { boards: true },
@@ -94,14 +96,21 @@ export class WorkspacesService {
     }
 
     return this.prisma.workspace.update({
-      where: { id },
+      where: { id, ownerId },
       data: patch,
     });
   }
 
-  remove(id: string) {
+  async remove(id: string, ownerId: string) {
+    const existing = await this.prisma.workspace.findFirst({
+      where: { id, ownerId },
+      select: { id: true },
+    });
+    if (!existing) {
+      throw new NotFoundException("Workspace not found");
+    }
     return this.prisma.workspace.delete({
-      where: { id },
+      where: { id, ownerId },
     });
   }
 }

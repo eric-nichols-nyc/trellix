@@ -1,25 +1,19 @@
-import { auth } from "@repo/clerk/server";
+import { fetchNest } from "@/lib/api/fetch-nest";
+import { getToken } from "@/lib/auth/server";
 
 import { BoardApiError } from "./board-api-error";
 
 export async function getBoard(boardKey: string): Promise<unknown> {
-  const { getToken } = await auth();
   const token = await getToken();
 
   if (!token) {
     throw new Error("Not authenticated");
   }
 
-  const baseUrl = process.env.API_URL;
-  if (!baseUrl) {
-    throw new Error("API_URL is not set");
-  }
-
-  const response = await fetch(
-    `${baseUrl}/api/boards/${encodeURIComponent(boardKey)}`,
+  const response = await fetchNest(
+    `/api/boards/${encodeURIComponent(boardKey)}`,
     {
       headers: { Authorization: `Bearer ${token}` },
-      cache: "no-store",
     }
   );
 
