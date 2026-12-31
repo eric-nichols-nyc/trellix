@@ -6,11 +6,11 @@ Check off each task when you can demonstrate its outcome. Keep feature numbers s
 
 ## Current Focus
 
-**Current focus — 1.4 Verify the Better Auth production rollout**
+**Current focus — 1.2 Repeatable database setup**
 
-**Implementation complete.** [PR #5](https://github.com/eric-nichols-nyc/trellix/pull/5) merged into `main` at `c394aa8`. Both production domains serve that revision. Features 4.1 and 4.2 remain complete.
+**Next in [1.2](#12--repeatable-database-setup).** Plan how to populate missing data without breaking existing installations. Then verify that running all migrations on an empty, isolated database creates every table and foreign key in the [Prisma schema](apps/api/prisma/schema.prisma). Keep 4.3 pending until its ownership, database and board prerequisites pass.
 
-**Next in [1.4](#14--switch-from-clerk-to-better-auth).** Confirm the production owner can sign in with Google and reopen the original boards. Reconcile the remaining [release checks](apps/api/docs/better-auth.md#production-cutover) with the operator's records before making any changes to production. Then address the incomplete migration baseline in [1.2](#12--repeatable-database-setup). Keep 4.3 pending until its ownership, database and board prerequisites pass.
+**Completed.** [1.4 — Switch from Clerk to Better Auth](#14--switch-from-clerk-to-better-auth) is live. The owner signed in with Google twice and reopened both original boards. Features 4.1 and 4.2 remain complete.
 
 **First milestone.** Select a Markdown file and view it as a Kanban board. Edit tasks in Obsidian, Codex or another editor. Choose **Sync Roadmap** in Trellix to refresh the board and progress. Trellix only reads the file during this milestone.
 
@@ -169,7 +169,7 @@ A workspace deletion cascades into project data. Inspect the [controller](apps/a
 - [x] Define who can update a workspace.
 - [x] Define who can delete a workspace.
 - [x] Define what the signed-in user's workspace list may return.
-- [ ] Identify unused workspace operations.
+- [x] Identify workspace operations unused by the Trellix frontend.
 
 #### Implementation
 
@@ -191,7 +191,9 @@ A workspace deletion cascades into project data. Inspect the [controller](apps/a
 - [x] Create a board in the owner's workspace.
 - [x] Delete an isolated workspace as its owner.
 
-**Evidence.** Both disposable owners exercised all six [workspace operations](Architecture.md#identity-provisioning-and-access). Lists returned only the caller's records. Anonymous requests returned 401. Nine cross-owner attempts to read, update or delete a workspace, board or card returned 404. The foreign board was hidden in server rendering. The owner could still read the entire test chain. The frontend calls GET /mine and PATCH /:id. Keep the other four routes for compatibility pending a review of external consumers.
+**Evidence.** Both disposable owners exercised all six [workspace operations](Architecture.md#identity-provisioning-and-access). Lists returned only the caller's records. Anonymous requests returned 401. Nine cross-owner attempts to read, update or delete a workspace, board or card returned 404. The foreign board was hidden in server rendering. The owner could still read the entire test chain.
+
+**Route review.** The frontend calls [`GET /api/workspaces/mine`](apps/app/lib/api/workspaces/get-my-workspaces.ts) and [`PATCH /api/workspaces/:id`](apps/app/lib/api/workspaces/patch-workspace-client.ts). A repository search found no frontend callers for listing all workspaces, reading one by ID, creating one or deleting one. Keep those four routes until external usage is checked.
 
 ### 1.2 — Repeatable database setup
 
@@ -206,7 +208,7 @@ A workspace deletion cascades into project data. Inspect the [controller](apps/a
 - [x] Compare row counts against expected changes.
 - [x] Read a sample board after migration.
 
-**Evidence.** A transaction replayed all eight migrations into an empty schema on the isolated Neon branch. Six product tables and twelve current foreign keys were missing. A separate rehearsal applied the [identity change](apps/api/prisma/migrations/20261230000000_better_auth_identity/migration.sql) to temporary copies of all eleven existing tables. All prior fields and counts matched, including three owners, four workspaces, three boards, eighteen lists, 39 cards, one comment and two attachments. The board-to-owner join worked. Rolling back the migration restored the legacy table shape. The full migration baseline and a live recovery drill remain open.
+**Evidence.** A transaction replayed all eight migrations into an empty schema on the isolated Neon branch. The replay created only five of the eleven product tables. A separate rehearsal applied the [identity change](apps/api/prisma/migrations/20261230000000_better_auth_identity/migration.sql) to temporary copies of all eleven existing tables. All prior fields and counts matched, including three owners, four workspaces, three boards, eighteen lists, 39 cards, one comment and two attachments. The board-to-owner join worked. Rolling back the migration restored the legacy table shape. The [production cutover](#14--switch-from-clerk-to-better-auth) verified the recovery copy and preserved the existing board data. The upgrade succeeded on an existing database. A fresh installation still lacks six tables and twelve foreign keys.
 
 ### 1.3 — Account provisioning and recovery
 
@@ -220,14 +222,13 @@ A workspace deletion cascades into project data. Inspect the [controller](apps/a
 - [x] Repeat a deletion without damaging other accounts.
 - [x] Trace user lookup from Next.js through NestJS.
 - [x] Verify the browser recovers after the API user becomes available.
-
 - [x] Recover access by email and confirm both applications resolve the same owner.
 
-**Evidence.** Four simultaneous requests with one new identity returned one workspace. A duplicate signup returned 422. With a disposable workspace absent, the waiting screen allowed sign-out. After sign-in, creating the workspace and choosing Retry opened the dashboard. A real reset code reached the test inbox. The previous password and token refresh both failed with 401. The new login recovered the same local user, managed identity and workspace through Next and Nest.
+**Evidence.** Four simultaneous requests with one new identity returned one workspace. A duplicate signup returned 422. With a disposable workspace absent, the waiting screen allowed sign-out. After sign-in, creating the workspace and choosing Retry opened the dashboard. On the isolated branch, a real reset code reached the test inbox. The previous password and token refresh both failed with 401. The new login recovered the same local user, managed identity and workspace through Next and Nest.
 
 ### 1.4 — Switch from Clerk to Better Auth
 
-**Implemented and deployed.** Next.js uses Neon-managed Better Auth. Nest verifies the token and resolves the active identity to a Trellix owner. Registration starts a session without an email challenge. Password reset requires a delivered code. An email match alone never transfers data.
+**Production cutover complete.** [PR #5](https://github.com/eric-nichols-nyc/trellix/pull/5) merged into `main` on December 31, 2026 UTC. Next.js uses Neon-managed Better Auth. Nest verifies the token and resolves the active identity to a Trellix owner. Registration starts a session without an email challenge. Password reset requires a delivered code. An email match alone never transfers data.
 
 - [x] Evaluate Neon-managed Better Auth on Vercel with Next.js.
 - [x] Verify NestJS can validate the resulting session.
@@ -247,7 +248,6 @@ A workspace deletion cascades into project data. Inspect the [controller](apps/a
 - [x] Verify password reset delivery through a real inbox.
 - [x] Reject expired sessions and expired JWTs.
 - [x] Start Google authorization and reject an untrusted return URL.
-- [ ] Complete Google consent and the callback with a disposable Google account.
 - [x] Remove the old provider SDK, sign-in, transfer prompt, session verifier and public transfer route.
 - [x] Rehearse the one-time owner mapping on a temporary table and reject wrong or repeated subjects.
 - [x] Confirm that two replays of a test-signed Clerk deletion cannot delete data.
@@ -260,17 +260,20 @@ A workspace deletion cascades into project data. Inspect the [controller](apps/a
 - [x] Check API health through the production frontend.
 - [x] Confirm the production API denies anonymous workspace access.
 
-**Production follow-up.** Record evidence for each item. Check existing mappings and migration history before considering any database operation.
+**Production verification.** The owner used the dedicated Trellix Google client in testing mode. The [release review](#72--deployment-and-release-review) retains two open authentication checks. Google consent was verified with the owner’s account, and password reset delivery was verified only on an isolated branch.
 
-- [ ] Confirm Google sign-in on the production domain.
-- [ ] Confirm the mapped owner can reopen the original boards after a second sign-in.
-- [ ] Verify production password recovery email delivery.
-- [ ] Confirm the production identity migration is recorded.
-- [ ] Verify the recovery point used for the release.
-- [ ] Reconcile any writes made during the switch.
-- [ ] Confirm every legacy Clerk webhook receiver is disabled.
+- [x] Confirm Google sign-in on the production domain.
+- [x] Confirm the mapped owner can reopen the original boards after a second sign-in.
+- [x] Confirm the production identity migration is recorded.
+- [x] Verify the recovery point used for the release.
+- [x] Reconcile writes made during the switch.
+- [x] Confirm every legacy Clerk webhook receiver is disabled.
 
-**Deployment evidence.** Vercel reported both production domains ready at [`c394aa8`](https://github.com/eric-nichols-nyc/trellix/commit/c394aa84640c6d6dfa42d0babbf01de25678d2d1). The frontend's `/api/backend-health` returned 200 and the API's `/api/workspaces/mine` returned 401 without credentials. These probes did not exercise a signed-in account.
+**Production sign-in.** Both Vercel projects deployed [`c394aa8`](https://github.com/eric-nichols-nyc/trellix/commit/c394aa84640c6d6dfa42d0babbf01de25678d2d1). The owner completed Google consent, opened both boards, signed out and signed in again. Reloading after the final deployment restored the same workspace. The account retained two workspaces, two boards, 14 lists and 25 cards. The two other owner records and their data were preserved without assigning them to the signed-in account.
+
+**Data integrity.** With writes paused, the recovery copy taken on December 31 at 02:26 UTC matched all eleven product tables and migration history. Prisma recorded the [identity migration](apps/api/prisma/migrations/20261230000000_better_auth_identity/migration.sql) with the expected checksum. The final comparison found only the intended owner mapping and timestamp change in the product tables. All three owners, four workspaces, three boards, 18 lists and 39 cards were preserved.
+
+**Deployment and access.** Both Clerk webhooks were disabled and the old API was paused. Both Vercel projects were rebuilt without Clerk variables and automatic production domain assignment was restored. The frontend health check returned 200, anonymous workspace access returned 401 and the retired webhook and transfer routes returned 404.
 
 **Local verification.** Both environment validators passed. The configured Neon endpoint returned a signing key. A read-only database check confirmed the recorded migration, nullable legacy ID and unique UUID mapping. The API on port 3001 and frontend on port 3005 passed their health checks.
 
@@ -797,6 +800,8 @@ Verify the retained baseline and both new workflows under PRD §§12–15. Recor
 
 ### 7.2 — Deployment and release review
 
+- [ ] Complete Google consent and the callback with a disposable Google account.
+- [ ] Verify production password recovery email delivery.
 - [ ] Pass frontend type checking.
 - [ ] Pass API type checking.
 - [ ] Pass the agreed lint checks.
