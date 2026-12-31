@@ -8,6 +8,7 @@ type Task = {
   line: number;
   checked: boolean;
   depth: number;
+  parentLine?: number;
   paragraphs: Paragraph[];
 };
 type Group = {
@@ -34,6 +35,7 @@ export type Roadmap = {
   title: string;
   phases: Phase[];
   deferred: Group[];
+  deferredLine?: number;
   focus?: string;
   warnings: string[];
   counts: {
@@ -60,7 +62,8 @@ function group(title: string, line: number): Group {
 }
 
 // Work from Markdown blocks so fenced examples and inline code never become tasks.
-function project(blocks: RootContent[]): Preview {
+function project(blocks: RootContent[], strict: boolean): Preview {
+  let formatError: string | undefined;
   const roadmap: Roadmap = {
     title: "",
     phases: [],
@@ -80,6 +83,11 @@ function project(blocks: RootContent[]): Preview {
 
   function warn(node: RootContent, reason: string) {
     roadmap.warnings.push(`Line ${lineOf(node)} — ${reason}`);
+  }
+
+  function invalidStructure(node: RootContent, reason: string) {
+    warn(node, reason);
+    formatError ??= roadmap.warnings.at(-1);
   }
 
   function startGroup(title: string, node: RootContent) {
@@ -108,13 +116,17 @@ function project(blocks: RootContent[]): Preview {
       return;
     }
     if (title.toLowerCase() === "to do later") {
+      roadmap.deferredLine ??= lineOf(node);
       section = "deferred";
       return;
     }
     const match = phaseHeading.exec(title);
     if (!match) {
       section = "unknown";
-      warn(node, "Expected a heading like “## Phase 1 — Foundation”.");
+      invalidStructure(
+        node,
+        `Expected a heading like “## Phase 1 — Foundation”. Found “${title}”.`
+      );
       return;
     }
     section = "active";
@@ -133,9 +145,9 @@ function project(blocks: RootContent[]): Preview {
     groupNames.clear();
     const match = cardHeading.exec(title);
     if (!(phase && match)) {
-      warn(
+      invalidStructure(
         node,
-        "Expected a numbered feature like “### 1.1 — Setup” under a phase."
+        `Expected a numbered feature like “### 1.1 — Setup” under a phase. Found “${title}”.`
       );
       return;
     }
@@ -170,9 +182,9 @@ function project(blocks: RootContent[]): Preview {
       // Do not attach children of malformed headings to the preceding feature.
       card = undefined;
       checklist = undefined;
-      warn(
+      invalidStructure(
         node,
-        "Unsupported heading. Give each checklist a level-four heading under a feature."
+        `Unsupported heading “${title}”. Use “#### Checklist” under a numbered feature.`
       );
     }
   }
@@ -201,6 +213,7 @@ function project(blocks: RootContent[]): Preview {
     roadmap.warnings.push(
       `Line ${line} — Add a space after the heading markers.`
     );
+    formatError ??= roadmap.warnings.at(-1);
     card = undefined;
     checklist = undefined;
     return true;
@@ -230,7 +243,15 @@ function project(blocks: RootContent[]): Preview {
     );
   }
 
-  function addTask(node: ListItem, depth: number) {
+  const warnedGroups = new Set<Group>();
+  function warnDeep(target: Group, node: ListItem) {
+    if (!warnedGroups.has(target)) {
+      warn(node, "Nested tasks beyond two levels are displayed at level two.");
+      warnedGroups.add(target);
+    }
+  }
+
+  function addTask(node: ListItem, depth: number, parentLine?: number) {
     const paragraphs = node.children.filter(
       (child) => child.type === "paragraph"
     );
@@ -242,15 +263,21 @@ function project(blocks: RootContent[]): Preview {
       return;
     }
     if (!card && section !== "deferred") {
-      warn(node, "Task outside a numbered feature was excluded.");
+      invalidStructure(
+        node,
+        "Place tasks under a numbered feature like “### 1.1 — Setup”."
+      );
       return;
     }
     const label = text(paragraphs).trim();
     if (!label) {
-      warn(node, "Empty task was excluded.");
+      invalidStructure(node, "Add text after the task checkbox.");
       return;
     }
     const target = currentGroup(node);
+    if (depth > 1) {
+      warnDeep(target, node);
+    }
     if (taskNames.has(label)) {
       warn(node, "Duplicate task in this checklist. Both entries are shown.");
     }
@@ -259,6 +286,7 @@ function project(blocks: RootContent[]): Preview {
       line: lineOf(node),
       checked: node.checked,
       depth,
+      parentLine,
       paragraphs,
     });
     if (section !== "deferred") {
@@ -267,13 +295,20 @@ function project(blocks: RootContent[]): Preview {
     }
   }
 
-  function addItems(items: ListItem[], depth: number) {
+  // Only checkboxes can be parents. Plain bullets are notes.
+  function childPosition(item: ListItem, depth: number, parent?: number) {
+    return typeof item.checked === "boolean"
+      ? { childDepth: depth + 1, parent: lineOf(item) }
+      : { childDepth: depth, parent };
+  }
+
+  function addItems(items: ListItem[], depth: number, parentLine?: number) {
     for (const item of items) {
-      addTask(item, depth);
+      addTask(item, depth, parentLine);
+      const { childDepth, parent } = childPosition(item, depth, parentLine);
       for (const child of item.children) {
         if (child.type === "list") {
-          warn(child, "Nested tasks are shown in the parent checklist.");
-          addItems(child.children, depth + 1);
+          addItems(child.children, childDepth, parent);
         } else if (child.type !== "paragraph" && child.type !== "code") {
           warn(child, "Unsupported block inside a task was excluded.");
         }
@@ -306,6 +341,9 @@ function project(blocks: RootContent[]): Preview {
         warn(block, `Unsupported Markdown block (${block.type}) was excluded.`);
     }
   }
+  if (strict && formatError) {
+    return { error: formatError };
+  }
   return finish(roadmap, cardNumbers, focus);
 }
 
@@ -337,7 +375,10 @@ function finish(
   return { roadmap };
 }
 
-export function parseRoadmap(bytes: ArrayBuffer): Preview {
+export function parseRoadmap(
+  bytes: ArrayBuffer,
+  { strict = false } = {}
+): Preview {
   try {
     const source = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
     if (source.includes("\0")) {
@@ -347,7 +388,7 @@ export function parseRoadmap(bytes: ArrayBuffer): Preview {
       extensions: [gfmTaskListItem()],
       mdastExtensions: [gfmTaskListItemFromMarkdown()],
     });
-    return project(root.children);
+    return project(root.children, strict);
   } catch {
     return {
       error:

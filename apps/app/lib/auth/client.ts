@@ -8,7 +8,7 @@ const WHITESPACE = /\s+/;
 export const authClient: ReturnType<typeof createAuthClient> =
   createAuthClient();
 
-async function getToken() {
+export async function getToken() {
   const { data, error } = await authClient.token();
   if (error) {
     throw new Error(

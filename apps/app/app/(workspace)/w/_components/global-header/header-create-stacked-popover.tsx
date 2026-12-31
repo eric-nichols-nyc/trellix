@@ -92,7 +92,8 @@ function CreationMethods({
     origin &&
       typeof window !== "undefined" &&
       window.location.origin === origin &&
-      "showOpenFilePicker" in window
+      window.isSecureContext &&
+      window.top === window
   );
 
   return (
@@ -147,11 +148,11 @@ function CreationMethods({
       >
         <FileText aria-hidden className="size-6 shrink-0" />
         <span className="min-w-0 flex-1">
-          Connect Markdown roadmap
+          Use Markdown roadmap
           <span className="mt-1 block font-normal text-muted-foreground text-xs">
             {available
-              ? "Preview a local file. Saving a connected board is coming later."
-              : "Preview requires a configured local app and a supported browser."}
+              ? "Preview a file or paste Markdown to create a board."
+              : "Preview requires a configured local app."}
           </span>
         </span>
       </Button>

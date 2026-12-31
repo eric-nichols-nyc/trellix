@@ -13,6 +13,13 @@ import { randomShortLink } from "../common/short-link";
 import { PrismaService } from "../prisma/prisma.service";
 import type { UpdateBoardDto } from "./dto/update-board.dto";
 import { updateBoardDtoToPrismaData } from "./dto/update-board-dto-to-prisma";
+import {
+  type ConnectionInput,
+  mapRoadmap,
+  requestHash,
+  roadmapBoardRead,
+  roadmapItemRead,
+} from "./roadmap-connection";
 import type { CreateBoardInput } from "./schemas/create-board.schema";
 import type { BoardTemplateDefinition } from "./templates/board-template.schema";
 import { getBoardTemplateById } from "./templates/registry";
@@ -78,6 +85,14 @@ async function allocateUniqueCardShortLinkTx(
   throw new InternalServerErrorException(
     "Could not allocate a unique card shortLink; try again."
   );
+}
+
+function escapeText(text: string) {
+  return text
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
 }
 
 @Injectable()
@@ -178,81 +193,90 @@ export class BoardsService {
     };
   }
 
-  private async createBoardFromTemplate(
+  private async createOrderedBoard(
     data: BoardCreatePayload,
-    template: BoardTemplateDefinition
+    lists: BoardTemplateDefinition["lists"],
+    defaults?: BoardTemplateDefinition["board"]
   ) {
     const resolvedShortLink =
       data.shortLink ?? (await this.allocateUniqueShortLink());
     const boardRow = this.buildBoardCreateData(
       data,
       resolvedShortLink,
-      template.board
+      defaults
     );
 
-    return this.prisma.$transaction(async (tx) => {
-      const board = await tx.board.create({ data: boardRow });
-      let listPos = 1000;
-      for (const listDef of template.lists) {
-        const list = await tx.list.create({
+    return this.prisma.$transaction(
+      async (tx) => this.insertOrderedBoard(tx, boardRow, lists),
+      { timeout: 30_000 }
+    );
+  }
+
+  private async insertOrderedBoard(
+    tx: Prisma.TransactionClient,
+    boardRow: Prisma.BoardUncheckedCreateInput,
+    lists: BoardTemplateDefinition["lists"]
+  ) {
+    const board = await tx.board.create({ data: boardRow });
+    let listPos = 1000;
+    for (const listDef of lists) {
+      const list = await tx.list.create({
+        data: {
+          name: listDef.name,
+          pos: listPos,
+          boardId: board.id,
+        },
+      });
+      listPos += 1000;
+      let cardPos = 1000;
+      for (const cardDef of listDef.cards) {
+        const covers = templateCardCoverRow(cardDef);
+        const cardShortLink = await allocateUniqueCardShortLinkTx(tx);
+        await tx.card.create({
           data: {
-            name: listDef.name,
-            pos: listPos,
+            name: cardDef.name,
+            description:
+              cardDef.description === undefined
+                ? null
+                : escapeText(cardDef.description),
+            checklists: {
+              create: cardDef.checklists.map((group, index) => ({
+                name: group.name,
+                pos: (index + 1) * 1000,
+                items: {
+                  create: group.items.map((item, itemIndex) => ({
+                    name: item.name,
+                    completed: item.completed,
+                    pos: (itemIndex + 1) * 1000,
+                  })),
+                },
+              })),
+            },
+            pos: cardPos,
+            closed: cardDef.closed ?? false,
+            completed: cardDef.completed ?? false,
+            dueDate:
+              cardDef.dueDate !== undefined ? new Date(cardDef.dueDate) : null,
+            listId: list.id,
             boardId: board.id,
+            shortLink: cardShortLink,
+            coverColor: covers.coverColor,
+            coverImage: covers.coverImage,
           },
         });
-        listPos += 1000;
-        let cardPos = 1000;
-        for (const cardDef of listDef.cards) {
-          const covers = templateCardCoverRow(cardDef);
-          const cardShortLink = await allocateUniqueCardShortLinkTx(tx);
-          await tx.card.create({
-            data: {
-              name: cardDef.name,
-              description:
-                cardDef.description
-                  ?.replaceAll("&", "&amp;")
-                  .replaceAll("<", "&lt;")
-                  .replaceAll(">", "&gt;") ?? null,
-              checklists: {
-                create: cardDef.checklists.map((group, index) => ({
-                  name: group.name,
-                  pos: (index + 1) * 1000,
-                  items: {
-                    create: group.items.map((item, itemIndex) => ({
-                      name: item.name,
-                      completed: item.completed,
-                      pos: (itemIndex + 1) * 1000,
-                    })),
-                  },
-                })),
-              },
-              pos: cardPos,
-              closed: cardDef.closed ?? false,
-              completed: cardDef.completed ?? false,
-              dueDate:
-                cardDef.dueDate !== undefined
-                  ? new Date(cardDef.dueDate)
-                  : null,
-              listId: list.id,
-              boardId: board.id,
-              shortLink: cardShortLink,
-              coverColor: covers.coverColor,
-              coverImage: covers.coverImage,
-            },
-          });
-          cardPos += 1000;
-        }
+        cardPos += 1000;
       }
-      return board;
-    });
+    }
+    return board;
   }
 
   /** Picks a fresh `shortLink` not yet in the DB (retries on rare collisions). */
-  private async allocateUniqueShortLink(): Promise<string> {
+  private async allocateUniqueShortLink(
+    client: Pick<Prisma.TransactionClient, "board"> = this.prisma
+  ): Promise<string> {
     for (let attempt = 0; attempt < 12; attempt++) {
       const candidate = randomShortLink();
-      const taken = await this.prisma.board.findUnique({
+      const taken = await client.board.findUnique({
         where: { shortLink: candidate },
         select: { id: true },
       });
@@ -286,6 +310,7 @@ export class BoardsService {
         OR: [{ id: boardKey }, { shortLink: boardKey }],
       },
       include: {
+        ...roadmapBoardRead(),
         lists: {
           where: { closed: false },
           orderBy: { pos: "asc" },
@@ -314,7 +339,7 @@ export class BoardsService {
                 checklists: {
                   orderBy: { pos: "asc" },
                   include: {
-                    items: { orderBy: { pos: "asc" } },
+                    items: { ...roadmapItemRead(), orderBy: { pos: "asc" } },
                   },
                 },
               },
@@ -346,7 +371,96 @@ export class BoardsService {
     return board;
   }
 
-  async createForUser(data: CreateBoardInput & { userId: string }) {
+  async connectRoadmap(userId: string, input: ConnectionInput) {
+    const {
+      workspaceId,
+      sourceId,
+      requestId,
+      name,
+      filename,
+      revision,
+      focus,
+    } = input;
+    const data = {
+      userId,
+      workspaceId,
+      name,
+      requestId,
+      backgroundColor: "#165884",
+      backgroundBrightness: "dark" as const,
+    };
+    const id = boardRequestId(data);
+    const hash = requestHash(input);
+    const select = { id: true, shortLink: true } as const;
+    try {
+      return await this.prisma.$transaction(
+        async (tx) => {
+          const workspace = await tx.workspace.findFirst({
+            where: { id: workspaceId, ownerId: userId },
+            select: { id: true },
+          });
+          if (!workspace) {
+            throw new ForbiddenException("Choose a workspace you own.");
+          }
+          const row = this.buildBoardCreateData(
+            data,
+            await this.allocateUniqueShortLink(tx),
+            undefined
+          );
+          const board = await this.insertOrderedBoard(tx, row, input.lists);
+          await tx.roadmapConnection.create({
+            data: {
+              boardId: board.id,
+              workspaceId,
+              sourceId,
+              filename,
+              revision,
+              focus,
+              requestHash: hash,
+            },
+          });
+          await mapRoadmap(tx, board.id, input);
+          return { id: board.id, shortLink: board.shortLink, existing: false };
+        },
+        { timeout: 30_000 }
+      );
+    } catch (error) {
+      if (
+        !(
+          id &&
+          error instanceof Error &&
+          "code" in error &&
+          error.code === "P2002"
+        )
+      ) {
+        throw error;
+      }
+      const where = { userId, workspaceId, workspace: { ownerId: userId } };
+      const replay = await this.prisma.board.findFirst({
+        where: { ...where, id },
+        select: { ...select, roadmap: { select: { requestHash: true } } },
+      });
+      if (replay) {
+        if (replay.roadmap?.requestHash !== hash) {
+          throw new ConflictException("Connection request already used");
+        }
+        return { id: replay.id, shortLink: replay.shortLink, existing: false };
+      }
+      const existing = await this.prisma.board.findFirst({
+        where: { ...where, roadmap: { sourceId } },
+        select,
+      });
+      if (!existing) {
+        throw error;
+      }
+      return { ...existing, existing: true };
+    }
+  }
+
+  async createForUser(
+    data: CreateBoardInput & { userId: string },
+    importedLists?: BoardTemplateDefinition["lists"]
+  ) {
     const workspace = await this.prisma.workspace.findUnique({
       where: { id: data.workspaceId },
       select: { ownerId: true },
@@ -365,8 +479,9 @@ export class BoardsService {
       throw new BadRequestException(`Unknown board template: ${templateId}`);
     }
     try {
-      return template
-        ? await this.createBoardFromTemplate(boardPayload, template)
+      const lists = importedLists ?? template?.lists;
+      return lists
+        ? await this.createOrderedBoard(boardPayload, lists, template?.board)
         : await this.create(data);
     } catch (error) {
       const id = boardRequestId(data);

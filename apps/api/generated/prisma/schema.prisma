@@ -50,6 +50,7 @@ model Workspace {
 }
 
 model Board {
+  roadmap               RoadmapConnection?
   id                    String                    @id @default(uuid())
   name                  String
   shortLink             String?                   @unique
@@ -76,46 +77,48 @@ model Board {
 }
 
 model List {
-  id        String   @id @default(uuid())
+  roadmap   RoadmapMapping?
+  id        String          @id @default(uuid())
   name      String
   pos       Float // Trello's midpoint sorting logic
-  closed    Boolean  @default(false)
+  closed    Boolean         @default(false)
   boardId   String
-  board     Board    @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  board     Board           @relation(fields: [boardId], references: [id], onDelete: Cascade)
   cards     Card[]
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
 
   @@index([boardId])
 }
 
 model Card {
-  id          String       @id @default(uuid())
+  roadmap     RoadmapMapping?
+  id          String          @id @default(uuid())
   name        String
-  description String?      @db.Text
+  description String?         @db.Text
   pos         Float
   /// Archived / removed from active board (Trello-style); not the checklist “done” state.
-  closed      Boolean      @default(false)
+  closed      Boolean         @default(false)
   /// Marked complete via the card checkbox (distinct from `closed`).
-  completed   Boolean      @default(false)
+  completed   Boolean         @default(false)
   dueDate     DateTime?
   /// Optional public slug (unique among cards). Legacy rows may be null; resolvable by `id` in API.
-  shortLink   String?      @unique
+  shortLink   String?         @unique
   /// Solid cover (e.g. hex). Mutually exclusive with `coverImage` when both set; prefer image in API normalization.
   coverColor  String?
   /// Image URL for the card cover. Mutually exclusive with `coverColor` when both set.
   coverImage  String?
   listId      String
-  list        List         @relation(fields: [listId], references: [id], onDelete: Cascade)
+  list        List            @relation(fields: [listId], references: [id], onDelete: Cascade)
   boardId     String
-  board       Board        @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  board       Board           @relation(fields: [boardId], references: [id], onDelete: Cascade)
   assigneeId  String?
-  assignee    User?        @relation("CardAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  assignee    User?           @relation("CardAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
   checklists  Checklist[]
   comments    Comment[]
   labels      Label[]
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
   attachments Attachment[]
 
   @@index([boardId])
@@ -136,23 +139,25 @@ model Label {
 }
 
 model Checklist {
-  id     String      @id @default(uuid())
-  name   String
-  pos    Float
-  cardId String
-  card   Card        @relation(fields: [cardId], references: [id], onDelete: Cascade)
-  items  CheckItem[]
+  roadmap RoadmapMapping?
+  id      String          @id @default(uuid())
+  name    String
+  pos     Float
+  cardId  String
+  card    Card            @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  items   CheckItem[]
 
   @@index([cardId])
 }
 
 model CheckItem {
-  id          String    @id @default(uuid())
+  roadmap     RoadmapMapping?
+  id          String          @id @default(uuid())
   name        String
   pos         Float
-  completed   Boolean   @default(false)
+  completed   Boolean         @default(false)
   checklistId String
-  checklist   Checklist @relation(fields: [checklistId], references: [id], onDelete: Cascade)
+  checklist   Checklist       @relation(fields: [checklistId], references: [id], onDelete: Cascade)
 
   @@index([checklistId])
 }
@@ -192,4 +197,43 @@ model Attachment {
 
   @@index([cardId])
   @@index([uploadedById])
+}
+
+// File access stays in the browser. Neither digest identifies the file.
+model RoadmapConnection {
+  boardId     String           @id
+  board       Board            @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  workspaceId String
+  sourceId    String           @db.Uuid
+  filename    String
+  revision    String
+  requestHash String
+  focus       String?
+  createdAt   DateTime         @default(now())
+  mappings    RoadmapMapping[]
+
+  @@unique([workspaceId, sourceId])
+}
+
+// One target per mapping, enforced by a CHECK constraint in the migration.
+// Lines describe a single revision. Target IDs remain stable across edits.
+model RoadmapMapping {
+  id          String            @id @default(uuid())
+  boardId     String
+  connection  RoadmapConnection @relation(fields: [boardId], references: [boardId], onDelete: Cascade)
+  line        Int
+  number      String?
+  depth       Int               @default(0)
+  parentLine  Int?
+  deferred    Boolean           @default(false)
+  listId      String?           @unique
+  list        List?             @relation(fields: [listId], references: [id], onDelete: Cascade)
+  cardId      String?           @unique
+  card        Card?             @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  checklistId String?           @unique
+  checklist   Checklist?        @relation(fields: [checklistId], references: [id], onDelete: Cascade)
+  itemId      String?           @unique
+  item        CheckItem?        @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@index([boardId])
 }

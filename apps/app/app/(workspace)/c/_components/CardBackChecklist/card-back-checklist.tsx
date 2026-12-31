@@ -6,6 +6,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { CheckSquare, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
+import { RoadmapTasks } from "@/components/roadmap-tasks";
 import {
   type ChecklistChange,
   saveChecklist,
@@ -144,44 +145,65 @@ function ChecklistGroup({
           />
         </div>
       )}
-      {items.map((item) => (
-        <div className="flex items-start gap-2" key={item.id}>
-          <label className="flex min-w-0 flex-1 cursor-pointer items-start gap-3 py-1">
-            <input
-              checked={checked(item)}
-              className="mt-0.5 size-5 shrink-0 cursor-pointer accent-green-500"
+      {items.some((item) => item.roadmapDepth !== undefined) ? (
+        <RoadmapTasks
+          rows={items.map((item) => ({
+            id: item.id,
+            depth: item.roadmapDepth ?? 0,
+            label: item.name,
+            content: (
+              <label className="flex items-start gap-3 py-1">
+                <input
+                  checked={item.completed}
+                  className="mt-0.5 size-5 shrink-0 accent-green-500"
+                  disabled
+                  type="checkbox"
+                />
+                <span className="wrap-anywhere">{item.name}</span>
+              </label>
+            ),
+          }))}
+        />
+      ) : (
+        items.map((item) => (
+          <div className="flex items-start gap-2" key={item.id}>
+            <label className="flex min-w-0 flex-1 cursor-pointer items-start gap-3 py-1">
+              <input
+                checked={checked(item)}
+                className="mt-0.5 size-5 shrink-0 cursor-pointer accent-green-500"
+                disabled={!!pending}
+                onChange={() =>
+                  save({
+                    type: "toggle",
+                    id: item.id,
+                    completed: !item.completed,
+                  })
+                }
+                type="checkbox"
+              />
+              <span
+                className={
+                  checked(item)
+                    ? "wrap-anywhere text-zinc-400 line-through"
+                    : "wrap-anywhere text-zinc-200"
+                }
+              >
+                {item.name}
+              </span>
+            </label>
+            <Button
+              aria-label={`Delete ${item.name}`}
               disabled={!!pending}
-              onChange={() =>
-                save({
-                  type: "toggle",
-                  id: item.id,
-                  completed: !item.completed,
-                })
-              }
-              type="checkbox"
-            />
-            <span
-              className={
-                checked(item)
-                  ? "wrap-anywhere text-zinc-400 line-through"
-                  : "wrap-anywhere text-zinc-200"
-              }
+              onClick={() => save({ type: "delete", id: item.id })}
+              size="icon-sm"
+              type="button"
+              variant="ghost"
             >
-              {item.name}
-            </span>
-          </label>
-          <Button
-            aria-label={`Delete ${item.name}`}
-            disabled={!!pending}
-            onClick={() => save({ type: "delete", id: item.id })}
-            size="icon-sm"
-            type="button"
-            variant="ghost"
-          >
-            <X aria-hidden className="size-4" />
-          </Button>
-        </div>
-      ))}
+              <X aria-hidden className="size-4" />
+            </Button>
+          </div>
+        ))
+      )}
       <AddForm
         disabled={!!pending}
         label="Add an item"

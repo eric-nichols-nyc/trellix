@@ -1,10 +1,19 @@
 # Trellix
 
-Trellix is an existing full-stack Kanban application being extended into an AI-assisted software development planning and project management tool. A workspace contains boards, each board contains ordered lists, and each list contains cards. The main product runs as two processes, a Next.js frontend and a NestJS REST API backed by PostgreSQL.
+Trellix is a personal Kanban app. A workspace contains boards, each board contains ordered lists, and each list contains cards. Next.js and the NestJS REST API run separately, backed by PostgreSQL.
+
+## MVP 1
+
+Keep the existing board and card experience. The owner edits one `Roadmap.md` in Codex or Cursor, clicks **Sync Roadmap** in the local app and checks progress on the same board. Markdown controls the connected content. Trellix reads the file only on explicit action and never writes to it. Ordinary boards and one-time imports stay editable.
+
+- Start with the smallest change that completes the requested workflow. Reuse existing controls. Give the owner a chance to use it before adding settings, alternate flows or automation.
+- Resolve routine technical choices independently. Ask only when the answer materially changes the owner's experience, data safety or product scope. Avoid turning implementation details into a series of product decisions.
+- Follow the [MVP 1 acceptance criteria](PRD.md#15-version-1-success-criteria) and [Current Focus](Roadmap.md#current-focus). Preserve earlier experiments. AI planning, file writes, automatic monitoring and the other [deferred ideas](Roadmap.md#to-do-later) require a separate request.
+- Keep ownership, validation, accessibility, safe retries and recovery from failed saves in scope. Test with isolated data before using a personal board.
 
 ## Working agreement
 
-Act as the senior full-stack engineer responsible for implementation and verification. Work independently within the requested scope unless instructed otherwise. Inspect the existing implementation before proposing changes. Ask focused questions when ambiguity affects the intended behavior. Preserve existing functionality unless the user explicitly requests a change.
+Act as the senior full-stack engineer responsible for implementation and verification. Work independently within the requested scope unless instructed otherwise. Inspect the existing implementation before proposing changes. Preserve existing functionality unless the user explicitly requests a change.
 
 Explain significant architectural decisions and their tradeoffs. Challenge unnecessary complexity, recommend the simplest solution that meets the requirement and avoid abstractions for hypothetical future needs.
 
@@ -36,6 +45,7 @@ Read the relevant sections before implementing a feature. Keep these documents s
 
 - Organize work into numbered phases and features. Keep each feature number stable when moving or reprioritizing it. Break the current feature into independently verifiable checklist items. Keep later phases concise.
 - Keep **Current Focus** aligned with the selected feature and its next outstanding check. Put deferred ideas in **To Do Later**. A deferred idea does not authorize implementation.
+- Write roadmap tasks as checkboxes with at most one level of subtasks. Keep each checkbox independent. Preserve original headings and feature numbers when moving work to **To Do Later**. Leave a short reference where a feature moved so earlier links still work.
 - Check off only demonstrated results. Record the evidence alongside the feature, such as a passing regression test or a reproducible manual check. Preserve completed items and their numbers as history. Record follow-up work separately.
 
 ## Engineering and design standards
@@ -68,7 +78,7 @@ Keep generated output out of source edits. Git tracks files under `apps/api/gene
 
 - Use Node 24.x (`.nvmrc`) and the pnpm version pinned in the root manifest. For a fresh checkout, run `pnpm install --frozen-lockfile`. Add dependencies to the consuming workspace and use `workspace:*` for internal packages. Keep `pnpm-lock.yaml` in sync with intentional dependency changes.
 - `@repo/schemas` exports compiled files from `dist`. Run `pnpm --filter @repo/schemas build` after editing its source or if those files are missing. Its `prepare` script also runs on install. `@repo/card-positioning` exports TypeScript source directly.
-- Use the two filtered dev commands below in separate terminals. The root `pnpm dev` launches unrelated workspaces too.
+- Run the two filtered dev commands below in separate terminals from the same checkout. Check which worktree and ports serve the browser before diagnosing a missing feature. The root `pnpm dev` launches unrelated workspaces too. The proposed `pnpm dev:trellix` shortcut is still planned in [7.2](Roadmap.md#72--deployment-and-release-review).
 
 | Process | Command | Local address |
 | --- | --- | --- |
@@ -82,6 +92,7 @@ Use the adjacent `.env.example` files to create missing local configuration. Pre
 
 - **Frontend** — Set `NEON_AUTH_BASE_URL`, a private `NEON_AUTH_COOKIE_SECRET` (32 or more characters), `API_URL` and `NEXT_PUBLIC_API_URL` in `apps/app/.env.local`. Both API origins are usually `http://localhost:3001`, with no trailing slash or `/api`. The hosted editors read `NEXT_PUBLIC_TINYMCE_API_KEY`.
 - **API** — Set `NEON_AUTH_BASE_URL` to the same endpoint, `DATABASE_URL` to that Neon branch, and `APP_ORIGIN` to the exact frontend origin. [Startup validation](apps/api/src/config/env.validation.ts) also requires `CLOUDINARY_URL` or all three individual Cloudinary credentials.
+- **Local Markdown** — In development only, set `TRELLIX_LOCAL_ROADMAP_ORIGIN` on both processes to the exact browser origin, matching `APP_ORIGIN` (normally `http://localhost:3005`). Use a direct loopback API origin. See the [frontend](apps/app/.env.example) and [API](apps/api/.env.example) examples. Leave local access disabled on hosted deployments.
 - **Diagnose connectivity** — check Nest at `GET /api/health`, then Next at `GET /api/backend-health`. The latter verifies the server's API origin. If initial loads succeed and saves fail, inspect the browser's origin, token, and response separately. Next also handles `/api/auth/*` and `DELETE /api/account`. Most product calls go directly to Nest.
 
 ## Frontend work
@@ -142,7 +153,7 @@ Run the relevant tests, type checks and lint checks from the repository root. A 
 | Formatting and lint | Use `pnpm exec biome check` with the changed source paths. See `biome.jsonc` for exclusions and Nest overrides. The root `check` and `fix` scripts fetch the latest Ultracite. |
 | Build or packaging | `pnpm exec turbo build --filter=app` or `pnpm exec turbo build --filter=api` includes upstream build tasks. Build both for changes that affect both processes. |
 
-Frontend Vitest uses jsdom and discovers tests under `apps/app/__tests__`, `apps/app/app`, and `apps/app/queries`. For UI changes, also check the affected interaction at relevant viewport sizes. For documentation changes, verify links, paths, and script names against the checkout.
+Frontend Vitest uses jsdom and discovers tests under `apps/app/__tests__`, `apps/app/app`, and `apps/app/queries`. For UI changes, also check the affected interaction at relevant viewport sizes. For documentation changes, verify links, paths and script names against the checkout. The live roadmap and PRD §10.3 example double as importer fixtures. After editing either, run `pnpm --filter app test:run parse-roadmap.test.ts standalone-board.test.ts` and check focus, progress and deferred work.
 
 ## Completion report
 

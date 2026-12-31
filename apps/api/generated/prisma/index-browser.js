@@ -232,6 +232,31 @@ exports.Prisma.AttachmentScalarFieldEnum = {
   createdAt: 'createdAt'
 };
 
+exports.Prisma.RoadmapConnectionScalarFieldEnum = {
+  boardId: 'boardId',
+  workspaceId: 'workspaceId',
+  sourceId: 'sourceId',
+  filename: 'filename',
+  revision: 'revision',
+  requestHash: 'requestHash',
+  focus: 'focus',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.RoadmapMappingScalarFieldEnum = {
+  id: 'id',
+  boardId: 'boardId',
+  line: 'line',
+  number: 'number',
+  depth: 'depth',
+  parentLine: 'parentLine',
+  deferred: 'deferred',
+  listId: 'listId',
+  cardId: 'cardId',
+  checklistId: 'checklistId',
+  itemId: 'itemId'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -261,7 +286,9 @@ exports.Prisma.ModelName = {
   Checklist: 'Checklist',
   CheckItem: 'CheckItem',
   Comment: 'Comment',
-  Attachment: 'Attachment'
+  Attachment: 'Attachment',
+  RoadmapConnection: 'RoadmapConnection',
+  RoadmapMapping: 'RoadmapMapping'
 };
 
 /**

@@ -1,81 +1,47 @@
 # Trellix — Product Requirements Document
 
-Version: 1.0
-Status: Draft
-Product: AI-assisted project planning and management
+**MVP 1 · Personal roadmap tracking**
 
----
+Version 1.0 · Draft
 
 ## 1. Product Overview
 
-Trellix is an existing full-stack Kanban application being extended
-with AI-assisted board generation and Markdown-based development
-roadmap integration.
+Use the existing Trellix board to follow one project's `Roadmap.md`.
+The owner edits the file in Codex or Cursor. Trellix reads it on request.
+The owner can see what changed, what is complete and where to resume work.
 
-The application will retain its existing project management
-functionality while introducing two primary capabilities:
+1. Open **Create → Use Markdown roadmap** in the local app.
+2. Select a file, review the preview and create a connected board once.
+3. Edit the roadmap in the repository.
+4. Click **Sync Roadmap** on the same board to refresh its contents and progress.
 
-- Intelligent board generation using an AI agent.
-- Visual management of development roadmaps stored in Markdown files.
-
-Trellix should support general-purpose project planning while
-providing a personalized experience for software development projects.
-
-The application is primarily a personal productivity tool and a
-portfolio project demonstrating practical AI integration and
-full-stack engineering.
+The [release checklist](#15-version-1-success-criteria) defines when to stop.
+Use Trellix on real projects before choosing the next enhancement.
 
 ## 2. Problem Statement
 
-Software projects developed with AI coding assistants frequently
-evolve through experimentation, changing requirements, and
-nonlinear development.
-
-Markdown roadmaps provide a lightweight way to document development
-progress but become difficult to navigate as projects grow.
-
-Developers need a way to:
-
-- Visualize multiple development phases simultaneously.
-- Identify incomplete work across different phases.
-- Understand overall project progress.
-- Maintain an existing Markdown-based workflow.
-- Update completion statuses without maintaining duplicate records.
-- Generate actionable project plans from natural-language descriptions.
-
-Trellix should reduce administrative overhead and improve visibility
-without requiring developers to abandon their existing tools.
+A long Markdown roadmap makes it hard to see unfinished work across phases.
+The owner works out of order and wants a visual overview without maintaining
+a second task list.
 
 ## 3. Product Goals
 
-- Preserve the existing Kanban experience.
-- Generate useful boards from natural-language prompts.
-- Incorporate contextual AI clarification and tool calling.
-- Support personalized development methodologies.
-- Visualize existing Markdown development roadmaps.
-- Maintain synchronization between roadmap files and connected boards.
-- Reduce cognitive load through clear progress visualization.
-- Provide a polished and accessible user experience.
-- Maintain a reliable, testable and maintainable codebase.
+- Keep ordinary Kanban boards working as they do today.
+- Show the existing roadmap accurately in the familiar board and card dialog.
+- Refresh a connected board manually without changing the file or losing board data.
+- Offer a one-time editable copy for projects that will be managed in Trellix.
 
 ## 4. Target Users
 
 ### Primary User
 
-A software developer who:
-
-- Uses AI coding assistants such as Codex, Cursor or Claude.
-- Maintains development documentation in Markdown.
-- Uses phased development roadmaps.
-- Frequently works on features out of sequence.
-- Prefers lightweight development processes.
-- Benefits from visual organization and progress tracking.
+The owner maintains phased development roadmaps in Markdown and works
+in an editor with a coding assistant. Only the roadmap file is required.
 
 ### Secondary Users
 
-- Developers exploring AI-assisted project management.
-- Individuals creating general-purpose project boards.
-- Portfolio visitors evaluating the application's capabilities.
+Existing users of ordinary boards retain their current workflows.
+Broader planning and collaboration features can follow personal use.
 
 ## 5. Existing Application
 
@@ -109,34 +75,21 @@ removal or replacement.
 
 ## 6. Application Modernization
 
-Before implementing new product features, establish a reliable
-baseline for the existing application.
+Keep the audited Next.js, NestJS and PostgreSQL setup. Preserve existing
+data and verify the affected workflows. Address compatibility, security
+or reliability problems that block the release. Defer removing examples,
+unused packages and broad branding changes.
 
 ### Requirements
 
-- Audit the repository structure.
-- Identify unused applications and packages.
-- Identify obsolete template functionality and branding.
-- Verify frontend and backend communication.
-- Verify authentication and authorization.
-- Inspect the existing database schema.
-- Confirm the current database provider.
-- Evaluate migration to Neon PostgreSQL if necessary.
-- Review dependencies and compatibility.
-- Identify deprecated or unsupported functionality.
-- Review existing automated tests.
-- Establish successful development and production builds.
-
-Remove unnecessary applications and dependencies only after
-confirming they are not required by retained functionality.
-
-Avoid broad dependency upgrades without a demonstrated benefit.
-
-Preserve existing user data.
+Make local startup reproducible from one checkout. The planned
+`pnpm dev:trellix` command should start just the frontend and API
+with the configured local origins. Until delivered, use the
+[two existing commands](AGENTS.md#set-up-and-run).
 
 ## 7. Board Creation
 
-The existing Create Board action will support three creation methods.
+Keep ordinary boards and add one local Markdown entry point.
 
 ### 7.1 Create Manually
 
@@ -146,41 +99,433 @@ Users can create a standard board and manage its contents manually.
 
 ### 7.2 Generate with AI
 
-Users describe a project in natural language.
-
-An AI agent evaluates the request, asks clarifying questions when
-necessary, optionally performs web research and generates a
-structured board.
+Deferred with [phase 3](#9-ai-board-generation). The owner can prepare the
+roadmap in the editor they already use.
 
 ### 7.3 Connect Markdown Roadmap
 
-Users connect an existing Markdown roadmap to Trellix.
+Create one board from a file the browser can read again. The board
+retains its identity across manual syncs. Use the existing card dialog.
 
-Trellix creates a visual board representing the roadmap and
-establishes a relationship with the source document.
+### 7.4 Import Markdown
 
-Continuous filesystem access is initially intended for local
-development environments.
+Users paste Markdown or select a file, review the result and confirm
+creation of a fully editable standard board in their workspace. The
+import is a one-time copy. Later edits to the document or the board
+are independent. Converting a standard board to a connected board
+is outside MVP 1.
 
 ## 8. Board Creation User Flow
 
 ### 8.1 Creation Method Selection
 
-Selecting Create Board presents three distinct options:
-
-- Create manually.
-- Generate with AI.
-- Connect Markdown Roadmap.
-
-Each option includes a concise description and recognizable icon.
-
-Selecting an option opens the corresponding creation experience.
-
-Users can return to the previous selection without creating a board.
-
----
+Keep manual and template creation. **Use Markdown roadmap** opens the
+existing preview. After review, offer **Create connected board** for
+a file with reusable read access and **Create editable copy** for any
+valid input. Pasting or selecting a one-time file only supports the copy.
+Allow Back or Cancel without creating anything.
 
 ## 9. AI Board Generation
+
+Deferred. Preserve the [phase 3 research](Architecture.md#ai-assisted-creation)
+and [planning requirements](#deferred-ai-planning-reference) for later review.
+No MVP 1 workflow needs an AI key, an AI call or a search service.
+
+## 10. Markdown Roadmap Integration
+
+### 10.1 Overview
+
+The Markdown file controls the connected board's structure and progress.
+Trellix never requests write access. It uses the same deterministic parser
+for a paste and a selected file. Preview stays in memory until cleared or
+reloaded. Saving requires a separate confirmation.
+
+Show phases, features, descriptions, checklists, focus and progress in
+document order. Explain invalid headings with a line number and an example.
+Keep the previous valid preview when input fails. Never send Markdown to AI.
+
+### 10.2 Supported Project Documentation
+
+The intended development workflow commonly includes:
+
+- AGENTS.md
+- PRD.md
+- Architecture.md
+- Roadmap.md
+
+Only the roadmap document is required for MVP 1.
+
+Supporting documents must not be required to establish a
+roadmap connection.
+
+### 10.3 Supported Markdown Structure
+
+The supported structure looks like this.
+
+```markdown
+# Project Roadmap
+
+**Current focus — 1.1 Project Foundation**
+
+## Phase 1 — Foundation
+
+### 1.1 — Project Foundation
+
+A brief description of the feature.
+
+#### Exercise 1 — Environment Setup
+
+- [x] Initialize the application.
+- [x] Configure TypeScript.
+- [ ] Configure automated testing.
+
+#### Exercise 2 — Application Layout
+
+- [ ] Create the application shell.
+- [ ] Verify responsive behavior.
+
+### 1.2 — Authentication
+
+- [ ] Configure authentication.
+- [ ] Verify protected routes.
+```
+
+The parser must also accommodate:
+
+- Features without exercise headings.
+- Multiple checklists within a feature.
+- Completed and incomplete checklist items.
+- Markdown links.
+- Inline emphasis and code.
+- Supporting descriptions.
+- Empty or future phases.
+- Deferred work.
+- Existing feature numbering.
+- Checklist items directly beneath feature headings.
+
+Use representative real-world roadmap files when defining and
+testing supported Markdown behavior.
+
+Unsupported structures should produce understandable warnings
+rather than silently discard important content.
+
+### 10.4 Roadmap Mapping
+
+| Markdown element | Trellix representation |
+| --- | --- |
+| Project heading | Initial board name, editable at confirmation and preserved on sync |
+| Phase heading | List |
+| Numbered feature | Card |
+| Exercise heading | Checklist |
+| Checkbox | Checklist item |
+| Supporting prose | Card description where appropriate |
+| Current focus | Highlighted card |
+| Deferred work | Final To Do Later list with one card and checklist per deferred group |
+
+Preserve feature numbering and ordering. Within a checklist show tasks
+and one level of indented subtasks. Allow collapsing a parent without
+changing progress. Each checkbox is independent, including the parent.
+A label without a checkbox contributes nothing to completion.
+
+For deeper nesting, warn once per affected group and display deeper tasks
+at the second level in source order. Keep all checkboxes, their states and
+the original hierarchy in connected mappings. Leave the file untouched.
+Ordinary boards keep their existing editing controls.
+
+When deferred work exists, show the final list in the preview and both
+saved board types. Keep it editable on standalone boards. On connected
+boards, apply the same source controls as for active lists. Exclude
+deferred work from active counts and progress in the preview and on
+connected boards.
+
+Do not use AI to reinterpret or reorganize an existing roadmap.
+
+### 10.5 Connection User Flow
+
+1. Review the project heading, phase, card and task counts, and progress.
+2. Confirm the workspace and board name, initially taken from the heading.
+   Explain that the board content will be saved to the workspace database.
+3. Reread the file before creation. If it changed, automatically refresh
+   the preview, preserve the form choices and ask for confirmation again.
+4. Save the board and its mappings together. Remember read access locally
+   only after success. Reopening the board shows its last saved state.
+
+Use one connected board per project and one active file per board. If the same file is already connected in
+the workspace, offer **Open board** or **Cancel**. Different files may
+share a title or identical content. Treat them independently. Selecting
+a different Git branch never changes the source automatically.
+
+### 10.6 Connected Board Behavior
+
+In the existing header show the filename and **Sync Roadmap**. No separate
+settings screen is needed. On the board and in the API, protect the mapped
+lists, feature titles, descriptions, checklists, ordering and completion.
+Prevent manual changes, moves, archiving and deletion of mapped content.
+Keep the board name, appearance, comments and attachments under owner control.
+Ordinary boards, including editable copies, keep their existing behavior.
+
+### 10.7 Card Detail Experience
+
+Use the existing card dialog. Show the feature number, title, description,
+named checklists and a short read-only indication. Show checked states from
+the last saved roadmap. The owner updates tasks in the editor.
+
+### 10.8 Manual Synchronization
+
+Only **Sync Roadmap** reads the file to update the board. Show progress
+while syncing, then a short summary and the last successful sync time.
+Apply clear additions, matched text and checkbox changes, unambiguous
+same-number feature renames and the explicit current focus. Preserve
+existing IDs, comments, attachments, appearance and the chosen board name.
+
+If read permission or local browser data is lost, prompt for access or
+reselection of the original file on Sync. Confirm the source with the owner.
+Reconnecting restores access only. Keep the same board and require an
+explicit sync to apply changes. Cancelling leaves everything as it was.
+
+### 10.9 Completion Updates
+
+MVP 1 reads completion from Markdown. Writing checkbox changes back to
+the file and recovering interrupted writes are deferred (5.3 and 5.4).
+
+### 10.10 Synchronization Integrity
+
+Match unique feature numbers and tasks within their mapped checklist
+and parent. Ignore checkbox state when matching a task. Never rely on
+a line number or task text alone. Keep Trellix IDs out of Markdown.
+
+Apply the complete validated revision or leave the saved board untouched.
+For unreadable, malformed, stale or uncertain input, explain what prevented
+sync and how to retry. Never claim the snapshot is current after failure.
+Repeating an unchanged sync must leave IDs, counts and content unchanged.
+
+### 10.11 Removed Content
+
+If a source item disappears or cannot be matched safely, stop the entire
+sync. Identify the affected items and keep the last successful board.
+The owner can correct the file and retry. Intentional removals also block
+sync until resolved. Archive, restore and interactive reconciliation are
+deferred to 5.2. Never delete data because a file changed or disappeared.
+
+### 10.12 Local and Hosted Environments
+
+Enable Markdown preview, paste, import, connection and sync only on the
+explicitly configured local app and API. Hosted users can open their saved
+boards, see the last saved state and continue using ordinary boards.
+Enforce the same connected editing rules in both environments.
+
+### 10.13 Markdown Acceptance Criteria
+
+- A valid file creates one ordered board after confirmation. A changed
+  preview needs fresh confirmation. Cancellation creates nothing.
+- A one-time copy stays independently editable and has no sync action.
+- Read-only sync reflects additions, changed checkboxes and matched edits
+  exactly once. The file remains byte-for-byte unchanged.
+- An invalid file, removal, uncertain match or failed save leaves the
+  previous board and all metadata intact. Reconnecting creates no new board.
+- Only the authorized owner can read or sync a board. Hosted services
+  refuse local operations. Mapped edits fail through both the UI and API.
+
+## 11. Progress Tracking
+
+### 11.1 Overview
+
+Connected boards should make it easy to understand project
+progress without navigating away from the Kanban board.
+
+The interface should prioritize visual clarity and minimize
+unnecessary cognitive load.
+
+### 11.2 Overall Progress
+
+Display a single overall progress bar above the board.
+
+The summary includes:
+
+- Completion percentage.
+- Completed checklist item count.
+- Total checklist item count.
+- Current focus when available.
+
+Calculate completion using active roadmap checklist items.
+
+Do not count archived items.
+
+Do not treat features and their contained checklist items as
+separate units of progress.
+
+A roadmap with no checklist items should display an appropriate
+empty state.
+
+Progress represents the proportion of currently documented
+checklist items completed, rather than estimated project effort.
+
+### 11.3 Phase Progress
+
+Display a compact numerical completion indicator in each list
+header.
+
+Examples:
+
+- 3/6
+- 12/16
+- 39/75
+
+Keep phase headers numeric. On each roadmap card, show its feature
+number and title, a compact progress bar, a percentage and the completed
+task count out of the total across its checklists. Show “No tasks” when
+there are no checklist items. Ordinary boards retain their existing layout.
+
+Use restrained styling that preserves the existing board
+visual hierarchy.
+
+Completed phases may display a subtle completion indicator.
+
+### 11.4 Current Focus
+
+When a roadmap explicitly identifies the current focus:
+
+- Highlight the corresponding card.
+- Show the first unchecked task in document order on that card alone.
+  Omit the excerpt if all tasks are complete or the focus cannot be uniquely resolved.
+- Display its feature number and title in the progress summary.
+- Allow users to navigate directly to the card.
+
+Do not assume the earliest incomplete feature is the current focus.
+
+The application must accommodate nonlinear development.
+
+### 11.5 Filtering
+
+Deferred. Keep the full board visible for the first personal trial.
+
+### 11.6 Progress Acceptance Criteria
+
+- Show one overall bar, numeric phase counts and per-card progress.
+- Count every active checkbox once. Exclude archived items and To Do Later.
+- Derive completion from all the card's tasks, with “No tasks” for an empty card.
+- Only a unique explicit focus gets the highlight and first unchecked task.
+- Progress changes after a successful sync and survives reload.
+
+## 12. Design and User Experience
+
+Preserve the application's existing design system and visual
+language.
+
+Reuse existing components and interactions wherever practical.
+
+New features should:
+
+- Maintain visual consistency.
+- Minimize unnecessary interface elements.
+- Support keyboard navigation.
+- Provide visible focus states.
+- Maintain appropriate color contrast.
+- Provide understandable loading and error states.
+- Avoid unnecessary animation.
+- Respect reduced-motion preferences.
+- Support existing responsive layouts.
+
+Roadmap-connected boards should remain visually recognizable as
+Trellix boards.
+
+Do not introduce a separate analytics dashboard for Version 1.
+
+## 13. Authentication and Security
+
+Retain the existing authentication and signup experience.
+
+Require authentication and verify workspace and board ownership on the
+server, including nested resources. Treat Markdown as untrusted input.
+Validate size, structure and links. Keep the confirmed read-only handle in browser IndexedDB.
+Keep paths and handles local and secrets out of logs. Never send roadmap contents to a model.
+
+## 14. Reliability and Testing
+
+Use the existing Vitest and Playwright suites with disposable fixtures.
+
+### Unit Testing
+
+Check parsing, two task levels, warnings, counts, matching and current focus.
+
+### Integration Testing
+
+Verify authorization with two owners, atomic saves, concurrent confirmations,
+retries, rollback and preservation of metadata. Test local and hosted restrictions.
+
+### End-to-End Testing
+
+Exercise preview, editable copy, connection, external edits, manual sync,
+reload and recovery from lost access. Verify ordinary creation, editing and
+drag and drop. Check keyboard use, focus, small screens and error feedback.
+
+## 15. Version 1 Success Criteria
+
+**MVP 1 is ready for personal use when the owner can complete this trial.**
+Verify 4.3 and 4.4 together with isolated data first.
+
+1. Start the local app and API from one checkout. Open an existing ordinary
+   board and verify it is still editable.
+2. Preview a real roadmap. Create a connected board once and reopen it
+   with the same lists, cards, checklists and progress.
+3. In Codex or Cursor, add a task, change a checkbox and move current focus.
+   Verify the saved board stays unchanged until **Sync Roadmap**.
+4. Sync and reload. Verify the new content, counts and focus, with comments
+   and attachments preserved. Sync again without creating duplicates.
+5. Verify a failed sync leaves the last good board usable and that Trellix
+   never changes the source file.
+
+Before release, record the [7.1 and 7.2 checks](Roadmap.md#71--integrated-regression-suite)
+for the supported workflows, including access controls, migration recovery,
+builds, tests and documentation. Gather feedback from actual use before
+expanding scope.
+
+## 16. Version 2 — Deferred Features
+
+Review these ideas after the personal trial. Their inclusion here does
+not schedule implementation. Keep their original [roadmap numbers](Roadmap.md#to-do-later).
+
+- 0.8–0.10 — Optional example, package and branding cleanup.
+- 3.1–3.6 — AI planning, clarification, research, generation and refinement.
+- 4.3 — Custom source labels, worktree switching and project duplicate detection beyond known files.
+- 5.1–5.2 — Visual comparisons, interactive conflict resolution, removal, archival and restoration.
+- 5.3–5.4 — Checkbox write-back and recovery after interrupted writes.
+- 6.2 — Progress filters.
+
+- AI-generated board backgrounds.
+- AI-generated card covers.
+- AI-generated stickers.
+- Persistent conversational board assistant.
+- Optional AI conversion of unsupported Markdown after a standard parse attempt, with explicit consent before sending content and review before accepting changes.
+- A switch between Kanban and hierarchical roadmap views of the same data.
+- MVP 2 — Automatic one-way sync through a local NestJS watcher for a single authorized roadmap.
+- Automatic synchronization when opening a board.
+- Full bidirectional roadmap structure editing.
+- Drag-and-drop reordering of connected roadmap content.
+- GitHub integration.
+- Automatic progress updates from commits or pull requests.
+- Direct Obsidian integration.
+- MCP integration.
+- Evaluate hosted one-time Markdown paste and file imports for editable boards, keeping file connections and sync local.
+- Hosted continuous local filesystem synchronization.
+- Multiple specialized AI agents.
+- Advanced project analytics.
+- Editable development methodology settings.
+- Multiple development methodology profiles.
+- Automatic generation of PRD and architecture documents.
+- Automatic generation of Markdown roadmaps from boards.
+
+## 17. Technical Decisions Requiring Investigation
+
+The [architecture notes](Architecture.md#markdown-synchronization) record the
+file-access experiments and proposed mapping rules. Verify them with the
+[4.3 checklist](Roadmap.md#43--create-a-connected-board). Revisit AI integration,
+file writers and repository cleanup only when that work is selected.
+
+## Deferred AI planning reference
+
+<details>
+<summary>Original phase 3 requirements and test scenarios</summary>
 
 ### 9.1 Overview
 
@@ -260,7 +605,7 @@ The interface should support:
 - Custom text responses.
 - A "Decide for me" option where appropriate.
 
-Version 1 supports one clarification round.
+Limit the first AI planning flow to one clarification round.
 
 When sufficient information is available, proceed directly to
 generation.
@@ -285,8 +630,7 @@ Web research must have configurable usage limits.
 When web research informs generated content, retain relevant
 source links and make them accessible to the user.
 
-Do not introduce Firecrawl or separate web crawling infrastructure
-for Version 1.
+Use the built-in search capability for this proposal.
 
 ### 9.7 Personalized Development Methodology
 
@@ -344,7 +688,7 @@ Generated content must be validated before persistence.
 
 Generated boards should use an appropriate default background color.
 
-AI-generated images are excluded from Version 1.
+Keep image generation separate from the planning workflow.
 
 ### 9.9 Generation Feedback
 
@@ -405,7 +749,7 @@ A failed refinement must preserve the previously successful board.
 The refinement interface is limited to the initial creation
 experience.
 
-A permanent conversational assistant is excluded from Version 1.
+The permanent conversational assistant remains a separate idea.
 
 ### 9.11 AI Generation Acceptance Criteria
 
@@ -422,489 +766,6 @@ A permanent conversational assistant is excluded from Version 1.
 - Natural-language refinement updates the intended content.
 - Previously generated content survives failed refinements.
 - The resulting board remains fully editable.
-
----
-
-## 10. Markdown Roadmap Integration
-
-### 10.1 Overview
-
-Trellix should connect directly to an existing Markdown roadmap
-without requiring Obsidian, an Obsidian plugin, GitHub integration
-or an MCP server.
-
-The Markdown document is the authoritative source of truth for
-roadmap structure and development progress.
-
-Trellix provides a visual representation of the roadmap using
-its existing board interface.
-
-Markdown synchronization should use deterministic application
-logic and should not require AI API requests.
-
-### 10.2 Supported Project Documentation
-
-The intended development workflow commonly includes:
-
-- AGENTS.md
-- PRD.md
-- ARCHITECTURE.md
-- ROADMAP.md
-
-Only the roadmap document is required for Version 1.
-
-Supporting documents must not be required to establish a
-roadmap connection.
-
-### 10.3 Supported Markdown Structure
-
-The initial supported format should accommodate the following:
-
-# Project Roadmap
-
-**Current focus — 1.1 Project Foundation**
-
-## Phase 1 — Foundation
-
-### 1.1 — Project Foundation
-
-A brief description of the feature.
-
-#### Exercise 1 — Environment Setup
-
-- [x] Initialize the application.
-- [x] Configure TypeScript.
-- [ ] Configure automated testing.
-
-#### Exercise 2 — Application Layout
-
-- [ ] Create the application shell.
-- [ ] Verify responsive behavior.
-
-### 1.2 — Authentication
-
-- [ ] Configure authentication.
-- [ ] Verify protected routes.
-
-The parser must also accommodate:
-
-- Features without exercise headings.
-- Multiple checklists within a feature.
-- Completed and incomplete checklist items.
-- Markdown links.
-- Inline emphasis and code.
-- Supporting descriptions.
-- Empty or future phases.
-- Deferred work.
-- Existing feature numbering.
-- Checklist items directly beneath feature headings.
-
-Use representative real-world roadmap files when defining and
-testing supported Markdown behavior.
-
-Unsupported structures should produce understandable warnings
-rather than silently discard important content.
-
-### 10.4 Roadmap Mapping
-
-| Markdown element | Trellix representation |
-| --- | --- |
-| Project heading | Board name |
-| Phase heading | List |
-| Numbered feature | Card |
-| Exercise heading | Checklist |
-| Checkbox | Checklist item |
-| Supporting prose | Card description where appropriate |
-| Current focus | Highlighted card |
-| Deferred work | Corresponding deferred section |
-
-Preserve original feature numbering and ordering.
-
-Do not use AI to reinterpret or reorganize an existing roadmap.
-
-### 10.5 Connection User Flow
-
-Selecting Connect Markdown Roadmap opens a connection dialog.
-
-Users can:
-
-- Select or authorize access to a local roadmap file.
-- View the detected project title.
-- Review the number of phases.
-- Review the number of cards.
-- Review the number of checklist items.
-- Review existing completion progress.
-- Confirm creation of the connected board.
-
-The application should identify invalid or unsupported documents
-before creating a board.
-
-Prevent accidental duplicate connections to the same roadmap
-within the same user workspace.
-
-### 10.6 Connected Board Behavior
-
-Connected boards use the existing Kanban interface with
-restrictions appropriate to synchronized content.
-
-The following are controlled by the roadmap:
-
-- Phase names.
-- Phase ordering.
-- Feature names.
-- Feature ordering.
-- Roadmap-derived descriptions.
-- Checklist names.
-- Checklist item text.
-- Checklist ordering.
-
-The following interactions are supported in Trellix:
-
-- Checking and unchecking checklist items.
-- Viewing card details.
-- Viewing progress.
-- Adding comments.
-- Managing attachments.
-- Managing Trellix-specific metadata.
-- Customizing the board's existing appearance.
-
-Dragging and dropping roadmap-controlled lists and cards is
-disabled for Version 1.
-
-Users must not be able to independently rename, reorder, delete
-or restructure synchronized roadmap content through Trellix.
-
-These restrictions must also be enforced by the backend.
-
-Standard boards remain unaffected by these restrictions.
-
-### 10.7 Card Detail Experience
-
-Reuse the existing Trellix card detail modal.
-
-Connected cards should display:
-
-- Original feature number and title.
-- Feature description where available.
-- Multiple exercise checklists.
-- Interactive checklist completion controls.
-- Comments and attachments.
-- A subtle indication that the card is roadmap-connected.
-
-Roadmap-controlled text and structure should be read-only.
-
-Checklist completion should remain interactive.
-
-A connected card containing checklist items is considered complete
-when all mapped checklist items are complete.
-
-Do not provide an independent card completion action that creates
-a conflict with the roadmap.
-
-### 10.8 Manual Synchronization
-
-Version 1 should provide an explicit Sync Roadmap action.
-
-When synchronization is requested, Trellix should:
-
-- Read the latest authorized roadmap document.
-- Identify new phases and features.
-- Identify updated content.
-- Identify changed completion statuses.
-- Identify removed content.
-- Update the corresponding board representation.
-- Preserve unrelated Trellix-specific metadata.
-- Recalculate progress.
-
-Display synchronization status and the last successful
-synchronization time.
-
-Repeated synchronization of an unchanged document must not
-create duplicates or unnecessary changes.
-
-Continuous filesystem monitoring is deferred.
-
-### 10.9 Completion Updates
-
-When a user checks or unchecks a roadmap-connected checklist item,
-Trellix should update the corresponding Markdown checkbox.
-
-Only the intended checkbox should be modified.
-
-Preserve surrounding Markdown content, formatting, links,
-comments, headings and unrelated changes.
-
-The database and displayed completion state should reflect the
-successfully updated document.
-
-If the Markdown document cannot be updated safely:
-
-- Do not report the change as successfully synchronized.
-- Preserve the original document.
-- Restore or reconcile the displayed completion state.
-- Provide a meaningful error and recovery action.
-
-### 10.10 Synchronization Integrity
-
-The architecture must provide a reliable method of associating
-roadmap elements with existing database records.
-
-The solution must account for:
-
-- Renamed features.
-- Reordered features.
-- Renamed checklist items.
-- Duplicate checklist wording.
-- Added and removed tasks.
-- Concurrent document changes.
-- Missing or relocated documents.
-- Interrupted synchronization.
-- Database or filesystem failures.
-
-The architecture audit should evaluate suitable identification
-and reconciliation strategies before implementation.
-
-Do not rely exclusively on line numbers or potentially duplicated
-task descriptions.
-
-Do not silently introduce additional files or modify existing
-Markdown conventions without documenting the decision.
-
-If an item cannot be matched reliably, flag the ambiguity rather
-than risk updating the wrong content.
-
-### 10.11 Removed Content
-
-When roadmap-controlled content is removed from the source
-document, archive the corresponding records where supported.
-
-Preserve associated comments, attachments and other user data.
-
-Do not permanently delete content solely because it disappeared
-from the roadmap.
-
-The application must distinguish an intentionally removed section
-from a missing, unreadable or incorrectly parsed document.
-
-### 10.12 Local and Hosted Environments
-
-Live roadmap synchronization is initially intended for local use.
-
-The application must clearly communicate when local filesystem
-access is unavailable.
-
-Hosted users must retain access to standard board creation and
-AI board generation.
-
-A hosted deployment must not expose local filesystem access.
-
-Previously synchronized content must never be represented as
-current when its source document cannot be reached.
-
-### 10.13 Markdown Acceptance Criteria
-
-- A valid roadmap creates the expected phases and cards.
-- Multiple exercise checklists appear within the correct cards.
-- Original feature numbering is preserved.
-- Existing completion states are accurately represented.
-- Synchronizing an unchanged roadmap produces no duplicates.
-- Newly added roadmap items appear after synchronization.
-- Removed features are archived without losing user metadata.
-- Checking an item updates the correct Markdown checkbox.
-- Unchecking an item updates the correct Markdown checkbox.
-- Unrelated Markdown content remains unchanged.
-- Ambiguous matches do not result in incorrect writes.
-- Missing documents do not cause mass archival.
-- Roadmap-controlled content cannot be reordered through Trellix.
-- Synchronization does not require AI API usage.
-
----
-
-## 11. Progress Tracking
-
-### 11.1 Overview
-
-Connected boards should make it easy to understand project
-progress without navigating away from the Kanban board.
-
-The interface should prioritize visual clarity and minimize
-unnecessary cognitive load.
-
-### 11.2 Overall Progress
-
-Display a single overall progress bar above the board.
-
-The summary includes:
-
-- Completion percentage.
-- Completed checklist item count.
-- Total checklist item count.
-- Current focus when available.
-
-Calculate completion using active roadmap checklist items.
-
-Do not count archived items.
-
-Do not treat features and their contained checklist items as
-separate units of progress.
-
-A roadmap with no checklist items should display an appropriate
-empty state.
-
-Progress represents the proportion of currently documented
-checklist items completed, rather than estimated project effort.
-
-### 11.3 Phase Progress
-
-Display a compact numerical completion indicator in each list
-header.
-
-Examples:
-
-- 3/6
-- 12/16
-- 39/75
-
-Do not display individual progress bars within lists.
-
-Use restrained styling that preserves the existing board
-visual hierarchy.
-
-Completed phases may display a subtle completion indicator.
-
-### 11.4 Current Focus
-
-When a roadmap explicitly identifies the current focus:
-
-- Highlight the corresponding card.
-- Display its feature number and title in the progress summary.
-- Allow users to navigate directly to the card.
-
-Do not assume the earliest incomplete feature is the current focus.
-
-The application must accommodate nonlinear development.
-
-### 11.5 Filtering
-
-Provide lightweight controls to:
-
-- Hide completed cards.
-- Hide completed phases.
-- Identify partially completed features.
-- Restore the complete board view.
-
-Filtering must not modify underlying roadmap data.
-
-The overall progress calculation should remain consistent when
-filters are applied.
-
-### 11.6 Progress Acceptance Criteria
-
-- Completion totals match the source roadmap.
-- Only one overall progress bar is displayed.
-- Each applicable phase displays numerical completion counts.
-- Updating a checkbox recalculates progress.
-- Current focus is accurately identified when available.
-- Completed work can be hidden without deleting data.
-- Filtering does not alter the overall completion percentage.
-
----
-
-## 12. Design and User Experience
-
-Preserve the application's existing design system and visual
-language.
-
-Reuse existing components and interactions wherever practical.
-
-New features should:
-
-- Maintain visual consistency.
-- Minimize unnecessary interface elements.
-- Support keyboard navigation.
-- Provide visible focus states.
-- Maintain appropriate color contrast.
-- Provide understandable loading and error states.
-- Avoid unnecessary animation.
-- Respect reduced-motion preferences.
-- Support existing responsive layouts.
-
-Roadmap-connected boards should remain visually recognizable as
-Trellix boards.
-
-Do not introduce a separate analytics dashboard for Version 1.
-
-## 13. Authentication and Security
-
-Retain the existing authentication and signup experience.
-
-Users must authenticate before accessing private boards or
-generating AI boards.
-
-Requirements include:
-
-- Enforce board ownership and authorization.
-- Protect AI service credentials.
-- Validate incoming requests and generated content.
-- Apply configurable AI usage limits.
-- Prevent unrestricted local filesystem access.
-- Restrict roadmap operations to explicitly authorized documents.
-- Prevent unauthorized cross-user access.
-- Treat external web content and imported Markdown as untrusted data.
-- Avoid exposing private roadmap contents through AI requests.
-- Avoid logging sensitive information.
-
-AI-generated or externally retrieved content must never override
-application security or authorization rules.
-
-## 14. Reliability and Testing
-
-Audit the existing testing infrastructure before introducing
-additional tools.
-
-Prefer the existing Vitest and Playwright configurations where
-appropriate.
-
-### Unit Testing
-
-Cover:
-
-- Markdown parsing.
-- Roadmap mapping.
-- Completion calculations.
-- Checklist identification.
-- Synchronization reconciliation.
-- AI structured output validation.
-- Agent decision handling.
-- Permission rules.
-
-### Integration Testing
-
-Cover:
-
-- Board creation.
-- Database persistence.
-- Multiple checklists per card.
-- Authentication and authorization.
-- Roadmap import.
-- Repeated synchronization.
-- Safe Markdown updates.
-- Synchronization recovery.
-- AI generation and refinement.
-
-### End-to-End Testing
-
-Cover critical user workflows:
-
-- Manual board creation.
-- Standard board editing and drag-and-drop.
-- AI board generation.
-- AI clarification.
-- Board refinement.
-- Markdown connection.
-- Roadmap synchronization.
-- Checklist completion.
-- Progress filtering.
 
 ### AI Testing
 
@@ -925,70 +786,4 @@ Maintain representative scenarios covering:
 Live AI evaluations should be separate from routine automated
 tests and explicitly controlled to avoid unnecessary costs.
 
-## 15. Version 1 Success Criteria
-
-Version 1 is successful when:
-
-- The existing application has a verified working baseline.
-- Unnecessary experimental applications are safely removed.
-- Existing standard board functionality remains operational.
-- Users can create boards through all supported creation methods.
-- AI generation produces actionable, structured boards.
-- The agent can ask relevant clarification questions.
-- The agent can selectively invoke web search.
-- Software development boards use personalized methodology.
-- Generated boards can be refined through natural language.
-- Existing Markdown roadmaps can be visualized accurately.
-- Manual synchronization safely updates connected boards.
-- Checklist completion can update the source Markdown document.
-- Project progress is visible and accurate.
-- Critical workflows have automated test coverage.
-- Relevant build, lint, type-check and test commands pass.
-- Project documentation reflects the implemented application.
-
-## 16. Version 2 — Deferred Features
-
-The following features are intentionally excluded from Version 1:
-
-- AI-generated board backgrounds.
-- AI-generated card covers.
-- AI-generated stickers.
-- Persistent conversational board assistant.
-- Automatic filesystem monitoring.
-- Automatic synchronization when opening a board.
-- Full bidirectional roadmap structure editing.
-- Drag-and-drop reordering of connected roadmap content.
-- GitHub integration.
-- Automatic progress updates from commits or pull requests.
-- Direct Obsidian integration.
-- MCP integration.
-- Hosted continuous local filesystem synchronization.
-- Multiple specialized AI agents.
-- Advanced project analytics.
-- Editable development methodology settings.
-- Multiple development methodology profiles.
-- Automatic generation of PRD and architecture documents.
-- Automatic generation of Markdown roadmaps from boards.
-
-## 17. Technical Decisions Requiring Investigation
-
-The following decisions should be resolved during the repository
-audit and architecture planning process:
-
-- Current database provider and migration requirements.
-- Existing frontend support for multiple checklists.
-- Existing data model suitability for connected boards.
-- Safe local filesystem access.
-- Stable identification of Markdown elements.
-- Reconciliation between Markdown and database records.
-- Failure recovery across filesystem and database operations.
-- AI agent SDK and execution strategy.
-- Generation progress streaming.
-- AI usage limits and cost controls.
-- Integration with existing frontend state management.
-- Safe removal of unused monorepo applications and packages.
-
-Document significant tradeoffs in ARCHITECTURE.md.
-
-Avoid introducing infrastructure that is unnecessary for
-Version 1.
+</details>

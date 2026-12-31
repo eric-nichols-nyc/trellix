@@ -63,6 +63,16 @@ export type Comment = $Result.DefaultSelection<Prisma.$CommentPayload>
  * 
  */
 export type Attachment = $Result.DefaultSelection<Prisma.$AttachmentPayload>
+/**
+ * Model RoadmapConnection
+ * 
+ */
+export type RoadmapConnection = $Result.DefaultSelection<Prisma.$RoadmapConnectionPayload>
+/**
+ * Model RoadmapMapping
+ * 
+ */
+export type RoadmapMapping = $Result.DefaultSelection<Prisma.$RoadmapMappingPayload>
 
 /**
  * Enums
@@ -297,6 +307,26 @@ export class PrismaClient<
     * ```
     */
   get attachment(): Prisma.AttachmentDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.roadmapConnection`: Exposes CRUD operations for the **RoadmapConnection** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more RoadmapConnections
+    * const roadmapConnections = await prisma.roadmapConnection.findMany()
+    * ```
+    */
+  get roadmapConnection(): Prisma.RoadmapConnectionDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.roadmapMapping`: Exposes CRUD operations for the **RoadmapMapping** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more RoadmapMappings
+    * const roadmapMappings = await prisma.roadmapMapping.findMany()
+    * ```
+    */
+  get roadmapMapping(): Prisma.RoadmapMappingDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -740,7 +770,9 @@ export namespace Prisma {
     Checklist: 'Checklist',
     CheckItem: 'CheckItem',
     Comment: 'Comment',
-    Attachment: 'Attachment'
+    Attachment: 'Attachment',
+    RoadmapConnection: 'RoadmapConnection',
+    RoadmapMapping: 'RoadmapMapping'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -756,7 +788,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "workspace" | "board" | "list" | "card" | "label" | "checklist" | "checkItem" | "comment" | "attachment"
+      modelProps: "user" | "workspace" | "board" | "list" | "card" | "label" | "checklist" | "checkItem" | "comment" | "attachment" | "roadmapConnection" | "roadmapMapping"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1500,6 +1532,154 @@ export namespace Prisma {
           }
         }
       }
+      RoadmapConnection: {
+        payload: Prisma.$RoadmapConnectionPayload<ExtArgs>
+        fields: Prisma.RoadmapConnectionFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.RoadmapConnectionFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RoadmapConnectionPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.RoadmapConnectionFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RoadmapConnectionPayload>
+          }
+          findFirst: {
+            args: Prisma.RoadmapConnectionFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RoadmapConnectionPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.RoadmapConnectionFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RoadmapConnectionPayload>
+          }
+          findMany: {
+            args: Prisma.RoadmapConnectionFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RoadmapConnectionPayload>[]
+          }
+          create: {
+            args: Prisma.RoadmapConnectionCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RoadmapConnectionPayload>
+          }
+          createMany: {
+            args: Prisma.RoadmapConnectionCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.RoadmapConnectionCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RoadmapConnectionPayload>[]
+          }
+          delete: {
+            args: Prisma.RoadmapConnectionDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RoadmapConnectionPayload>
+          }
+          update: {
+            args: Prisma.RoadmapConnectionUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RoadmapConnectionPayload>
+          }
+          deleteMany: {
+            args: Prisma.RoadmapConnectionDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.RoadmapConnectionUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.RoadmapConnectionUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RoadmapConnectionPayload>[]
+          }
+          upsert: {
+            args: Prisma.RoadmapConnectionUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RoadmapConnectionPayload>
+          }
+          aggregate: {
+            args: Prisma.RoadmapConnectionAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateRoadmapConnection>
+          }
+          groupBy: {
+            args: Prisma.RoadmapConnectionGroupByArgs<ExtArgs>
+            result: $Utils.Optional<RoadmapConnectionGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.RoadmapConnectionCountArgs<ExtArgs>
+            result: $Utils.Optional<RoadmapConnectionCountAggregateOutputType> | number
+          }
+        }
+      }
+      RoadmapMapping: {
+        payload: Prisma.$RoadmapMappingPayload<ExtArgs>
+        fields: Prisma.RoadmapMappingFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.RoadmapMappingFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RoadmapMappingPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.RoadmapMappingFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RoadmapMappingPayload>
+          }
+          findFirst: {
+            args: Prisma.RoadmapMappingFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RoadmapMappingPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.RoadmapMappingFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RoadmapMappingPayload>
+          }
+          findMany: {
+            args: Prisma.RoadmapMappingFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RoadmapMappingPayload>[]
+          }
+          create: {
+            args: Prisma.RoadmapMappingCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RoadmapMappingPayload>
+          }
+          createMany: {
+            args: Prisma.RoadmapMappingCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.RoadmapMappingCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RoadmapMappingPayload>[]
+          }
+          delete: {
+            args: Prisma.RoadmapMappingDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RoadmapMappingPayload>
+          }
+          update: {
+            args: Prisma.RoadmapMappingUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RoadmapMappingPayload>
+          }
+          deleteMany: {
+            args: Prisma.RoadmapMappingDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.RoadmapMappingUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.RoadmapMappingUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RoadmapMappingPayload>[]
+          }
+          upsert: {
+            args: Prisma.RoadmapMappingUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RoadmapMappingPayload>
+          }
+          aggregate: {
+            args: Prisma.RoadmapMappingAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateRoadmapMapping>
+          }
+          groupBy: {
+            args: Prisma.RoadmapMappingGroupByArgs<ExtArgs>
+            result: $Utils.Optional<RoadmapMappingGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.RoadmapMappingCountArgs<ExtArgs>
+            result: $Utils.Optional<RoadmapMappingCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -1618,6 +1798,8 @@ export namespace Prisma {
     checkItem?: CheckItemOmit
     comment?: CommentOmit
     attachment?: AttachmentOmit
+    roadmapConnection?: RoadmapConnectionOmit
+    roadmapMapping?: RoadmapMappingOmit
   }
 
   /* Types for Logging */
@@ -1988,6 +2170,37 @@ export namespace Prisma {
    */
   export type ChecklistCountOutputTypeCountItemsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: CheckItemWhereInput
+  }
+
+
+  /**
+   * Count Type RoadmapConnectionCountOutputType
+   */
+
+  export type RoadmapConnectionCountOutputType = {
+    mappings: number
+  }
+
+  export type RoadmapConnectionCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    mappings?: boolean | RoadmapConnectionCountOutputTypeCountMappingsArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * RoadmapConnectionCountOutputType without action
+   */
+  export type RoadmapConnectionCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RoadmapConnectionCountOutputType
+     */
+    select?: RoadmapConnectionCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * RoadmapConnectionCountOutputType without action
+   */
+  export type RoadmapConnectionCountOutputTypeCountMappingsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: RoadmapMappingWhereInput
   }
 
 
@@ -4577,6 +4790,7 @@ export namespace Prisma {
     workspaceId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    roadmap?: boolean | Board$roadmapArgs<ExtArgs>
     user?: boolean | UserDefaultArgs<ExtArgs>
     workspace?: boolean | WorkspaceDefaultArgs<ExtArgs>
     lists?: boolean | Board$listsArgs<ExtArgs>
@@ -4645,6 +4859,7 @@ export namespace Prisma {
 
   export type BoardOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "shortLink" | "background" | "backgroundImage" | "backgroundBrightness" | "backgroundBottomColor" | "backgroundTopColor" | "backgroundColor" | "starred" | "closed" | "userId" | "workspaceId" | "createdAt" | "updatedAt", ExtArgs["result"]["board"]>
   export type BoardInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    roadmap?: boolean | Board$roadmapArgs<ExtArgs>
     user?: boolean | UserDefaultArgs<ExtArgs>
     workspace?: boolean | WorkspaceDefaultArgs<ExtArgs>
     lists?: boolean | Board$listsArgs<ExtArgs>
@@ -4664,6 +4879,7 @@ export namespace Prisma {
   export type $BoardPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "Board"
     objects: {
+      roadmap: Prisma.$RoadmapConnectionPayload<ExtArgs> | null
       user: Prisma.$UserPayload<ExtArgs>
       workspace: Prisma.$WorkspacePayload<ExtArgs>
       lists: Prisma.$ListPayload<ExtArgs>[]
@@ -5080,6 +5296,7 @@ export namespace Prisma {
    */
   export interface Prisma__BoardClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
+    roadmap<T extends Board$roadmapArgs<ExtArgs> = {}>(args?: Subset<T, Board$roadmapArgs<ExtArgs>>): Prisma__RoadmapConnectionClient<$Result.GetResult<Prisma.$RoadmapConnectionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     workspace<T extends WorkspaceDefaultArgs<ExtArgs> = {}>(args?: Subset<T, WorkspaceDefaultArgs<ExtArgs>>): Prisma__WorkspaceClient<$Result.GetResult<Prisma.$WorkspacePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     lists<T extends Board$listsArgs<ExtArgs> = {}>(args?: Subset<T, Board$listsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ListPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -5525,6 +5742,25 @@ export namespace Prisma {
   }
 
   /**
+   * Board.roadmap
+   */
+  export type Board$roadmapArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RoadmapConnection
+     */
+    select?: RoadmapConnectionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RoadmapConnection
+     */
+    omit?: RoadmapConnectionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RoadmapConnectionInclude<ExtArgs> | null
+    where?: RoadmapConnectionWhereInput
+  }
+
+  /**
    * Board.lists
    */
   export type Board$listsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -5829,6 +6065,7 @@ export namespace Prisma {
     boardId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    roadmap?: boolean | List$roadmapArgs<ExtArgs>
     board?: boolean | BoardDefaultArgs<ExtArgs>
     cards?: boolean | List$cardsArgs<ExtArgs>
     _count?: boolean | ListCountOutputTypeDefaultArgs<ExtArgs>
@@ -5868,6 +6105,7 @@ export namespace Prisma {
 
   export type ListOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "pos" | "closed" | "boardId" | "createdAt" | "updatedAt", ExtArgs["result"]["list"]>
   export type ListInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    roadmap?: boolean | List$roadmapArgs<ExtArgs>
     board?: boolean | BoardDefaultArgs<ExtArgs>
     cards?: boolean | List$cardsArgs<ExtArgs>
     _count?: boolean | ListCountOutputTypeDefaultArgs<ExtArgs>
@@ -5882,6 +6120,7 @@ export namespace Prisma {
   export type $ListPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "List"
     objects: {
+      roadmap: Prisma.$RoadmapMappingPayload<ExtArgs> | null
       board: Prisma.$BoardPayload<ExtArgs>
       cards: Prisma.$CardPayload<ExtArgs>[]
     }
@@ -6287,6 +6526,7 @@ export namespace Prisma {
    */
   export interface Prisma__ListClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
+    roadmap<T extends List$roadmapArgs<ExtArgs> = {}>(args?: Subset<T, List$roadmapArgs<ExtArgs>>): Prisma__RoadmapMappingClient<$Result.GetResult<Prisma.$RoadmapMappingPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     board<T extends BoardDefaultArgs<ExtArgs> = {}>(args?: Subset<T, BoardDefaultArgs<ExtArgs>>): Prisma__BoardClient<$Result.GetResult<Prisma.$BoardPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     cards<T extends List$cardsArgs<ExtArgs> = {}>(args?: Subset<T, List$cardsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CardPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
@@ -6721,6 +6961,25 @@ export namespace Prisma {
   }
 
   /**
+   * List.roadmap
+   */
+  export type List$roadmapArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RoadmapMapping
+     */
+    select?: RoadmapMappingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RoadmapMapping
+     */
+    omit?: RoadmapMappingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RoadmapMappingInclude<ExtArgs> | null
+    where?: RoadmapMappingWhereInput
+  }
+
+  /**
    * List.cards
    */
   export type List$cardsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -7041,6 +7300,7 @@ export namespace Prisma {
     assigneeId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    roadmap?: boolean | Card$roadmapArgs<ExtArgs>
     list?: boolean | ListDefaultArgs<ExtArgs>
     board?: boolean | BoardDefaultArgs<ExtArgs>
     assignee?: boolean | Card$assigneeArgs<ExtArgs>
@@ -7113,6 +7373,7 @@ export namespace Prisma {
 
   export type CardOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "description" | "pos" | "closed" | "completed" | "dueDate" | "shortLink" | "coverColor" | "coverImage" | "listId" | "boardId" | "assigneeId" | "createdAt" | "updatedAt", ExtArgs["result"]["card"]>
   export type CardInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    roadmap?: boolean | Card$roadmapArgs<ExtArgs>
     list?: boolean | ListDefaultArgs<ExtArgs>
     board?: boolean | BoardDefaultArgs<ExtArgs>
     assignee?: boolean | Card$assigneeArgs<ExtArgs>
@@ -7136,6 +7397,7 @@ export namespace Prisma {
   export type $CardPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "Card"
     objects: {
+      roadmap: Prisma.$RoadmapMappingPayload<ExtArgs> | null
       list: Prisma.$ListPayload<ExtArgs>
       board: Prisma.$BoardPayload<ExtArgs>
       assignee: Prisma.$UserPayload<ExtArgs> | null
@@ -7569,6 +7831,7 @@ export namespace Prisma {
    */
   export interface Prisma__CardClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
+    roadmap<T extends Card$roadmapArgs<ExtArgs> = {}>(args?: Subset<T, Card$roadmapArgs<ExtArgs>>): Prisma__RoadmapMappingClient<$Result.GetResult<Prisma.$RoadmapMappingPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     list<T extends ListDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ListDefaultArgs<ExtArgs>>): Prisma__ListClient<$Result.GetResult<Prisma.$ListPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     board<T extends BoardDefaultArgs<ExtArgs> = {}>(args?: Subset<T, BoardDefaultArgs<ExtArgs>>): Prisma__BoardClient<$Result.GetResult<Prisma.$BoardPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     assignee<T extends Card$assigneeArgs<ExtArgs> = {}>(args?: Subset<T, Card$assigneeArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
@@ -8013,6 +8276,25 @@ export namespace Prisma {
      * Limit how many Cards to delete.
      */
     limit?: number
+  }
+
+  /**
+   * Card.roadmap
+   */
+  export type Card$roadmapArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RoadmapMapping
+     */
+    select?: RoadmapMappingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RoadmapMapping
+     */
+    omit?: RoadmapMappingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RoadmapMappingInclude<ExtArgs> | null
+    where?: RoadmapMappingWhereInput
   }
 
   /**
@@ -9414,6 +9696,7 @@ export namespace Prisma {
     name?: boolean
     pos?: boolean
     cardId?: boolean
+    roadmap?: boolean | Checklist$roadmapArgs<ExtArgs>
     card?: boolean | CardDefaultArgs<ExtArgs>
     items?: boolean | Checklist$itemsArgs<ExtArgs>
     _count?: boolean | ChecklistCountOutputTypeDefaultArgs<ExtArgs>
@@ -9444,6 +9727,7 @@ export namespace Prisma {
 
   export type ChecklistOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "pos" | "cardId", ExtArgs["result"]["checklist"]>
   export type ChecklistInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    roadmap?: boolean | Checklist$roadmapArgs<ExtArgs>
     card?: boolean | CardDefaultArgs<ExtArgs>
     items?: boolean | Checklist$itemsArgs<ExtArgs>
     _count?: boolean | ChecklistCountOutputTypeDefaultArgs<ExtArgs>
@@ -9458,6 +9742,7 @@ export namespace Prisma {
   export type $ChecklistPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "Checklist"
     objects: {
+      roadmap: Prisma.$RoadmapMappingPayload<ExtArgs> | null
       card: Prisma.$CardPayload<ExtArgs>
       items: Prisma.$CheckItemPayload<ExtArgs>[]
     }
@@ -9860,6 +10145,7 @@ export namespace Prisma {
    */
   export interface Prisma__ChecklistClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
+    roadmap<T extends Checklist$roadmapArgs<ExtArgs> = {}>(args?: Subset<T, Checklist$roadmapArgs<ExtArgs>>): Prisma__RoadmapMappingClient<$Result.GetResult<Prisma.$RoadmapMappingPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     card<T extends CardDefaultArgs<ExtArgs> = {}>(args?: Subset<T, CardDefaultArgs<ExtArgs>>): Prisma__CardClient<$Result.GetResult<Prisma.$CardPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     items<T extends Checklist$itemsArgs<ExtArgs> = {}>(args?: Subset<T, Checklist$itemsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CheckItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
@@ -10291,6 +10577,25 @@ export namespace Prisma {
   }
 
   /**
+   * Checklist.roadmap
+   */
+  export type Checklist$roadmapArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RoadmapMapping
+     */
+    select?: RoadmapMappingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RoadmapMapping
+     */
+    omit?: RoadmapMappingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RoadmapMappingInclude<ExtArgs> | null
+    where?: RoadmapMappingWhereInput
+  }
+
+  /**
    * Checklist.items
    */
   export type Checklist$itemsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -10531,6 +10836,7 @@ export namespace Prisma {
     pos?: boolean
     completed?: boolean
     checklistId?: boolean
+    roadmap?: boolean | CheckItem$roadmapArgs<ExtArgs>
     checklist?: boolean | ChecklistDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["checkItem"]>
 
@@ -10562,6 +10868,7 @@ export namespace Prisma {
 
   export type CheckItemOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "pos" | "completed" | "checklistId", ExtArgs["result"]["checkItem"]>
   export type CheckItemInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    roadmap?: boolean | CheckItem$roadmapArgs<ExtArgs>
     checklist?: boolean | ChecklistDefaultArgs<ExtArgs>
   }
   export type CheckItemIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -10574,6 +10881,7 @@ export namespace Prisma {
   export type $CheckItemPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "CheckItem"
     objects: {
+      roadmap: Prisma.$RoadmapMappingPayload<ExtArgs> | null
       checklist: Prisma.$ChecklistPayload<ExtArgs>
     }
     scalars: $Extensions.GetPayloadResult<{
@@ -10976,6 +11284,7 @@ export namespace Prisma {
    */
   export interface Prisma__CheckItemClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
+    roadmap<T extends CheckItem$roadmapArgs<ExtArgs> = {}>(args?: Subset<T, CheckItem$roadmapArgs<ExtArgs>>): Prisma__RoadmapMappingClient<$Result.GetResult<Prisma.$RoadmapMappingPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     checklist<T extends ChecklistDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ChecklistDefaultArgs<ExtArgs>>): Prisma__ChecklistClient<$Result.GetResult<Prisma.$ChecklistPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -11404,6 +11713,25 @@ export namespace Prisma {
      * Limit how many CheckItems to delete.
      */
     limit?: number
+  }
+
+  /**
+   * CheckItem.roadmap
+   */
+  export type CheckItem$roadmapArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RoadmapMapping
+     */
+    select?: RoadmapMappingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RoadmapMapping
+     */
+    omit?: RoadmapMappingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RoadmapMappingInclude<ExtArgs> | null
+    where?: RoadmapMappingWhereInput
   }
 
   /**
@@ -13718,6 +14046,2419 @@ export namespace Prisma {
 
 
   /**
+   * Model RoadmapConnection
+   */
+
+  export type AggregateRoadmapConnection = {
+    _count: RoadmapConnectionCountAggregateOutputType | null
+    _min: RoadmapConnectionMinAggregateOutputType | null
+    _max: RoadmapConnectionMaxAggregateOutputType | null
+  }
+
+  export type RoadmapConnectionMinAggregateOutputType = {
+    boardId: string | null
+    workspaceId: string | null
+    sourceId: string | null
+    filename: string | null
+    revision: string | null
+    requestHash: string | null
+    focus: string | null
+    createdAt: Date | null
+  }
+
+  export type RoadmapConnectionMaxAggregateOutputType = {
+    boardId: string | null
+    workspaceId: string | null
+    sourceId: string | null
+    filename: string | null
+    revision: string | null
+    requestHash: string | null
+    focus: string | null
+    createdAt: Date | null
+  }
+
+  export type RoadmapConnectionCountAggregateOutputType = {
+    boardId: number
+    workspaceId: number
+    sourceId: number
+    filename: number
+    revision: number
+    requestHash: number
+    focus: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type RoadmapConnectionMinAggregateInputType = {
+    boardId?: true
+    workspaceId?: true
+    sourceId?: true
+    filename?: true
+    revision?: true
+    requestHash?: true
+    focus?: true
+    createdAt?: true
+  }
+
+  export type RoadmapConnectionMaxAggregateInputType = {
+    boardId?: true
+    workspaceId?: true
+    sourceId?: true
+    filename?: true
+    revision?: true
+    requestHash?: true
+    focus?: true
+    createdAt?: true
+  }
+
+  export type RoadmapConnectionCountAggregateInputType = {
+    boardId?: true
+    workspaceId?: true
+    sourceId?: true
+    filename?: true
+    revision?: true
+    requestHash?: true
+    focus?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type RoadmapConnectionAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which RoadmapConnection to aggregate.
+     */
+    where?: RoadmapConnectionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of RoadmapConnections to fetch.
+     */
+    orderBy?: RoadmapConnectionOrderByWithRelationInput | RoadmapConnectionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: RoadmapConnectionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` RoadmapConnections from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` RoadmapConnections.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned RoadmapConnections
+    **/
+    _count?: true | RoadmapConnectionCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: RoadmapConnectionMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: RoadmapConnectionMaxAggregateInputType
+  }
+
+  export type GetRoadmapConnectionAggregateType<T extends RoadmapConnectionAggregateArgs> = {
+        [P in keyof T & keyof AggregateRoadmapConnection]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateRoadmapConnection[P]>
+      : GetScalarType<T[P], AggregateRoadmapConnection[P]>
+  }
+
+
+
+
+  export type RoadmapConnectionGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: RoadmapConnectionWhereInput
+    orderBy?: RoadmapConnectionOrderByWithAggregationInput | RoadmapConnectionOrderByWithAggregationInput[]
+    by: RoadmapConnectionScalarFieldEnum[] | RoadmapConnectionScalarFieldEnum
+    having?: RoadmapConnectionScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: RoadmapConnectionCountAggregateInputType | true
+    _min?: RoadmapConnectionMinAggregateInputType
+    _max?: RoadmapConnectionMaxAggregateInputType
+  }
+
+  export type RoadmapConnectionGroupByOutputType = {
+    boardId: string
+    workspaceId: string
+    sourceId: string
+    filename: string
+    revision: string
+    requestHash: string
+    focus: string | null
+    createdAt: Date
+    _count: RoadmapConnectionCountAggregateOutputType | null
+    _min: RoadmapConnectionMinAggregateOutputType | null
+    _max: RoadmapConnectionMaxAggregateOutputType | null
+  }
+
+  type GetRoadmapConnectionGroupByPayload<T extends RoadmapConnectionGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<RoadmapConnectionGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof RoadmapConnectionGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], RoadmapConnectionGroupByOutputType[P]>
+            : GetScalarType<T[P], RoadmapConnectionGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type RoadmapConnectionSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    boardId?: boolean
+    workspaceId?: boolean
+    sourceId?: boolean
+    filename?: boolean
+    revision?: boolean
+    requestHash?: boolean
+    focus?: boolean
+    createdAt?: boolean
+    board?: boolean | BoardDefaultArgs<ExtArgs>
+    mappings?: boolean | RoadmapConnection$mappingsArgs<ExtArgs>
+    _count?: boolean | RoadmapConnectionCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["roadmapConnection"]>
+
+  export type RoadmapConnectionSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    boardId?: boolean
+    workspaceId?: boolean
+    sourceId?: boolean
+    filename?: boolean
+    revision?: boolean
+    requestHash?: boolean
+    focus?: boolean
+    createdAt?: boolean
+    board?: boolean | BoardDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["roadmapConnection"]>
+
+  export type RoadmapConnectionSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    boardId?: boolean
+    workspaceId?: boolean
+    sourceId?: boolean
+    filename?: boolean
+    revision?: boolean
+    requestHash?: boolean
+    focus?: boolean
+    createdAt?: boolean
+    board?: boolean | BoardDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["roadmapConnection"]>
+
+  export type RoadmapConnectionSelectScalar = {
+    boardId?: boolean
+    workspaceId?: boolean
+    sourceId?: boolean
+    filename?: boolean
+    revision?: boolean
+    requestHash?: boolean
+    focus?: boolean
+    createdAt?: boolean
+  }
+
+  export type RoadmapConnectionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"boardId" | "workspaceId" | "sourceId" | "filename" | "revision" | "requestHash" | "focus" | "createdAt", ExtArgs["result"]["roadmapConnection"]>
+  export type RoadmapConnectionInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    board?: boolean | BoardDefaultArgs<ExtArgs>
+    mappings?: boolean | RoadmapConnection$mappingsArgs<ExtArgs>
+    _count?: boolean | RoadmapConnectionCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type RoadmapConnectionIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    board?: boolean | BoardDefaultArgs<ExtArgs>
+  }
+  export type RoadmapConnectionIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    board?: boolean | BoardDefaultArgs<ExtArgs>
+  }
+
+  export type $RoadmapConnectionPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "RoadmapConnection"
+    objects: {
+      board: Prisma.$BoardPayload<ExtArgs>
+      mappings: Prisma.$RoadmapMappingPayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      boardId: string
+      workspaceId: string
+      sourceId: string
+      filename: string
+      revision: string
+      requestHash: string
+      focus: string | null
+      createdAt: Date
+    }, ExtArgs["result"]["roadmapConnection"]>
+    composites: {}
+  }
+
+  type RoadmapConnectionGetPayload<S extends boolean | null | undefined | RoadmapConnectionDefaultArgs> = $Result.GetResult<Prisma.$RoadmapConnectionPayload, S>
+
+  type RoadmapConnectionCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<RoadmapConnectionFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: RoadmapConnectionCountAggregateInputType | true
+    }
+
+  export interface RoadmapConnectionDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['RoadmapConnection'], meta: { name: 'RoadmapConnection' } }
+    /**
+     * Find zero or one RoadmapConnection that matches the filter.
+     * @param {RoadmapConnectionFindUniqueArgs} args - Arguments to find a RoadmapConnection
+     * @example
+     * // Get one RoadmapConnection
+     * const roadmapConnection = await prisma.roadmapConnection.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends RoadmapConnectionFindUniqueArgs>(args: SelectSubset<T, RoadmapConnectionFindUniqueArgs<ExtArgs>>): Prisma__RoadmapConnectionClient<$Result.GetResult<Prisma.$RoadmapConnectionPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one RoadmapConnection that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {RoadmapConnectionFindUniqueOrThrowArgs} args - Arguments to find a RoadmapConnection
+     * @example
+     * // Get one RoadmapConnection
+     * const roadmapConnection = await prisma.roadmapConnection.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends RoadmapConnectionFindUniqueOrThrowArgs>(args: SelectSubset<T, RoadmapConnectionFindUniqueOrThrowArgs<ExtArgs>>): Prisma__RoadmapConnectionClient<$Result.GetResult<Prisma.$RoadmapConnectionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first RoadmapConnection that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RoadmapConnectionFindFirstArgs} args - Arguments to find a RoadmapConnection
+     * @example
+     * // Get one RoadmapConnection
+     * const roadmapConnection = await prisma.roadmapConnection.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends RoadmapConnectionFindFirstArgs>(args?: SelectSubset<T, RoadmapConnectionFindFirstArgs<ExtArgs>>): Prisma__RoadmapConnectionClient<$Result.GetResult<Prisma.$RoadmapConnectionPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first RoadmapConnection that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RoadmapConnectionFindFirstOrThrowArgs} args - Arguments to find a RoadmapConnection
+     * @example
+     * // Get one RoadmapConnection
+     * const roadmapConnection = await prisma.roadmapConnection.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends RoadmapConnectionFindFirstOrThrowArgs>(args?: SelectSubset<T, RoadmapConnectionFindFirstOrThrowArgs<ExtArgs>>): Prisma__RoadmapConnectionClient<$Result.GetResult<Prisma.$RoadmapConnectionPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more RoadmapConnections that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RoadmapConnectionFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all RoadmapConnections
+     * const roadmapConnections = await prisma.roadmapConnection.findMany()
+     * 
+     * // Get first 10 RoadmapConnections
+     * const roadmapConnections = await prisma.roadmapConnection.findMany({ take: 10 })
+     * 
+     * // Only select the `boardId`
+     * const roadmapConnectionWithBoardIdOnly = await prisma.roadmapConnection.findMany({ select: { boardId: true } })
+     * 
+     */
+    findMany<T extends RoadmapConnectionFindManyArgs>(args?: SelectSubset<T, RoadmapConnectionFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RoadmapConnectionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a RoadmapConnection.
+     * @param {RoadmapConnectionCreateArgs} args - Arguments to create a RoadmapConnection.
+     * @example
+     * // Create one RoadmapConnection
+     * const RoadmapConnection = await prisma.roadmapConnection.create({
+     *   data: {
+     *     // ... data to create a RoadmapConnection
+     *   }
+     * })
+     * 
+     */
+    create<T extends RoadmapConnectionCreateArgs>(args: SelectSubset<T, RoadmapConnectionCreateArgs<ExtArgs>>): Prisma__RoadmapConnectionClient<$Result.GetResult<Prisma.$RoadmapConnectionPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many RoadmapConnections.
+     * @param {RoadmapConnectionCreateManyArgs} args - Arguments to create many RoadmapConnections.
+     * @example
+     * // Create many RoadmapConnections
+     * const roadmapConnection = await prisma.roadmapConnection.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends RoadmapConnectionCreateManyArgs>(args?: SelectSubset<T, RoadmapConnectionCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many RoadmapConnections and returns the data saved in the database.
+     * @param {RoadmapConnectionCreateManyAndReturnArgs} args - Arguments to create many RoadmapConnections.
+     * @example
+     * // Create many RoadmapConnections
+     * const roadmapConnection = await prisma.roadmapConnection.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many RoadmapConnections and only return the `boardId`
+     * const roadmapConnectionWithBoardIdOnly = await prisma.roadmapConnection.createManyAndReturn({
+     *   select: { boardId: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends RoadmapConnectionCreateManyAndReturnArgs>(args?: SelectSubset<T, RoadmapConnectionCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RoadmapConnectionPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a RoadmapConnection.
+     * @param {RoadmapConnectionDeleteArgs} args - Arguments to delete one RoadmapConnection.
+     * @example
+     * // Delete one RoadmapConnection
+     * const RoadmapConnection = await prisma.roadmapConnection.delete({
+     *   where: {
+     *     // ... filter to delete one RoadmapConnection
+     *   }
+     * })
+     * 
+     */
+    delete<T extends RoadmapConnectionDeleteArgs>(args: SelectSubset<T, RoadmapConnectionDeleteArgs<ExtArgs>>): Prisma__RoadmapConnectionClient<$Result.GetResult<Prisma.$RoadmapConnectionPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one RoadmapConnection.
+     * @param {RoadmapConnectionUpdateArgs} args - Arguments to update one RoadmapConnection.
+     * @example
+     * // Update one RoadmapConnection
+     * const roadmapConnection = await prisma.roadmapConnection.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends RoadmapConnectionUpdateArgs>(args: SelectSubset<T, RoadmapConnectionUpdateArgs<ExtArgs>>): Prisma__RoadmapConnectionClient<$Result.GetResult<Prisma.$RoadmapConnectionPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more RoadmapConnections.
+     * @param {RoadmapConnectionDeleteManyArgs} args - Arguments to filter RoadmapConnections to delete.
+     * @example
+     * // Delete a few RoadmapConnections
+     * const { count } = await prisma.roadmapConnection.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends RoadmapConnectionDeleteManyArgs>(args?: SelectSubset<T, RoadmapConnectionDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more RoadmapConnections.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RoadmapConnectionUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many RoadmapConnections
+     * const roadmapConnection = await prisma.roadmapConnection.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends RoadmapConnectionUpdateManyArgs>(args: SelectSubset<T, RoadmapConnectionUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more RoadmapConnections and returns the data updated in the database.
+     * @param {RoadmapConnectionUpdateManyAndReturnArgs} args - Arguments to update many RoadmapConnections.
+     * @example
+     * // Update many RoadmapConnections
+     * const roadmapConnection = await prisma.roadmapConnection.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more RoadmapConnections and only return the `boardId`
+     * const roadmapConnectionWithBoardIdOnly = await prisma.roadmapConnection.updateManyAndReturn({
+     *   select: { boardId: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends RoadmapConnectionUpdateManyAndReturnArgs>(args: SelectSubset<T, RoadmapConnectionUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RoadmapConnectionPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one RoadmapConnection.
+     * @param {RoadmapConnectionUpsertArgs} args - Arguments to update or create a RoadmapConnection.
+     * @example
+     * // Update or create a RoadmapConnection
+     * const roadmapConnection = await prisma.roadmapConnection.upsert({
+     *   create: {
+     *     // ... data to create a RoadmapConnection
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the RoadmapConnection we want to update
+     *   }
+     * })
+     */
+    upsert<T extends RoadmapConnectionUpsertArgs>(args: SelectSubset<T, RoadmapConnectionUpsertArgs<ExtArgs>>): Prisma__RoadmapConnectionClient<$Result.GetResult<Prisma.$RoadmapConnectionPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of RoadmapConnections.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RoadmapConnectionCountArgs} args - Arguments to filter RoadmapConnections to count.
+     * @example
+     * // Count the number of RoadmapConnections
+     * const count = await prisma.roadmapConnection.count({
+     *   where: {
+     *     // ... the filter for the RoadmapConnections we want to count
+     *   }
+     * })
+    **/
+    count<T extends RoadmapConnectionCountArgs>(
+      args?: Subset<T, RoadmapConnectionCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], RoadmapConnectionCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a RoadmapConnection.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RoadmapConnectionAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends RoadmapConnectionAggregateArgs>(args: Subset<T, RoadmapConnectionAggregateArgs>): Prisma.PrismaPromise<GetRoadmapConnectionAggregateType<T>>
+
+    /**
+     * Group by RoadmapConnection.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RoadmapConnectionGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends RoadmapConnectionGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: RoadmapConnectionGroupByArgs['orderBy'] }
+        : { orderBy?: RoadmapConnectionGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, RoadmapConnectionGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetRoadmapConnectionGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the RoadmapConnection model
+   */
+  readonly fields: RoadmapConnectionFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for RoadmapConnection.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__RoadmapConnectionClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    board<T extends BoardDefaultArgs<ExtArgs> = {}>(args?: Subset<T, BoardDefaultArgs<ExtArgs>>): Prisma__BoardClient<$Result.GetResult<Prisma.$BoardPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    mappings<T extends RoadmapConnection$mappingsArgs<ExtArgs> = {}>(args?: Subset<T, RoadmapConnection$mappingsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RoadmapMappingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the RoadmapConnection model
+   */
+  interface RoadmapConnectionFieldRefs {
+    readonly boardId: FieldRef<"RoadmapConnection", 'String'>
+    readonly workspaceId: FieldRef<"RoadmapConnection", 'String'>
+    readonly sourceId: FieldRef<"RoadmapConnection", 'String'>
+    readonly filename: FieldRef<"RoadmapConnection", 'String'>
+    readonly revision: FieldRef<"RoadmapConnection", 'String'>
+    readonly requestHash: FieldRef<"RoadmapConnection", 'String'>
+    readonly focus: FieldRef<"RoadmapConnection", 'String'>
+    readonly createdAt: FieldRef<"RoadmapConnection", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * RoadmapConnection findUnique
+   */
+  export type RoadmapConnectionFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RoadmapConnection
+     */
+    select?: RoadmapConnectionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RoadmapConnection
+     */
+    omit?: RoadmapConnectionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RoadmapConnectionInclude<ExtArgs> | null
+    /**
+     * Filter, which RoadmapConnection to fetch.
+     */
+    where: RoadmapConnectionWhereUniqueInput
+  }
+
+  /**
+   * RoadmapConnection findUniqueOrThrow
+   */
+  export type RoadmapConnectionFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RoadmapConnection
+     */
+    select?: RoadmapConnectionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RoadmapConnection
+     */
+    omit?: RoadmapConnectionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RoadmapConnectionInclude<ExtArgs> | null
+    /**
+     * Filter, which RoadmapConnection to fetch.
+     */
+    where: RoadmapConnectionWhereUniqueInput
+  }
+
+  /**
+   * RoadmapConnection findFirst
+   */
+  export type RoadmapConnectionFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RoadmapConnection
+     */
+    select?: RoadmapConnectionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RoadmapConnection
+     */
+    omit?: RoadmapConnectionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RoadmapConnectionInclude<ExtArgs> | null
+    /**
+     * Filter, which RoadmapConnection to fetch.
+     */
+    where?: RoadmapConnectionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of RoadmapConnections to fetch.
+     */
+    orderBy?: RoadmapConnectionOrderByWithRelationInput | RoadmapConnectionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for RoadmapConnections.
+     */
+    cursor?: RoadmapConnectionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` RoadmapConnections from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` RoadmapConnections.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of RoadmapConnections.
+     */
+    distinct?: RoadmapConnectionScalarFieldEnum | RoadmapConnectionScalarFieldEnum[]
+  }
+
+  /**
+   * RoadmapConnection findFirstOrThrow
+   */
+  export type RoadmapConnectionFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RoadmapConnection
+     */
+    select?: RoadmapConnectionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RoadmapConnection
+     */
+    omit?: RoadmapConnectionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RoadmapConnectionInclude<ExtArgs> | null
+    /**
+     * Filter, which RoadmapConnection to fetch.
+     */
+    where?: RoadmapConnectionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of RoadmapConnections to fetch.
+     */
+    orderBy?: RoadmapConnectionOrderByWithRelationInput | RoadmapConnectionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for RoadmapConnections.
+     */
+    cursor?: RoadmapConnectionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` RoadmapConnections from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` RoadmapConnections.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of RoadmapConnections.
+     */
+    distinct?: RoadmapConnectionScalarFieldEnum | RoadmapConnectionScalarFieldEnum[]
+  }
+
+  /**
+   * RoadmapConnection findMany
+   */
+  export type RoadmapConnectionFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RoadmapConnection
+     */
+    select?: RoadmapConnectionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RoadmapConnection
+     */
+    omit?: RoadmapConnectionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RoadmapConnectionInclude<ExtArgs> | null
+    /**
+     * Filter, which RoadmapConnections to fetch.
+     */
+    where?: RoadmapConnectionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of RoadmapConnections to fetch.
+     */
+    orderBy?: RoadmapConnectionOrderByWithRelationInput | RoadmapConnectionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing RoadmapConnections.
+     */
+    cursor?: RoadmapConnectionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` RoadmapConnections from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` RoadmapConnections.
+     */
+    skip?: number
+    distinct?: RoadmapConnectionScalarFieldEnum | RoadmapConnectionScalarFieldEnum[]
+  }
+
+  /**
+   * RoadmapConnection create
+   */
+  export type RoadmapConnectionCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RoadmapConnection
+     */
+    select?: RoadmapConnectionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RoadmapConnection
+     */
+    omit?: RoadmapConnectionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RoadmapConnectionInclude<ExtArgs> | null
+    /**
+     * The data needed to create a RoadmapConnection.
+     */
+    data: XOR<RoadmapConnectionCreateInput, RoadmapConnectionUncheckedCreateInput>
+  }
+
+  /**
+   * RoadmapConnection createMany
+   */
+  export type RoadmapConnectionCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many RoadmapConnections.
+     */
+    data: RoadmapConnectionCreateManyInput | RoadmapConnectionCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * RoadmapConnection createManyAndReturn
+   */
+  export type RoadmapConnectionCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RoadmapConnection
+     */
+    select?: RoadmapConnectionSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the RoadmapConnection
+     */
+    omit?: RoadmapConnectionOmit<ExtArgs> | null
+    /**
+     * The data used to create many RoadmapConnections.
+     */
+    data: RoadmapConnectionCreateManyInput | RoadmapConnectionCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RoadmapConnectionIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * RoadmapConnection update
+   */
+  export type RoadmapConnectionUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RoadmapConnection
+     */
+    select?: RoadmapConnectionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RoadmapConnection
+     */
+    omit?: RoadmapConnectionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RoadmapConnectionInclude<ExtArgs> | null
+    /**
+     * The data needed to update a RoadmapConnection.
+     */
+    data: XOR<RoadmapConnectionUpdateInput, RoadmapConnectionUncheckedUpdateInput>
+    /**
+     * Choose, which RoadmapConnection to update.
+     */
+    where: RoadmapConnectionWhereUniqueInput
+  }
+
+  /**
+   * RoadmapConnection updateMany
+   */
+  export type RoadmapConnectionUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update RoadmapConnections.
+     */
+    data: XOR<RoadmapConnectionUpdateManyMutationInput, RoadmapConnectionUncheckedUpdateManyInput>
+    /**
+     * Filter which RoadmapConnections to update
+     */
+    where?: RoadmapConnectionWhereInput
+    /**
+     * Limit how many RoadmapConnections to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * RoadmapConnection updateManyAndReturn
+   */
+  export type RoadmapConnectionUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RoadmapConnection
+     */
+    select?: RoadmapConnectionSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the RoadmapConnection
+     */
+    omit?: RoadmapConnectionOmit<ExtArgs> | null
+    /**
+     * The data used to update RoadmapConnections.
+     */
+    data: XOR<RoadmapConnectionUpdateManyMutationInput, RoadmapConnectionUncheckedUpdateManyInput>
+    /**
+     * Filter which RoadmapConnections to update
+     */
+    where?: RoadmapConnectionWhereInput
+    /**
+     * Limit how many RoadmapConnections to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RoadmapConnectionIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * RoadmapConnection upsert
+   */
+  export type RoadmapConnectionUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RoadmapConnection
+     */
+    select?: RoadmapConnectionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RoadmapConnection
+     */
+    omit?: RoadmapConnectionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RoadmapConnectionInclude<ExtArgs> | null
+    /**
+     * The filter to search for the RoadmapConnection to update in case it exists.
+     */
+    where: RoadmapConnectionWhereUniqueInput
+    /**
+     * In case the RoadmapConnection found by the `where` argument doesn't exist, create a new RoadmapConnection with this data.
+     */
+    create: XOR<RoadmapConnectionCreateInput, RoadmapConnectionUncheckedCreateInput>
+    /**
+     * In case the RoadmapConnection was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<RoadmapConnectionUpdateInput, RoadmapConnectionUncheckedUpdateInput>
+  }
+
+  /**
+   * RoadmapConnection delete
+   */
+  export type RoadmapConnectionDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RoadmapConnection
+     */
+    select?: RoadmapConnectionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RoadmapConnection
+     */
+    omit?: RoadmapConnectionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RoadmapConnectionInclude<ExtArgs> | null
+    /**
+     * Filter which RoadmapConnection to delete.
+     */
+    where: RoadmapConnectionWhereUniqueInput
+  }
+
+  /**
+   * RoadmapConnection deleteMany
+   */
+  export type RoadmapConnectionDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which RoadmapConnections to delete
+     */
+    where?: RoadmapConnectionWhereInput
+    /**
+     * Limit how many RoadmapConnections to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * RoadmapConnection.mappings
+   */
+  export type RoadmapConnection$mappingsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RoadmapMapping
+     */
+    select?: RoadmapMappingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RoadmapMapping
+     */
+    omit?: RoadmapMappingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RoadmapMappingInclude<ExtArgs> | null
+    where?: RoadmapMappingWhereInput
+    orderBy?: RoadmapMappingOrderByWithRelationInput | RoadmapMappingOrderByWithRelationInput[]
+    cursor?: RoadmapMappingWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: RoadmapMappingScalarFieldEnum | RoadmapMappingScalarFieldEnum[]
+  }
+
+  /**
+   * RoadmapConnection without action
+   */
+  export type RoadmapConnectionDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RoadmapConnection
+     */
+    select?: RoadmapConnectionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RoadmapConnection
+     */
+    omit?: RoadmapConnectionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RoadmapConnectionInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model RoadmapMapping
+   */
+
+  export type AggregateRoadmapMapping = {
+    _count: RoadmapMappingCountAggregateOutputType | null
+    _avg: RoadmapMappingAvgAggregateOutputType | null
+    _sum: RoadmapMappingSumAggregateOutputType | null
+    _min: RoadmapMappingMinAggregateOutputType | null
+    _max: RoadmapMappingMaxAggregateOutputType | null
+  }
+
+  export type RoadmapMappingAvgAggregateOutputType = {
+    line: number | null
+    depth: number | null
+    parentLine: number | null
+  }
+
+  export type RoadmapMappingSumAggregateOutputType = {
+    line: number | null
+    depth: number | null
+    parentLine: number | null
+  }
+
+  export type RoadmapMappingMinAggregateOutputType = {
+    id: string | null
+    boardId: string | null
+    line: number | null
+    number: string | null
+    depth: number | null
+    parentLine: number | null
+    deferred: boolean | null
+    listId: string | null
+    cardId: string | null
+    checklistId: string | null
+    itemId: string | null
+  }
+
+  export type RoadmapMappingMaxAggregateOutputType = {
+    id: string | null
+    boardId: string | null
+    line: number | null
+    number: string | null
+    depth: number | null
+    parentLine: number | null
+    deferred: boolean | null
+    listId: string | null
+    cardId: string | null
+    checklistId: string | null
+    itemId: string | null
+  }
+
+  export type RoadmapMappingCountAggregateOutputType = {
+    id: number
+    boardId: number
+    line: number
+    number: number
+    depth: number
+    parentLine: number
+    deferred: number
+    listId: number
+    cardId: number
+    checklistId: number
+    itemId: number
+    _all: number
+  }
+
+
+  export type RoadmapMappingAvgAggregateInputType = {
+    line?: true
+    depth?: true
+    parentLine?: true
+  }
+
+  export type RoadmapMappingSumAggregateInputType = {
+    line?: true
+    depth?: true
+    parentLine?: true
+  }
+
+  export type RoadmapMappingMinAggregateInputType = {
+    id?: true
+    boardId?: true
+    line?: true
+    number?: true
+    depth?: true
+    parentLine?: true
+    deferred?: true
+    listId?: true
+    cardId?: true
+    checklistId?: true
+    itemId?: true
+  }
+
+  export type RoadmapMappingMaxAggregateInputType = {
+    id?: true
+    boardId?: true
+    line?: true
+    number?: true
+    depth?: true
+    parentLine?: true
+    deferred?: true
+    listId?: true
+    cardId?: true
+    checklistId?: true
+    itemId?: true
+  }
+
+  export type RoadmapMappingCountAggregateInputType = {
+    id?: true
+    boardId?: true
+    line?: true
+    number?: true
+    depth?: true
+    parentLine?: true
+    deferred?: true
+    listId?: true
+    cardId?: true
+    checklistId?: true
+    itemId?: true
+    _all?: true
+  }
+
+  export type RoadmapMappingAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which RoadmapMapping to aggregate.
+     */
+    where?: RoadmapMappingWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of RoadmapMappings to fetch.
+     */
+    orderBy?: RoadmapMappingOrderByWithRelationInput | RoadmapMappingOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: RoadmapMappingWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` RoadmapMappings from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` RoadmapMappings.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned RoadmapMappings
+    **/
+    _count?: true | RoadmapMappingCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: RoadmapMappingAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: RoadmapMappingSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: RoadmapMappingMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: RoadmapMappingMaxAggregateInputType
+  }
+
+  export type GetRoadmapMappingAggregateType<T extends RoadmapMappingAggregateArgs> = {
+        [P in keyof T & keyof AggregateRoadmapMapping]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateRoadmapMapping[P]>
+      : GetScalarType<T[P], AggregateRoadmapMapping[P]>
+  }
+
+
+
+
+  export type RoadmapMappingGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: RoadmapMappingWhereInput
+    orderBy?: RoadmapMappingOrderByWithAggregationInput | RoadmapMappingOrderByWithAggregationInput[]
+    by: RoadmapMappingScalarFieldEnum[] | RoadmapMappingScalarFieldEnum
+    having?: RoadmapMappingScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: RoadmapMappingCountAggregateInputType | true
+    _avg?: RoadmapMappingAvgAggregateInputType
+    _sum?: RoadmapMappingSumAggregateInputType
+    _min?: RoadmapMappingMinAggregateInputType
+    _max?: RoadmapMappingMaxAggregateInputType
+  }
+
+  export type RoadmapMappingGroupByOutputType = {
+    id: string
+    boardId: string
+    line: number
+    number: string | null
+    depth: number
+    parentLine: number | null
+    deferred: boolean
+    listId: string | null
+    cardId: string | null
+    checklistId: string | null
+    itemId: string | null
+    _count: RoadmapMappingCountAggregateOutputType | null
+    _avg: RoadmapMappingAvgAggregateOutputType | null
+    _sum: RoadmapMappingSumAggregateOutputType | null
+    _min: RoadmapMappingMinAggregateOutputType | null
+    _max: RoadmapMappingMaxAggregateOutputType | null
+  }
+
+  type GetRoadmapMappingGroupByPayload<T extends RoadmapMappingGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<RoadmapMappingGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof RoadmapMappingGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], RoadmapMappingGroupByOutputType[P]>
+            : GetScalarType<T[P], RoadmapMappingGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type RoadmapMappingSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    boardId?: boolean
+    line?: boolean
+    number?: boolean
+    depth?: boolean
+    parentLine?: boolean
+    deferred?: boolean
+    listId?: boolean
+    cardId?: boolean
+    checklistId?: boolean
+    itemId?: boolean
+    connection?: boolean | RoadmapConnectionDefaultArgs<ExtArgs>
+    list?: boolean | RoadmapMapping$listArgs<ExtArgs>
+    card?: boolean | RoadmapMapping$cardArgs<ExtArgs>
+    checklist?: boolean | RoadmapMapping$checklistArgs<ExtArgs>
+    item?: boolean | RoadmapMapping$itemArgs<ExtArgs>
+  }, ExtArgs["result"]["roadmapMapping"]>
+
+  export type RoadmapMappingSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    boardId?: boolean
+    line?: boolean
+    number?: boolean
+    depth?: boolean
+    parentLine?: boolean
+    deferred?: boolean
+    listId?: boolean
+    cardId?: boolean
+    checklistId?: boolean
+    itemId?: boolean
+    connection?: boolean | RoadmapConnectionDefaultArgs<ExtArgs>
+    list?: boolean | RoadmapMapping$listArgs<ExtArgs>
+    card?: boolean | RoadmapMapping$cardArgs<ExtArgs>
+    checklist?: boolean | RoadmapMapping$checklistArgs<ExtArgs>
+    item?: boolean | RoadmapMapping$itemArgs<ExtArgs>
+  }, ExtArgs["result"]["roadmapMapping"]>
+
+  export type RoadmapMappingSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    boardId?: boolean
+    line?: boolean
+    number?: boolean
+    depth?: boolean
+    parentLine?: boolean
+    deferred?: boolean
+    listId?: boolean
+    cardId?: boolean
+    checklistId?: boolean
+    itemId?: boolean
+    connection?: boolean | RoadmapConnectionDefaultArgs<ExtArgs>
+    list?: boolean | RoadmapMapping$listArgs<ExtArgs>
+    card?: boolean | RoadmapMapping$cardArgs<ExtArgs>
+    checklist?: boolean | RoadmapMapping$checklistArgs<ExtArgs>
+    item?: boolean | RoadmapMapping$itemArgs<ExtArgs>
+  }, ExtArgs["result"]["roadmapMapping"]>
+
+  export type RoadmapMappingSelectScalar = {
+    id?: boolean
+    boardId?: boolean
+    line?: boolean
+    number?: boolean
+    depth?: boolean
+    parentLine?: boolean
+    deferred?: boolean
+    listId?: boolean
+    cardId?: boolean
+    checklistId?: boolean
+    itemId?: boolean
+  }
+
+  export type RoadmapMappingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "boardId" | "line" | "number" | "depth" | "parentLine" | "deferred" | "listId" | "cardId" | "checklistId" | "itemId", ExtArgs["result"]["roadmapMapping"]>
+  export type RoadmapMappingInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    connection?: boolean | RoadmapConnectionDefaultArgs<ExtArgs>
+    list?: boolean | RoadmapMapping$listArgs<ExtArgs>
+    card?: boolean | RoadmapMapping$cardArgs<ExtArgs>
+    checklist?: boolean | RoadmapMapping$checklistArgs<ExtArgs>
+    item?: boolean | RoadmapMapping$itemArgs<ExtArgs>
+  }
+  export type RoadmapMappingIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    connection?: boolean | RoadmapConnectionDefaultArgs<ExtArgs>
+    list?: boolean | RoadmapMapping$listArgs<ExtArgs>
+    card?: boolean | RoadmapMapping$cardArgs<ExtArgs>
+    checklist?: boolean | RoadmapMapping$checklistArgs<ExtArgs>
+    item?: boolean | RoadmapMapping$itemArgs<ExtArgs>
+  }
+  export type RoadmapMappingIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    connection?: boolean | RoadmapConnectionDefaultArgs<ExtArgs>
+    list?: boolean | RoadmapMapping$listArgs<ExtArgs>
+    card?: boolean | RoadmapMapping$cardArgs<ExtArgs>
+    checklist?: boolean | RoadmapMapping$checklistArgs<ExtArgs>
+    item?: boolean | RoadmapMapping$itemArgs<ExtArgs>
+  }
+
+  export type $RoadmapMappingPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "RoadmapMapping"
+    objects: {
+      connection: Prisma.$RoadmapConnectionPayload<ExtArgs>
+      list: Prisma.$ListPayload<ExtArgs> | null
+      card: Prisma.$CardPayload<ExtArgs> | null
+      checklist: Prisma.$ChecklistPayload<ExtArgs> | null
+      item: Prisma.$CheckItemPayload<ExtArgs> | null
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      boardId: string
+      line: number
+      number: string | null
+      depth: number
+      parentLine: number | null
+      deferred: boolean
+      listId: string | null
+      cardId: string | null
+      checklistId: string | null
+      itemId: string | null
+    }, ExtArgs["result"]["roadmapMapping"]>
+    composites: {}
+  }
+
+  type RoadmapMappingGetPayload<S extends boolean | null | undefined | RoadmapMappingDefaultArgs> = $Result.GetResult<Prisma.$RoadmapMappingPayload, S>
+
+  type RoadmapMappingCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<RoadmapMappingFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: RoadmapMappingCountAggregateInputType | true
+    }
+
+  export interface RoadmapMappingDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['RoadmapMapping'], meta: { name: 'RoadmapMapping' } }
+    /**
+     * Find zero or one RoadmapMapping that matches the filter.
+     * @param {RoadmapMappingFindUniqueArgs} args - Arguments to find a RoadmapMapping
+     * @example
+     * // Get one RoadmapMapping
+     * const roadmapMapping = await prisma.roadmapMapping.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends RoadmapMappingFindUniqueArgs>(args: SelectSubset<T, RoadmapMappingFindUniqueArgs<ExtArgs>>): Prisma__RoadmapMappingClient<$Result.GetResult<Prisma.$RoadmapMappingPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one RoadmapMapping that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {RoadmapMappingFindUniqueOrThrowArgs} args - Arguments to find a RoadmapMapping
+     * @example
+     * // Get one RoadmapMapping
+     * const roadmapMapping = await prisma.roadmapMapping.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends RoadmapMappingFindUniqueOrThrowArgs>(args: SelectSubset<T, RoadmapMappingFindUniqueOrThrowArgs<ExtArgs>>): Prisma__RoadmapMappingClient<$Result.GetResult<Prisma.$RoadmapMappingPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first RoadmapMapping that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RoadmapMappingFindFirstArgs} args - Arguments to find a RoadmapMapping
+     * @example
+     * // Get one RoadmapMapping
+     * const roadmapMapping = await prisma.roadmapMapping.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends RoadmapMappingFindFirstArgs>(args?: SelectSubset<T, RoadmapMappingFindFirstArgs<ExtArgs>>): Prisma__RoadmapMappingClient<$Result.GetResult<Prisma.$RoadmapMappingPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first RoadmapMapping that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RoadmapMappingFindFirstOrThrowArgs} args - Arguments to find a RoadmapMapping
+     * @example
+     * // Get one RoadmapMapping
+     * const roadmapMapping = await prisma.roadmapMapping.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends RoadmapMappingFindFirstOrThrowArgs>(args?: SelectSubset<T, RoadmapMappingFindFirstOrThrowArgs<ExtArgs>>): Prisma__RoadmapMappingClient<$Result.GetResult<Prisma.$RoadmapMappingPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more RoadmapMappings that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RoadmapMappingFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all RoadmapMappings
+     * const roadmapMappings = await prisma.roadmapMapping.findMany()
+     * 
+     * // Get first 10 RoadmapMappings
+     * const roadmapMappings = await prisma.roadmapMapping.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const roadmapMappingWithIdOnly = await prisma.roadmapMapping.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends RoadmapMappingFindManyArgs>(args?: SelectSubset<T, RoadmapMappingFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RoadmapMappingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a RoadmapMapping.
+     * @param {RoadmapMappingCreateArgs} args - Arguments to create a RoadmapMapping.
+     * @example
+     * // Create one RoadmapMapping
+     * const RoadmapMapping = await prisma.roadmapMapping.create({
+     *   data: {
+     *     // ... data to create a RoadmapMapping
+     *   }
+     * })
+     * 
+     */
+    create<T extends RoadmapMappingCreateArgs>(args: SelectSubset<T, RoadmapMappingCreateArgs<ExtArgs>>): Prisma__RoadmapMappingClient<$Result.GetResult<Prisma.$RoadmapMappingPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many RoadmapMappings.
+     * @param {RoadmapMappingCreateManyArgs} args - Arguments to create many RoadmapMappings.
+     * @example
+     * // Create many RoadmapMappings
+     * const roadmapMapping = await prisma.roadmapMapping.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends RoadmapMappingCreateManyArgs>(args?: SelectSubset<T, RoadmapMappingCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many RoadmapMappings and returns the data saved in the database.
+     * @param {RoadmapMappingCreateManyAndReturnArgs} args - Arguments to create many RoadmapMappings.
+     * @example
+     * // Create many RoadmapMappings
+     * const roadmapMapping = await prisma.roadmapMapping.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many RoadmapMappings and only return the `id`
+     * const roadmapMappingWithIdOnly = await prisma.roadmapMapping.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends RoadmapMappingCreateManyAndReturnArgs>(args?: SelectSubset<T, RoadmapMappingCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RoadmapMappingPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a RoadmapMapping.
+     * @param {RoadmapMappingDeleteArgs} args - Arguments to delete one RoadmapMapping.
+     * @example
+     * // Delete one RoadmapMapping
+     * const RoadmapMapping = await prisma.roadmapMapping.delete({
+     *   where: {
+     *     // ... filter to delete one RoadmapMapping
+     *   }
+     * })
+     * 
+     */
+    delete<T extends RoadmapMappingDeleteArgs>(args: SelectSubset<T, RoadmapMappingDeleteArgs<ExtArgs>>): Prisma__RoadmapMappingClient<$Result.GetResult<Prisma.$RoadmapMappingPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one RoadmapMapping.
+     * @param {RoadmapMappingUpdateArgs} args - Arguments to update one RoadmapMapping.
+     * @example
+     * // Update one RoadmapMapping
+     * const roadmapMapping = await prisma.roadmapMapping.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends RoadmapMappingUpdateArgs>(args: SelectSubset<T, RoadmapMappingUpdateArgs<ExtArgs>>): Prisma__RoadmapMappingClient<$Result.GetResult<Prisma.$RoadmapMappingPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more RoadmapMappings.
+     * @param {RoadmapMappingDeleteManyArgs} args - Arguments to filter RoadmapMappings to delete.
+     * @example
+     * // Delete a few RoadmapMappings
+     * const { count } = await prisma.roadmapMapping.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends RoadmapMappingDeleteManyArgs>(args?: SelectSubset<T, RoadmapMappingDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more RoadmapMappings.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RoadmapMappingUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many RoadmapMappings
+     * const roadmapMapping = await prisma.roadmapMapping.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends RoadmapMappingUpdateManyArgs>(args: SelectSubset<T, RoadmapMappingUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more RoadmapMappings and returns the data updated in the database.
+     * @param {RoadmapMappingUpdateManyAndReturnArgs} args - Arguments to update many RoadmapMappings.
+     * @example
+     * // Update many RoadmapMappings
+     * const roadmapMapping = await prisma.roadmapMapping.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more RoadmapMappings and only return the `id`
+     * const roadmapMappingWithIdOnly = await prisma.roadmapMapping.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends RoadmapMappingUpdateManyAndReturnArgs>(args: SelectSubset<T, RoadmapMappingUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RoadmapMappingPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one RoadmapMapping.
+     * @param {RoadmapMappingUpsertArgs} args - Arguments to update or create a RoadmapMapping.
+     * @example
+     * // Update or create a RoadmapMapping
+     * const roadmapMapping = await prisma.roadmapMapping.upsert({
+     *   create: {
+     *     // ... data to create a RoadmapMapping
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the RoadmapMapping we want to update
+     *   }
+     * })
+     */
+    upsert<T extends RoadmapMappingUpsertArgs>(args: SelectSubset<T, RoadmapMappingUpsertArgs<ExtArgs>>): Prisma__RoadmapMappingClient<$Result.GetResult<Prisma.$RoadmapMappingPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of RoadmapMappings.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RoadmapMappingCountArgs} args - Arguments to filter RoadmapMappings to count.
+     * @example
+     * // Count the number of RoadmapMappings
+     * const count = await prisma.roadmapMapping.count({
+     *   where: {
+     *     // ... the filter for the RoadmapMappings we want to count
+     *   }
+     * })
+    **/
+    count<T extends RoadmapMappingCountArgs>(
+      args?: Subset<T, RoadmapMappingCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], RoadmapMappingCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a RoadmapMapping.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RoadmapMappingAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends RoadmapMappingAggregateArgs>(args: Subset<T, RoadmapMappingAggregateArgs>): Prisma.PrismaPromise<GetRoadmapMappingAggregateType<T>>
+
+    /**
+     * Group by RoadmapMapping.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RoadmapMappingGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends RoadmapMappingGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: RoadmapMappingGroupByArgs['orderBy'] }
+        : { orderBy?: RoadmapMappingGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, RoadmapMappingGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetRoadmapMappingGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the RoadmapMapping model
+   */
+  readonly fields: RoadmapMappingFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for RoadmapMapping.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__RoadmapMappingClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    connection<T extends RoadmapConnectionDefaultArgs<ExtArgs> = {}>(args?: Subset<T, RoadmapConnectionDefaultArgs<ExtArgs>>): Prisma__RoadmapConnectionClient<$Result.GetResult<Prisma.$RoadmapConnectionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    list<T extends RoadmapMapping$listArgs<ExtArgs> = {}>(args?: Subset<T, RoadmapMapping$listArgs<ExtArgs>>): Prisma__ListClient<$Result.GetResult<Prisma.$ListPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    card<T extends RoadmapMapping$cardArgs<ExtArgs> = {}>(args?: Subset<T, RoadmapMapping$cardArgs<ExtArgs>>): Prisma__CardClient<$Result.GetResult<Prisma.$CardPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    checklist<T extends RoadmapMapping$checklistArgs<ExtArgs> = {}>(args?: Subset<T, RoadmapMapping$checklistArgs<ExtArgs>>): Prisma__ChecklistClient<$Result.GetResult<Prisma.$ChecklistPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    item<T extends RoadmapMapping$itemArgs<ExtArgs> = {}>(args?: Subset<T, RoadmapMapping$itemArgs<ExtArgs>>): Prisma__CheckItemClient<$Result.GetResult<Prisma.$CheckItemPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the RoadmapMapping model
+   */
+  interface RoadmapMappingFieldRefs {
+    readonly id: FieldRef<"RoadmapMapping", 'String'>
+    readonly boardId: FieldRef<"RoadmapMapping", 'String'>
+    readonly line: FieldRef<"RoadmapMapping", 'Int'>
+    readonly number: FieldRef<"RoadmapMapping", 'String'>
+    readonly depth: FieldRef<"RoadmapMapping", 'Int'>
+    readonly parentLine: FieldRef<"RoadmapMapping", 'Int'>
+    readonly deferred: FieldRef<"RoadmapMapping", 'Boolean'>
+    readonly listId: FieldRef<"RoadmapMapping", 'String'>
+    readonly cardId: FieldRef<"RoadmapMapping", 'String'>
+    readonly checklistId: FieldRef<"RoadmapMapping", 'String'>
+    readonly itemId: FieldRef<"RoadmapMapping", 'String'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * RoadmapMapping findUnique
+   */
+  export type RoadmapMappingFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RoadmapMapping
+     */
+    select?: RoadmapMappingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RoadmapMapping
+     */
+    omit?: RoadmapMappingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RoadmapMappingInclude<ExtArgs> | null
+    /**
+     * Filter, which RoadmapMapping to fetch.
+     */
+    where: RoadmapMappingWhereUniqueInput
+  }
+
+  /**
+   * RoadmapMapping findUniqueOrThrow
+   */
+  export type RoadmapMappingFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RoadmapMapping
+     */
+    select?: RoadmapMappingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RoadmapMapping
+     */
+    omit?: RoadmapMappingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RoadmapMappingInclude<ExtArgs> | null
+    /**
+     * Filter, which RoadmapMapping to fetch.
+     */
+    where: RoadmapMappingWhereUniqueInput
+  }
+
+  /**
+   * RoadmapMapping findFirst
+   */
+  export type RoadmapMappingFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RoadmapMapping
+     */
+    select?: RoadmapMappingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RoadmapMapping
+     */
+    omit?: RoadmapMappingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RoadmapMappingInclude<ExtArgs> | null
+    /**
+     * Filter, which RoadmapMapping to fetch.
+     */
+    where?: RoadmapMappingWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of RoadmapMappings to fetch.
+     */
+    orderBy?: RoadmapMappingOrderByWithRelationInput | RoadmapMappingOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for RoadmapMappings.
+     */
+    cursor?: RoadmapMappingWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` RoadmapMappings from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` RoadmapMappings.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of RoadmapMappings.
+     */
+    distinct?: RoadmapMappingScalarFieldEnum | RoadmapMappingScalarFieldEnum[]
+  }
+
+  /**
+   * RoadmapMapping findFirstOrThrow
+   */
+  export type RoadmapMappingFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RoadmapMapping
+     */
+    select?: RoadmapMappingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RoadmapMapping
+     */
+    omit?: RoadmapMappingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RoadmapMappingInclude<ExtArgs> | null
+    /**
+     * Filter, which RoadmapMapping to fetch.
+     */
+    where?: RoadmapMappingWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of RoadmapMappings to fetch.
+     */
+    orderBy?: RoadmapMappingOrderByWithRelationInput | RoadmapMappingOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for RoadmapMappings.
+     */
+    cursor?: RoadmapMappingWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` RoadmapMappings from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` RoadmapMappings.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of RoadmapMappings.
+     */
+    distinct?: RoadmapMappingScalarFieldEnum | RoadmapMappingScalarFieldEnum[]
+  }
+
+  /**
+   * RoadmapMapping findMany
+   */
+  export type RoadmapMappingFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RoadmapMapping
+     */
+    select?: RoadmapMappingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RoadmapMapping
+     */
+    omit?: RoadmapMappingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RoadmapMappingInclude<ExtArgs> | null
+    /**
+     * Filter, which RoadmapMappings to fetch.
+     */
+    where?: RoadmapMappingWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of RoadmapMappings to fetch.
+     */
+    orderBy?: RoadmapMappingOrderByWithRelationInput | RoadmapMappingOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing RoadmapMappings.
+     */
+    cursor?: RoadmapMappingWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` RoadmapMappings from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` RoadmapMappings.
+     */
+    skip?: number
+    distinct?: RoadmapMappingScalarFieldEnum | RoadmapMappingScalarFieldEnum[]
+  }
+
+  /**
+   * RoadmapMapping create
+   */
+  export type RoadmapMappingCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RoadmapMapping
+     */
+    select?: RoadmapMappingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RoadmapMapping
+     */
+    omit?: RoadmapMappingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RoadmapMappingInclude<ExtArgs> | null
+    /**
+     * The data needed to create a RoadmapMapping.
+     */
+    data: XOR<RoadmapMappingCreateInput, RoadmapMappingUncheckedCreateInput>
+  }
+
+  /**
+   * RoadmapMapping createMany
+   */
+  export type RoadmapMappingCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many RoadmapMappings.
+     */
+    data: RoadmapMappingCreateManyInput | RoadmapMappingCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * RoadmapMapping createManyAndReturn
+   */
+  export type RoadmapMappingCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RoadmapMapping
+     */
+    select?: RoadmapMappingSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the RoadmapMapping
+     */
+    omit?: RoadmapMappingOmit<ExtArgs> | null
+    /**
+     * The data used to create many RoadmapMappings.
+     */
+    data: RoadmapMappingCreateManyInput | RoadmapMappingCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RoadmapMappingIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * RoadmapMapping update
+   */
+  export type RoadmapMappingUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RoadmapMapping
+     */
+    select?: RoadmapMappingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RoadmapMapping
+     */
+    omit?: RoadmapMappingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RoadmapMappingInclude<ExtArgs> | null
+    /**
+     * The data needed to update a RoadmapMapping.
+     */
+    data: XOR<RoadmapMappingUpdateInput, RoadmapMappingUncheckedUpdateInput>
+    /**
+     * Choose, which RoadmapMapping to update.
+     */
+    where: RoadmapMappingWhereUniqueInput
+  }
+
+  /**
+   * RoadmapMapping updateMany
+   */
+  export type RoadmapMappingUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update RoadmapMappings.
+     */
+    data: XOR<RoadmapMappingUpdateManyMutationInput, RoadmapMappingUncheckedUpdateManyInput>
+    /**
+     * Filter which RoadmapMappings to update
+     */
+    where?: RoadmapMappingWhereInput
+    /**
+     * Limit how many RoadmapMappings to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * RoadmapMapping updateManyAndReturn
+   */
+  export type RoadmapMappingUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RoadmapMapping
+     */
+    select?: RoadmapMappingSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the RoadmapMapping
+     */
+    omit?: RoadmapMappingOmit<ExtArgs> | null
+    /**
+     * The data used to update RoadmapMappings.
+     */
+    data: XOR<RoadmapMappingUpdateManyMutationInput, RoadmapMappingUncheckedUpdateManyInput>
+    /**
+     * Filter which RoadmapMappings to update
+     */
+    where?: RoadmapMappingWhereInput
+    /**
+     * Limit how many RoadmapMappings to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RoadmapMappingIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * RoadmapMapping upsert
+   */
+  export type RoadmapMappingUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RoadmapMapping
+     */
+    select?: RoadmapMappingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RoadmapMapping
+     */
+    omit?: RoadmapMappingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RoadmapMappingInclude<ExtArgs> | null
+    /**
+     * The filter to search for the RoadmapMapping to update in case it exists.
+     */
+    where: RoadmapMappingWhereUniqueInput
+    /**
+     * In case the RoadmapMapping found by the `where` argument doesn't exist, create a new RoadmapMapping with this data.
+     */
+    create: XOR<RoadmapMappingCreateInput, RoadmapMappingUncheckedCreateInput>
+    /**
+     * In case the RoadmapMapping was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<RoadmapMappingUpdateInput, RoadmapMappingUncheckedUpdateInput>
+  }
+
+  /**
+   * RoadmapMapping delete
+   */
+  export type RoadmapMappingDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RoadmapMapping
+     */
+    select?: RoadmapMappingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RoadmapMapping
+     */
+    omit?: RoadmapMappingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RoadmapMappingInclude<ExtArgs> | null
+    /**
+     * Filter which RoadmapMapping to delete.
+     */
+    where: RoadmapMappingWhereUniqueInput
+  }
+
+  /**
+   * RoadmapMapping deleteMany
+   */
+  export type RoadmapMappingDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which RoadmapMappings to delete
+     */
+    where?: RoadmapMappingWhereInput
+    /**
+     * Limit how many RoadmapMappings to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * RoadmapMapping.list
+   */
+  export type RoadmapMapping$listArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the List
+     */
+    select?: ListSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the List
+     */
+    omit?: ListOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ListInclude<ExtArgs> | null
+    where?: ListWhereInput
+  }
+
+  /**
+   * RoadmapMapping.card
+   */
+  export type RoadmapMapping$cardArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Card
+     */
+    select?: CardSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Card
+     */
+    omit?: CardOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CardInclude<ExtArgs> | null
+    where?: CardWhereInput
+  }
+
+  /**
+   * RoadmapMapping.checklist
+   */
+  export type RoadmapMapping$checklistArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Checklist
+     */
+    select?: ChecklistSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Checklist
+     */
+    omit?: ChecklistOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ChecklistInclude<ExtArgs> | null
+    where?: ChecklistWhereInput
+  }
+
+  /**
+   * RoadmapMapping.item
+   */
+  export type RoadmapMapping$itemArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CheckItem
+     */
+    select?: CheckItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CheckItem
+     */
+    omit?: CheckItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CheckItemInclude<ExtArgs> | null
+    where?: CheckItemWhereInput
+  }
+
+  /**
+   * RoadmapMapping without action
+   */
+  export type RoadmapMappingDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RoadmapMapping
+     */
+    select?: RoadmapMappingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RoadmapMapping
+     */
+    omit?: RoadmapMappingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RoadmapMappingInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -13871,6 +16612,37 @@ export namespace Prisma {
   };
 
   export type AttachmentScalarFieldEnum = (typeof AttachmentScalarFieldEnum)[keyof typeof AttachmentScalarFieldEnum]
+
+
+  export const RoadmapConnectionScalarFieldEnum: {
+    boardId: 'boardId',
+    workspaceId: 'workspaceId',
+    sourceId: 'sourceId',
+    filename: 'filename',
+    revision: 'revision',
+    requestHash: 'requestHash',
+    focus: 'focus',
+    createdAt: 'createdAt'
+  };
+
+  export type RoadmapConnectionScalarFieldEnum = (typeof RoadmapConnectionScalarFieldEnum)[keyof typeof RoadmapConnectionScalarFieldEnum]
+
+
+  export const RoadmapMappingScalarFieldEnum: {
+    id: 'id',
+    boardId: 'boardId',
+    line: 'line',
+    number: 'number',
+    depth: 'depth',
+    parentLine: 'parentLine',
+    deferred: 'deferred',
+    listId: 'listId',
+    cardId: 'cardId',
+    checklistId: 'checklistId',
+    itemId: 'itemId'
+  };
+
+  export type RoadmapMappingScalarFieldEnum = (typeof RoadmapMappingScalarFieldEnum)[keyof typeof RoadmapMappingScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -14151,6 +16923,7 @@ export namespace Prisma {
     workspaceId?: StringFilter<"Board"> | string
     createdAt?: DateTimeFilter<"Board"> | Date | string
     updatedAt?: DateTimeFilter<"Board"> | Date | string
+    roadmap?: XOR<RoadmapConnectionNullableScalarRelationFilter, RoadmapConnectionWhereInput> | null
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
     workspace?: XOR<WorkspaceScalarRelationFilter, WorkspaceWhereInput>
     lists?: ListListRelationFilter
@@ -14174,6 +16947,7 @@ export namespace Prisma {
     workspaceId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    roadmap?: RoadmapConnectionOrderByWithRelationInput
     user?: UserOrderByWithRelationInput
     workspace?: WorkspaceOrderByWithRelationInput
     lists?: ListOrderByRelationAggregateInput
@@ -14200,6 +16974,7 @@ export namespace Prisma {
     workspaceId?: StringFilter<"Board"> | string
     createdAt?: DateTimeFilter<"Board"> | Date | string
     updatedAt?: DateTimeFilter<"Board"> | Date | string
+    roadmap?: XOR<RoadmapConnectionNullableScalarRelationFilter, RoadmapConnectionWhereInput> | null
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
     workspace?: XOR<WorkspaceScalarRelationFilter, WorkspaceWhereInput>
     lists?: ListListRelationFilter
@@ -14260,6 +17035,7 @@ export namespace Prisma {
     boardId?: StringFilter<"List"> | string
     createdAt?: DateTimeFilter<"List"> | Date | string
     updatedAt?: DateTimeFilter<"List"> | Date | string
+    roadmap?: XOR<RoadmapMappingNullableScalarRelationFilter, RoadmapMappingWhereInput> | null
     board?: XOR<BoardScalarRelationFilter, BoardWhereInput>
     cards?: CardListRelationFilter
   }
@@ -14272,6 +17048,7 @@ export namespace Prisma {
     boardId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    roadmap?: RoadmapMappingOrderByWithRelationInput
     board?: BoardOrderByWithRelationInput
     cards?: CardOrderByRelationAggregateInput
   }
@@ -14287,6 +17064,7 @@ export namespace Prisma {
     boardId?: StringFilter<"List"> | string
     createdAt?: DateTimeFilter<"List"> | Date | string
     updatedAt?: DateTimeFilter<"List"> | Date | string
+    roadmap?: XOR<RoadmapMappingNullableScalarRelationFilter, RoadmapMappingWhereInput> | null
     board?: XOR<BoardScalarRelationFilter, BoardWhereInput>
     cards?: CardListRelationFilter
   }, "id">
@@ -14338,6 +17116,7 @@ export namespace Prisma {
     assigneeId?: StringNullableFilter<"Card"> | string | null
     createdAt?: DateTimeFilter<"Card"> | Date | string
     updatedAt?: DateTimeFilter<"Card"> | Date | string
+    roadmap?: XOR<RoadmapMappingNullableScalarRelationFilter, RoadmapMappingWhereInput> | null
     list?: XOR<ListScalarRelationFilter, ListWhereInput>
     board?: XOR<BoardScalarRelationFilter, BoardWhereInput>
     assignee?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
@@ -14363,6 +17142,7 @@ export namespace Prisma {
     assigneeId?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    roadmap?: RoadmapMappingOrderByWithRelationInput
     list?: ListOrderByWithRelationInput
     board?: BoardOrderByWithRelationInput
     assignee?: UserOrderByWithRelationInput
@@ -14391,6 +17171,7 @@ export namespace Prisma {
     assigneeId?: StringNullableFilter<"Card"> | string | null
     createdAt?: DateTimeFilter<"Card"> | Date | string
     updatedAt?: DateTimeFilter<"Card"> | Date | string
+    roadmap?: XOR<RoadmapMappingNullableScalarRelationFilter, RoadmapMappingWhereInput> | null
     list?: XOR<ListScalarRelationFilter, ListWhereInput>
     board?: XOR<BoardScalarRelationFilter, BoardWhereInput>
     assignee?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
@@ -14505,6 +17286,7 @@ export namespace Prisma {
     name?: StringFilter<"Checklist"> | string
     pos?: FloatFilter<"Checklist"> | number
     cardId?: StringFilter<"Checklist"> | string
+    roadmap?: XOR<RoadmapMappingNullableScalarRelationFilter, RoadmapMappingWhereInput> | null
     card?: XOR<CardScalarRelationFilter, CardWhereInput>
     items?: CheckItemListRelationFilter
   }
@@ -14514,6 +17296,7 @@ export namespace Prisma {
     name?: SortOrder
     pos?: SortOrder
     cardId?: SortOrder
+    roadmap?: RoadmapMappingOrderByWithRelationInput
     card?: CardOrderByWithRelationInput
     items?: CheckItemOrderByRelationAggregateInput
   }
@@ -14526,6 +17309,7 @@ export namespace Prisma {
     name?: StringFilter<"Checklist"> | string
     pos?: FloatFilter<"Checklist"> | number
     cardId?: StringFilter<"Checklist"> | string
+    roadmap?: XOR<RoadmapMappingNullableScalarRelationFilter, RoadmapMappingWhereInput> | null
     card?: XOR<CardScalarRelationFilter, CardWhereInput>
     items?: CheckItemListRelationFilter
   }, "id">
@@ -14561,6 +17345,7 @@ export namespace Prisma {
     pos?: FloatFilter<"CheckItem"> | number
     completed?: BoolFilter<"CheckItem"> | boolean
     checklistId?: StringFilter<"CheckItem"> | string
+    roadmap?: XOR<RoadmapMappingNullableScalarRelationFilter, RoadmapMappingWhereInput> | null
     checklist?: XOR<ChecklistScalarRelationFilter, ChecklistWhereInput>
   }
 
@@ -14570,6 +17355,7 @@ export namespace Prisma {
     pos?: SortOrder
     completed?: SortOrder
     checklistId?: SortOrder
+    roadmap?: RoadmapMappingOrderByWithRelationInput
     checklist?: ChecklistOrderByWithRelationInput
   }
 
@@ -14582,6 +17368,7 @@ export namespace Prisma {
     pos?: FloatFilter<"CheckItem"> | number
     completed?: BoolFilter<"CheckItem"> | boolean
     checklistId?: StringFilter<"CheckItem"> | string
+    roadmap?: XOR<RoadmapMappingNullableScalarRelationFilter, RoadmapMappingWhereInput> | null
     checklist?: XOR<ChecklistScalarRelationFilter, ChecklistWhereInput>
   }, "id">
 
@@ -14760,6 +17547,179 @@ export namespace Prisma {
     cardId?: StringWithAggregatesFilter<"Attachment"> | string
     uploadedById?: StringNullableWithAggregatesFilter<"Attachment"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"Attachment"> | Date | string
+  }
+
+  export type RoadmapConnectionWhereInput = {
+    AND?: RoadmapConnectionWhereInput | RoadmapConnectionWhereInput[]
+    OR?: RoadmapConnectionWhereInput[]
+    NOT?: RoadmapConnectionWhereInput | RoadmapConnectionWhereInput[]
+    boardId?: StringFilter<"RoadmapConnection"> | string
+    workspaceId?: StringFilter<"RoadmapConnection"> | string
+    sourceId?: UuidFilter<"RoadmapConnection"> | string
+    filename?: StringFilter<"RoadmapConnection"> | string
+    revision?: StringFilter<"RoadmapConnection"> | string
+    requestHash?: StringFilter<"RoadmapConnection"> | string
+    focus?: StringNullableFilter<"RoadmapConnection"> | string | null
+    createdAt?: DateTimeFilter<"RoadmapConnection"> | Date | string
+    board?: XOR<BoardScalarRelationFilter, BoardWhereInput>
+    mappings?: RoadmapMappingListRelationFilter
+  }
+
+  export type RoadmapConnectionOrderByWithRelationInput = {
+    boardId?: SortOrder
+    workspaceId?: SortOrder
+    sourceId?: SortOrder
+    filename?: SortOrder
+    revision?: SortOrder
+    requestHash?: SortOrder
+    focus?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    board?: BoardOrderByWithRelationInput
+    mappings?: RoadmapMappingOrderByRelationAggregateInput
+  }
+
+  export type RoadmapConnectionWhereUniqueInput = Prisma.AtLeast<{
+    boardId?: string
+    workspaceId_sourceId?: RoadmapConnectionWorkspaceIdSourceIdCompoundUniqueInput
+    AND?: RoadmapConnectionWhereInput | RoadmapConnectionWhereInput[]
+    OR?: RoadmapConnectionWhereInput[]
+    NOT?: RoadmapConnectionWhereInput | RoadmapConnectionWhereInput[]
+    workspaceId?: StringFilter<"RoadmapConnection"> | string
+    sourceId?: UuidFilter<"RoadmapConnection"> | string
+    filename?: StringFilter<"RoadmapConnection"> | string
+    revision?: StringFilter<"RoadmapConnection"> | string
+    requestHash?: StringFilter<"RoadmapConnection"> | string
+    focus?: StringNullableFilter<"RoadmapConnection"> | string | null
+    createdAt?: DateTimeFilter<"RoadmapConnection"> | Date | string
+    board?: XOR<BoardScalarRelationFilter, BoardWhereInput>
+    mappings?: RoadmapMappingListRelationFilter
+  }, "boardId" | "workspaceId_sourceId">
+
+  export type RoadmapConnectionOrderByWithAggregationInput = {
+    boardId?: SortOrder
+    workspaceId?: SortOrder
+    sourceId?: SortOrder
+    filename?: SortOrder
+    revision?: SortOrder
+    requestHash?: SortOrder
+    focus?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    _count?: RoadmapConnectionCountOrderByAggregateInput
+    _max?: RoadmapConnectionMaxOrderByAggregateInput
+    _min?: RoadmapConnectionMinOrderByAggregateInput
+  }
+
+  export type RoadmapConnectionScalarWhereWithAggregatesInput = {
+    AND?: RoadmapConnectionScalarWhereWithAggregatesInput | RoadmapConnectionScalarWhereWithAggregatesInput[]
+    OR?: RoadmapConnectionScalarWhereWithAggregatesInput[]
+    NOT?: RoadmapConnectionScalarWhereWithAggregatesInput | RoadmapConnectionScalarWhereWithAggregatesInput[]
+    boardId?: StringWithAggregatesFilter<"RoadmapConnection"> | string
+    workspaceId?: StringWithAggregatesFilter<"RoadmapConnection"> | string
+    sourceId?: UuidWithAggregatesFilter<"RoadmapConnection"> | string
+    filename?: StringWithAggregatesFilter<"RoadmapConnection"> | string
+    revision?: StringWithAggregatesFilter<"RoadmapConnection"> | string
+    requestHash?: StringWithAggregatesFilter<"RoadmapConnection"> | string
+    focus?: StringNullableWithAggregatesFilter<"RoadmapConnection"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"RoadmapConnection"> | Date | string
+  }
+
+  export type RoadmapMappingWhereInput = {
+    AND?: RoadmapMappingWhereInput | RoadmapMappingWhereInput[]
+    OR?: RoadmapMappingWhereInput[]
+    NOT?: RoadmapMappingWhereInput | RoadmapMappingWhereInput[]
+    id?: StringFilter<"RoadmapMapping"> | string
+    boardId?: StringFilter<"RoadmapMapping"> | string
+    line?: IntFilter<"RoadmapMapping"> | number
+    number?: StringNullableFilter<"RoadmapMapping"> | string | null
+    depth?: IntFilter<"RoadmapMapping"> | number
+    parentLine?: IntNullableFilter<"RoadmapMapping"> | number | null
+    deferred?: BoolFilter<"RoadmapMapping"> | boolean
+    listId?: StringNullableFilter<"RoadmapMapping"> | string | null
+    cardId?: StringNullableFilter<"RoadmapMapping"> | string | null
+    checklistId?: StringNullableFilter<"RoadmapMapping"> | string | null
+    itemId?: StringNullableFilter<"RoadmapMapping"> | string | null
+    connection?: XOR<RoadmapConnectionScalarRelationFilter, RoadmapConnectionWhereInput>
+    list?: XOR<ListNullableScalarRelationFilter, ListWhereInput> | null
+    card?: XOR<CardNullableScalarRelationFilter, CardWhereInput> | null
+    checklist?: XOR<ChecklistNullableScalarRelationFilter, ChecklistWhereInput> | null
+    item?: XOR<CheckItemNullableScalarRelationFilter, CheckItemWhereInput> | null
+  }
+
+  export type RoadmapMappingOrderByWithRelationInput = {
+    id?: SortOrder
+    boardId?: SortOrder
+    line?: SortOrder
+    number?: SortOrderInput | SortOrder
+    depth?: SortOrder
+    parentLine?: SortOrderInput | SortOrder
+    deferred?: SortOrder
+    listId?: SortOrderInput | SortOrder
+    cardId?: SortOrderInput | SortOrder
+    checklistId?: SortOrderInput | SortOrder
+    itemId?: SortOrderInput | SortOrder
+    connection?: RoadmapConnectionOrderByWithRelationInput
+    list?: ListOrderByWithRelationInput
+    card?: CardOrderByWithRelationInput
+    checklist?: ChecklistOrderByWithRelationInput
+    item?: CheckItemOrderByWithRelationInput
+  }
+
+  export type RoadmapMappingWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    listId?: string
+    cardId?: string
+    checklistId?: string
+    itemId?: string
+    AND?: RoadmapMappingWhereInput | RoadmapMappingWhereInput[]
+    OR?: RoadmapMappingWhereInput[]
+    NOT?: RoadmapMappingWhereInput | RoadmapMappingWhereInput[]
+    boardId?: StringFilter<"RoadmapMapping"> | string
+    line?: IntFilter<"RoadmapMapping"> | number
+    number?: StringNullableFilter<"RoadmapMapping"> | string | null
+    depth?: IntFilter<"RoadmapMapping"> | number
+    parentLine?: IntNullableFilter<"RoadmapMapping"> | number | null
+    deferred?: BoolFilter<"RoadmapMapping"> | boolean
+    connection?: XOR<RoadmapConnectionScalarRelationFilter, RoadmapConnectionWhereInput>
+    list?: XOR<ListNullableScalarRelationFilter, ListWhereInput> | null
+    card?: XOR<CardNullableScalarRelationFilter, CardWhereInput> | null
+    checklist?: XOR<ChecklistNullableScalarRelationFilter, ChecklistWhereInput> | null
+    item?: XOR<CheckItemNullableScalarRelationFilter, CheckItemWhereInput> | null
+  }, "id" | "listId" | "cardId" | "checklistId" | "itemId">
+
+  export type RoadmapMappingOrderByWithAggregationInput = {
+    id?: SortOrder
+    boardId?: SortOrder
+    line?: SortOrder
+    number?: SortOrderInput | SortOrder
+    depth?: SortOrder
+    parentLine?: SortOrderInput | SortOrder
+    deferred?: SortOrder
+    listId?: SortOrderInput | SortOrder
+    cardId?: SortOrderInput | SortOrder
+    checklistId?: SortOrderInput | SortOrder
+    itemId?: SortOrderInput | SortOrder
+    _count?: RoadmapMappingCountOrderByAggregateInput
+    _avg?: RoadmapMappingAvgOrderByAggregateInput
+    _max?: RoadmapMappingMaxOrderByAggregateInput
+    _min?: RoadmapMappingMinOrderByAggregateInput
+    _sum?: RoadmapMappingSumOrderByAggregateInput
+  }
+
+  export type RoadmapMappingScalarWhereWithAggregatesInput = {
+    AND?: RoadmapMappingScalarWhereWithAggregatesInput | RoadmapMappingScalarWhereWithAggregatesInput[]
+    OR?: RoadmapMappingScalarWhereWithAggregatesInput[]
+    NOT?: RoadmapMappingScalarWhereWithAggregatesInput | RoadmapMappingScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"RoadmapMapping"> | string
+    boardId?: StringWithAggregatesFilter<"RoadmapMapping"> | string
+    line?: IntWithAggregatesFilter<"RoadmapMapping"> | number
+    number?: StringNullableWithAggregatesFilter<"RoadmapMapping"> | string | null
+    depth?: IntWithAggregatesFilter<"RoadmapMapping"> | number
+    parentLine?: IntNullableWithAggregatesFilter<"RoadmapMapping"> | number | null
+    deferred?: BoolWithAggregatesFilter<"RoadmapMapping"> | boolean
+    listId?: StringNullableWithAggregatesFilter<"RoadmapMapping"> | string | null
+    cardId?: StringNullableWithAggregatesFilter<"RoadmapMapping"> | string | null
+    checklistId?: StringNullableWithAggregatesFilter<"RoadmapMapping"> | string | null
+    itemId?: StringNullableWithAggregatesFilter<"RoadmapMapping"> | string | null
   }
 
   export type UserCreateInput = {
@@ -14946,6 +17906,7 @@ export namespace Prisma {
     closed?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
+    roadmap?: RoadmapConnectionCreateNestedOneWithoutBoardInput
     user: UserCreateNestedOneWithoutBoardsInput
     workspace: WorkspaceCreateNestedOneWithoutBoardsInput
     lists?: ListCreateNestedManyWithoutBoardInput
@@ -14969,6 +17930,7 @@ export namespace Prisma {
     workspaceId: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    roadmap?: RoadmapConnectionUncheckedCreateNestedOneWithoutBoardInput
     lists?: ListUncheckedCreateNestedManyWithoutBoardInput
     cards?: CardUncheckedCreateNestedManyWithoutBoardInput
     labels?: LabelUncheckedCreateNestedManyWithoutBoardInput
@@ -14988,6 +17950,7 @@ export namespace Prisma {
     closed?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    roadmap?: RoadmapConnectionUpdateOneWithoutBoardNestedInput
     user?: UserUpdateOneRequiredWithoutBoardsNestedInput
     workspace?: WorkspaceUpdateOneRequiredWithoutBoardsNestedInput
     lists?: ListUpdateManyWithoutBoardNestedInput
@@ -15011,6 +17974,7 @@ export namespace Prisma {
     workspaceId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    roadmap?: RoadmapConnectionUncheckedUpdateOneWithoutBoardNestedInput
     lists?: ListUncheckedUpdateManyWithoutBoardNestedInput
     cards?: CardUncheckedUpdateManyWithoutBoardNestedInput
     labels?: LabelUncheckedUpdateManyWithoutBoardNestedInput
@@ -15075,6 +18039,7 @@ export namespace Prisma {
     closed?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
+    roadmap?: RoadmapMappingCreateNestedOneWithoutListInput
     board: BoardCreateNestedOneWithoutListsInput
     cards?: CardCreateNestedManyWithoutListInput
   }
@@ -15087,6 +18052,7 @@ export namespace Prisma {
     boardId: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    roadmap?: RoadmapMappingUncheckedCreateNestedOneWithoutListInput
     cards?: CardUncheckedCreateNestedManyWithoutListInput
   }
 
@@ -15097,6 +18063,7 @@ export namespace Prisma {
     closed?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    roadmap?: RoadmapMappingUpdateOneWithoutListNestedInput
     board?: BoardUpdateOneRequiredWithoutListsNestedInput
     cards?: CardUpdateManyWithoutListNestedInput
   }
@@ -15109,6 +18076,7 @@ export namespace Prisma {
     boardId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    roadmap?: RoadmapMappingUncheckedUpdateOneWithoutListNestedInput
     cards?: CardUncheckedUpdateManyWithoutListNestedInput
   }
 
@@ -15154,6 +18122,7 @@ export namespace Prisma {
     coverImage?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    roadmap?: RoadmapMappingCreateNestedOneWithoutCardInput
     list: ListCreateNestedOneWithoutCardsInput
     board: BoardCreateNestedOneWithoutCardsInput
     assignee?: UserCreateNestedOneWithoutAssignedCardsInput
@@ -15179,6 +18148,7 @@ export namespace Prisma {
     assigneeId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    roadmap?: RoadmapMappingUncheckedCreateNestedOneWithoutCardInput
     checklists?: ChecklistUncheckedCreateNestedManyWithoutCardInput
     comments?: CommentUncheckedCreateNestedManyWithoutCardInput
     labels?: LabelUncheckedCreateNestedManyWithoutCardsInput
@@ -15198,6 +18168,7 @@ export namespace Prisma {
     coverImage?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    roadmap?: RoadmapMappingUpdateOneWithoutCardNestedInput
     list?: ListUpdateOneRequiredWithoutCardsNestedInput
     board?: BoardUpdateOneRequiredWithoutCardsNestedInput
     assignee?: UserUpdateOneWithoutAssignedCardsNestedInput
@@ -15223,6 +18194,7 @@ export namespace Prisma {
     assigneeId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    roadmap?: RoadmapMappingUncheckedUpdateOneWithoutCardNestedInput
     checklists?: ChecklistUncheckedUpdateManyWithoutCardNestedInput
     comments?: CommentUncheckedUpdateManyWithoutCardNestedInput
     labels?: LabelUncheckedUpdateManyWithoutCardsNestedInput
@@ -15336,6 +18308,7 @@ export namespace Prisma {
     id?: string
     name: string
     pos: number
+    roadmap?: RoadmapMappingCreateNestedOneWithoutChecklistInput
     card: CardCreateNestedOneWithoutChecklistsInput
     items?: CheckItemCreateNestedManyWithoutChecklistInput
   }
@@ -15345,6 +18318,7 @@ export namespace Prisma {
     name: string
     pos: number
     cardId: string
+    roadmap?: RoadmapMappingUncheckedCreateNestedOneWithoutChecklistInput
     items?: CheckItemUncheckedCreateNestedManyWithoutChecklistInput
   }
 
@@ -15352,6 +18326,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     pos?: FloatFieldUpdateOperationsInput | number
+    roadmap?: RoadmapMappingUpdateOneWithoutChecklistNestedInput
     card?: CardUpdateOneRequiredWithoutChecklistsNestedInput
     items?: CheckItemUpdateManyWithoutChecklistNestedInput
   }
@@ -15361,6 +18336,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     pos?: FloatFieldUpdateOperationsInput | number
     cardId?: StringFieldUpdateOperationsInput | string
+    roadmap?: RoadmapMappingUncheckedUpdateOneWithoutChecklistNestedInput
     items?: CheckItemUncheckedUpdateManyWithoutChecklistNestedInput
   }
 
@@ -15389,6 +18365,7 @@ export namespace Prisma {
     name: string
     pos: number
     completed?: boolean
+    roadmap?: RoadmapMappingCreateNestedOneWithoutItemInput
     checklist: ChecklistCreateNestedOneWithoutItemsInput
   }
 
@@ -15398,6 +18375,7 @@ export namespace Prisma {
     pos: number
     completed?: boolean
     checklistId: string
+    roadmap?: RoadmapMappingUncheckedCreateNestedOneWithoutItemInput
   }
 
   export type CheckItemUpdateInput = {
@@ -15405,6 +18383,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     pos?: FloatFieldUpdateOperationsInput | number
     completed?: BoolFieldUpdateOperationsInput | boolean
+    roadmap?: RoadmapMappingUpdateOneWithoutItemNestedInput
     checklist?: ChecklistUpdateOneRequiredWithoutItemsNestedInput
   }
 
@@ -15414,6 +18393,7 @@ export namespace Prisma {
     pos?: FloatFieldUpdateOperationsInput | number
     completed?: BoolFieldUpdateOperationsInput | boolean
     checklistId?: StringFieldUpdateOperationsInput | string
+    roadmap?: RoadmapMappingUncheckedUpdateOneWithoutItemNestedInput
   }
 
   export type CheckItemCreateManyInput = {
@@ -15594,6 +18574,179 @@ export namespace Prisma {
     cardId?: StringFieldUpdateOperationsInput | string
     uploadedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type RoadmapConnectionCreateInput = {
+    workspaceId: string
+    sourceId: string
+    filename: string
+    revision: string
+    requestHash: string
+    focus?: string | null
+    createdAt?: Date | string
+    board: BoardCreateNestedOneWithoutRoadmapInput
+    mappings?: RoadmapMappingCreateNestedManyWithoutConnectionInput
+  }
+
+  export type RoadmapConnectionUncheckedCreateInput = {
+    boardId: string
+    workspaceId: string
+    sourceId: string
+    filename: string
+    revision: string
+    requestHash: string
+    focus?: string | null
+    createdAt?: Date | string
+    mappings?: RoadmapMappingUncheckedCreateNestedManyWithoutConnectionInput
+  }
+
+  export type RoadmapConnectionUpdateInput = {
+    workspaceId?: StringFieldUpdateOperationsInput | string
+    sourceId?: StringFieldUpdateOperationsInput | string
+    filename?: StringFieldUpdateOperationsInput | string
+    revision?: StringFieldUpdateOperationsInput | string
+    requestHash?: StringFieldUpdateOperationsInput | string
+    focus?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    board?: BoardUpdateOneRequiredWithoutRoadmapNestedInput
+    mappings?: RoadmapMappingUpdateManyWithoutConnectionNestedInput
+  }
+
+  export type RoadmapConnectionUncheckedUpdateInput = {
+    boardId?: StringFieldUpdateOperationsInput | string
+    workspaceId?: StringFieldUpdateOperationsInput | string
+    sourceId?: StringFieldUpdateOperationsInput | string
+    filename?: StringFieldUpdateOperationsInput | string
+    revision?: StringFieldUpdateOperationsInput | string
+    requestHash?: StringFieldUpdateOperationsInput | string
+    focus?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    mappings?: RoadmapMappingUncheckedUpdateManyWithoutConnectionNestedInput
+  }
+
+  export type RoadmapConnectionCreateManyInput = {
+    boardId: string
+    workspaceId: string
+    sourceId: string
+    filename: string
+    revision: string
+    requestHash: string
+    focus?: string | null
+    createdAt?: Date | string
+  }
+
+  export type RoadmapConnectionUpdateManyMutationInput = {
+    workspaceId?: StringFieldUpdateOperationsInput | string
+    sourceId?: StringFieldUpdateOperationsInput | string
+    filename?: StringFieldUpdateOperationsInput | string
+    revision?: StringFieldUpdateOperationsInput | string
+    requestHash?: StringFieldUpdateOperationsInput | string
+    focus?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type RoadmapConnectionUncheckedUpdateManyInput = {
+    boardId?: StringFieldUpdateOperationsInput | string
+    workspaceId?: StringFieldUpdateOperationsInput | string
+    sourceId?: StringFieldUpdateOperationsInput | string
+    filename?: StringFieldUpdateOperationsInput | string
+    revision?: StringFieldUpdateOperationsInput | string
+    requestHash?: StringFieldUpdateOperationsInput | string
+    focus?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type RoadmapMappingCreateInput = {
+    id?: string
+    line: number
+    number?: string | null
+    depth?: number
+    parentLine?: number | null
+    deferred?: boolean
+    connection: RoadmapConnectionCreateNestedOneWithoutMappingsInput
+    list?: ListCreateNestedOneWithoutRoadmapInput
+    card?: CardCreateNestedOneWithoutRoadmapInput
+    checklist?: ChecklistCreateNestedOneWithoutRoadmapInput
+    item?: CheckItemCreateNestedOneWithoutRoadmapInput
+  }
+
+  export type RoadmapMappingUncheckedCreateInput = {
+    id?: string
+    boardId: string
+    line: number
+    number?: string | null
+    depth?: number
+    parentLine?: number | null
+    deferred?: boolean
+    listId?: string | null
+    cardId?: string | null
+    checklistId?: string | null
+    itemId?: string | null
+  }
+
+  export type RoadmapMappingUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    line?: IntFieldUpdateOperationsInput | number
+    number?: NullableStringFieldUpdateOperationsInput | string | null
+    depth?: IntFieldUpdateOperationsInput | number
+    parentLine?: NullableIntFieldUpdateOperationsInput | number | null
+    deferred?: BoolFieldUpdateOperationsInput | boolean
+    connection?: RoadmapConnectionUpdateOneRequiredWithoutMappingsNestedInput
+    list?: ListUpdateOneWithoutRoadmapNestedInput
+    card?: CardUpdateOneWithoutRoadmapNestedInput
+    checklist?: ChecklistUpdateOneWithoutRoadmapNestedInput
+    item?: CheckItemUpdateOneWithoutRoadmapNestedInput
+  }
+
+  export type RoadmapMappingUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    boardId?: StringFieldUpdateOperationsInput | string
+    line?: IntFieldUpdateOperationsInput | number
+    number?: NullableStringFieldUpdateOperationsInput | string | null
+    depth?: IntFieldUpdateOperationsInput | number
+    parentLine?: NullableIntFieldUpdateOperationsInput | number | null
+    deferred?: BoolFieldUpdateOperationsInput | boolean
+    listId?: NullableStringFieldUpdateOperationsInput | string | null
+    cardId?: NullableStringFieldUpdateOperationsInput | string | null
+    checklistId?: NullableStringFieldUpdateOperationsInput | string | null
+    itemId?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type RoadmapMappingCreateManyInput = {
+    id?: string
+    boardId: string
+    line: number
+    number?: string | null
+    depth?: number
+    parentLine?: number | null
+    deferred?: boolean
+    listId?: string | null
+    cardId?: string | null
+    checklistId?: string | null
+    itemId?: string | null
+  }
+
+  export type RoadmapMappingUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    line?: IntFieldUpdateOperationsInput | number
+    number?: NullableStringFieldUpdateOperationsInput | string | null
+    depth?: IntFieldUpdateOperationsInput | number
+    parentLine?: NullableIntFieldUpdateOperationsInput | number | null
+    deferred?: BoolFieldUpdateOperationsInput | boolean
+  }
+
+  export type RoadmapMappingUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    boardId?: StringFieldUpdateOperationsInput | string
+    line?: IntFieldUpdateOperationsInput | number
+    number?: NullableStringFieldUpdateOperationsInput | string | null
+    depth?: IntFieldUpdateOperationsInput | number
+    parentLine?: NullableIntFieldUpdateOperationsInput | number | null
+    deferred?: BoolFieldUpdateOperationsInput | boolean
+    listId?: NullableStringFieldUpdateOperationsInput | string | null
+    cardId?: NullableStringFieldUpdateOperationsInput | string | null
+    checklistId?: NullableStringFieldUpdateOperationsInput | string | null
+    itemId?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type StringFilter<$PrismaModel = never> = {
@@ -15849,6 +19002,11 @@ export namespace Prisma {
     not?: NestedBoolFilter<$PrismaModel> | boolean
   }
 
+  export type RoadmapConnectionNullableScalarRelationFilter = {
+    is?: RoadmapConnectionWhereInput | null
+    isNot?: RoadmapConnectionWhereInput | null
+  }
+
   export type WorkspaceScalarRelationFilter = {
     is?: WorkspaceWhereInput
     isNot?: WorkspaceWhereInput
@@ -15955,6 +19113,11 @@ export namespace Prisma {
     gt?: number | FloatFieldRefInput<$PrismaModel>
     gte?: number | FloatFieldRefInput<$PrismaModel>
     not?: NestedFloatFilter<$PrismaModel> | number
+  }
+
+  export type RoadmapMappingNullableScalarRelationFilter = {
+    is?: RoadmapMappingWhereInput | null
+    isNot?: RoadmapMappingWhereInput | null
   }
 
   export type BoardScalarRelationFilter = {
@@ -16331,6 +19494,187 @@ export namespace Prisma {
     _max?: NestedIntNullableFilter<$PrismaModel>
   }
 
+  export type UuidFilter<$PrismaModel = never> = {
+    equals?: string | StringFieldRefInput<$PrismaModel>
+    in?: string[] | ListStringFieldRefInput<$PrismaModel>
+    notIn?: string[] | ListStringFieldRefInput<$PrismaModel>
+    lt?: string | StringFieldRefInput<$PrismaModel>
+    lte?: string | StringFieldRefInput<$PrismaModel>
+    gt?: string | StringFieldRefInput<$PrismaModel>
+    gte?: string | StringFieldRefInput<$PrismaModel>
+    mode?: QueryMode
+    not?: NestedUuidFilter<$PrismaModel> | string
+  }
+
+  export type RoadmapMappingListRelationFilter = {
+    every?: RoadmapMappingWhereInput
+    some?: RoadmapMappingWhereInput
+    none?: RoadmapMappingWhereInput
+  }
+
+  export type RoadmapMappingOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type RoadmapConnectionWorkspaceIdSourceIdCompoundUniqueInput = {
+    workspaceId: string
+    sourceId: string
+  }
+
+  export type RoadmapConnectionCountOrderByAggregateInput = {
+    boardId?: SortOrder
+    workspaceId?: SortOrder
+    sourceId?: SortOrder
+    filename?: SortOrder
+    revision?: SortOrder
+    requestHash?: SortOrder
+    focus?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type RoadmapConnectionMaxOrderByAggregateInput = {
+    boardId?: SortOrder
+    workspaceId?: SortOrder
+    sourceId?: SortOrder
+    filename?: SortOrder
+    revision?: SortOrder
+    requestHash?: SortOrder
+    focus?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type RoadmapConnectionMinOrderByAggregateInput = {
+    boardId?: SortOrder
+    workspaceId?: SortOrder
+    sourceId?: SortOrder
+    filename?: SortOrder
+    revision?: SortOrder
+    requestHash?: SortOrder
+    focus?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type UuidWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: string | StringFieldRefInput<$PrismaModel>
+    in?: string[] | ListStringFieldRefInput<$PrismaModel>
+    notIn?: string[] | ListStringFieldRefInput<$PrismaModel>
+    lt?: string | StringFieldRefInput<$PrismaModel>
+    lte?: string | StringFieldRefInput<$PrismaModel>
+    gt?: string | StringFieldRefInput<$PrismaModel>
+    gte?: string | StringFieldRefInput<$PrismaModel>
+    mode?: QueryMode
+    not?: NestedUuidWithAggregatesFilter<$PrismaModel> | string
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedStringFilter<$PrismaModel>
+    _max?: NestedStringFilter<$PrismaModel>
+  }
+
+  export type IntFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel>
+    in?: number[] | ListIntFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntFilter<$PrismaModel> | number
+  }
+
+  export type RoadmapConnectionScalarRelationFilter = {
+    is?: RoadmapConnectionWhereInput
+    isNot?: RoadmapConnectionWhereInput
+  }
+
+  export type ListNullableScalarRelationFilter = {
+    is?: ListWhereInput | null
+    isNot?: ListWhereInput | null
+  }
+
+  export type CardNullableScalarRelationFilter = {
+    is?: CardWhereInput | null
+    isNot?: CardWhereInput | null
+  }
+
+  export type ChecklistNullableScalarRelationFilter = {
+    is?: ChecklistWhereInput | null
+    isNot?: ChecklistWhereInput | null
+  }
+
+  export type CheckItemNullableScalarRelationFilter = {
+    is?: CheckItemWhereInput | null
+    isNot?: CheckItemWhereInput | null
+  }
+
+  export type RoadmapMappingCountOrderByAggregateInput = {
+    id?: SortOrder
+    boardId?: SortOrder
+    line?: SortOrder
+    number?: SortOrder
+    depth?: SortOrder
+    parentLine?: SortOrder
+    deferred?: SortOrder
+    listId?: SortOrder
+    cardId?: SortOrder
+    checklistId?: SortOrder
+    itemId?: SortOrder
+  }
+
+  export type RoadmapMappingAvgOrderByAggregateInput = {
+    line?: SortOrder
+    depth?: SortOrder
+    parentLine?: SortOrder
+  }
+
+  export type RoadmapMappingMaxOrderByAggregateInput = {
+    id?: SortOrder
+    boardId?: SortOrder
+    line?: SortOrder
+    number?: SortOrder
+    depth?: SortOrder
+    parentLine?: SortOrder
+    deferred?: SortOrder
+    listId?: SortOrder
+    cardId?: SortOrder
+    checklistId?: SortOrder
+    itemId?: SortOrder
+  }
+
+  export type RoadmapMappingMinOrderByAggregateInput = {
+    id?: SortOrder
+    boardId?: SortOrder
+    line?: SortOrder
+    number?: SortOrder
+    depth?: SortOrder
+    parentLine?: SortOrder
+    deferred?: SortOrder
+    listId?: SortOrder
+    cardId?: SortOrder
+    checklistId?: SortOrder
+    itemId?: SortOrder
+  }
+
+  export type RoadmapMappingSumOrderByAggregateInput = {
+    line?: SortOrder
+    depth?: SortOrder
+    parentLine?: SortOrder
+  }
+
+  export type IntWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel>
+    in?: number[] | ListIntFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntWithAggregatesFilter<$PrismaModel> | number
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedFloatFilter<$PrismaModel>
+    _sum?: NestedIntFilter<$PrismaModel>
+    _min?: NestedIntFilter<$PrismaModel>
+    _max?: NestedIntFilter<$PrismaModel>
+  }
+
   export type BoardCreateNestedManyWithoutUserInput = {
     create?: XOR<BoardCreateWithoutUserInput, BoardUncheckedCreateWithoutUserInput> | BoardCreateWithoutUserInput[] | BoardUncheckedCreateWithoutUserInput[]
     connectOrCreate?: BoardCreateOrConnectWithoutUserInput | BoardCreateOrConnectWithoutUserInput[]
@@ -16609,6 +19953,12 @@ export namespace Prisma {
     deleteMany?: BoardScalarWhereInput | BoardScalarWhereInput[]
   }
 
+  export type RoadmapConnectionCreateNestedOneWithoutBoardInput = {
+    create?: XOR<RoadmapConnectionCreateWithoutBoardInput, RoadmapConnectionUncheckedCreateWithoutBoardInput>
+    connectOrCreate?: RoadmapConnectionCreateOrConnectWithoutBoardInput
+    connect?: RoadmapConnectionWhereUniqueInput
+  }
+
   export type UserCreateNestedOneWithoutBoardsInput = {
     create?: XOR<UserCreateWithoutBoardsInput, UserUncheckedCreateWithoutBoardsInput>
     connectOrCreate?: UserCreateOrConnectWithoutBoardsInput
@@ -16642,6 +19992,12 @@ export namespace Prisma {
     connect?: LabelWhereUniqueInput | LabelWhereUniqueInput[]
   }
 
+  export type RoadmapConnectionUncheckedCreateNestedOneWithoutBoardInput = {
+    create?: XOR<RoadmapConnectionCreateWithoutBoardInput, RoadmapConnectionUncheckedCreateWithoutBoardInput>
+    connectOrCreate?: RoadmapConnectionCreateOrConnectWithoutBoardInput
+    connect?: RoadmapConnectionWhereUniqueInput
+  }
+
   export type ListUncheckedCreateNestedManyWithoutBoardInput = {
     create?: XOR<ListCreateWithoutBoardInput, ListUncheckedCreateWithoutBoardInput> | ListCreateWithoutBoardInput[] | ListUncheckedCreateWithoutBoardInput[]
     connectOrCreate?: ListCreateOrConnectWithoutBoardInput | ListCreateOrConnectWithoutBoardInput[]
@@ -16669,6 +20025,16 @@ export namespace Prisma {
 
   export type BoolFieldUpdateOperationsInput = {
     set?: boolean
+  }
+
+  export type RoadmapConnectionUpdateOneWithoutBoardNestedInput = {
+    create?: XOR<RoadmapConnectionCreateWithoutBoardInput, RoadmapConnectionUncheckedCreateWithoutBoardInput>
+    connectOrCreate?: RoadmapConnectionCreateOrConnectWithoutBoardInput
+    upsert?: RoadmapConnectionUpsertWithoutBoardInput
+    disconnect?: RoadmapConnectionWhereInput | boolean
+    delete?: RoadmapConnectionWhereInput | boolean
+    connect?: RoadmapConnectionWhereUniqueInput
+    update?: XOR<XOR<RoadmapConnectionUpdateToOneWithWhereWithoutBoardInput, RoadmapConnectionUpdateWithoutBoardInput>, RoadmapConnectionUncheckedUpdateWithoutBoardInput>
   }
 
   export type UserUpdateOneRequiredWithoutBoardsNestedInput = {
@@ -16729,6 +20095,16 @@ export namespace Prisma {
     deleteMany?: LabelScalarWhereInput | LabelScalarWhereInput[]
   }
 
+  export type RoadmapConnectionUncheckedUpdateOneWithoutBoardNestedInput = {
+    create?: XOR<RoadmapConnectionCreateWithoutBoardInput, RoadmapConnectionUncheckedCreateWithoutBoardInput>
+    connectOrCreate?: RoadmapConnectionCreateOrConnectWithoutBoardInput
+    upsert?: RoadmapConnectionUpsertWithoutBoardInput
+    disconnect?: RoadmapConnectionWhereInput | boolean
+    delete?: RoadmapConnectionWhereInput | boolean
+    connect?: RoadmapConnectionWhereUniqueInput
+    update?: XOR<XOR<RoadmapConnectionUpdateToOneWithWhereWithoutBoardInput, RoadmapConnectionUpdateWithoutBoardInput>, RoadmapConnectionUncheckedUpdateWithoutBoardInput>
+  }
+
   export type ListUncheckedUpdateManyWithoutBoardNestedInput = {
     create?: XOR<ListCreateWithoutBoardInput, ListUncheckedCreateWithoutBoardInput> | ListCreateWithoutBoardInput[] | ListUncheckedCreateWithoutBoardInput[]
     connectOrCreate?: ListCreateOrConnectWithoutBoardInput | ListCreateOrConnectWithoutBoardInput[]
@@ -16771,6 +20147,12 @@ export namespace Prisma {
     deleteMany?: LabelScalarWhereInput | LabelScalarWhereInput[]
   }
 
+  export type RoadmapMappingCreateNestedOneWithoutListInput = {
+    create?: XOR<RoadmapMappingCreateWithoutListInput, RoadmapMappingUncheckedCreateWithoutListInput>
+    connectOrCreate?: RoadmapMappingCreateOrConnectWithoutListInput
+    connect?: RoadmapMappingWhereUniqueInput
+  }
+
   export type BoardCreateNestedOneWithoutListsInput = {
     create?: XOR<BoardCreateWithoutListsInput, BoardUncheckedCreateWithoutListsInput>
     connectOrCreate?: BoardCreateOrConnectWithoutListsInput
@@ -16782,6 +20164,12 @@ export namespace Prisma {
     connectOrCreate?: CardCreateOrConnectWithoutListInput | CardCreateOrConnectWithoutListInput[]
     createMany?: CardCreateManyListInputEnvelope
     connect?: CardWhereUniqueInput | CardWhereUniqueInput[]
+  }
+
+  export type RoadmapMappingUncheckedCreateNestedOneWithoutListInput = {
+    create?: XOR<RoadmapMappingCreateWithoutListInput, RoadmapMappingUncheckedCreateWithoutListInput>
+    connectOrCreate?: RoadmapMappingCreateOrConnectWithoutListInput
+    connect?: RoadmapMappingWhereUniqueInput
   }
 
   export type CardUncheckedCreateNestedManyWithoutListInput = {
@@ -16797,6 +20185,16 @@ export namespace Prisma {
     decrement?: number
     multiply?: number
     divide?: number
+  }
+
+  export type RoadmapMappingUpdateOneWithoutListNestedInput = {
+    create?: XOR<RoadmapMappingCreateWithoutListInput, RoadmapMappingUncheckedCreateWithoutListInput>
+    connectOrCreate?: RoadmapMappingCreateOrConnectWithoutListInput
+    upsert?: RoadmapMappingUpsertWithoutListInput
+    disconnect?: RoadmapMappingWhereInput | boolean
+    delete?: RoadmapMappingWhereInput | boolean
+    connect?: RoadmapMappingWhereUniqueInput
+    update?: XOR<XOR<RoadmapMappingUpdateToOneWithWhereWithoutListInput, RoadmapMappingUpdateWithoutListInput>, RoadmapMappingUncheckedUpdateWithoutListInput>
   }
 
   export type BoardUpdateOneRequiredWithoutListsNestedInput = {
@@ -16821,6 +20219,16 @@ export namespace Prisma {
     deleteMany?: CardScalarWhereInput | CardScalarWhereInput[]
   }
 
+  export type RoadmapMappingUncheckedUpdateOneWithoutListNestedInput = {
+    create?: XOR<RoadmapMappingCreateWithoutListInput, RoadmapMappingUncheckedCreateWithoutListInput>
+    connectOrCreate?: RoadmapMappingCreateOrConnectWithoutListInput
+    upsert?: RoadmapMappingUpsertWithoutListInput
+    disconnect?: RoadmapMappingWhereInput | boolean
+    delete?: RoadmapMappingWhereInput | boolean
+    connect?: RoadmapMappingWhereUniqueInput
+    update?: XOR<XOR<RoadmapMappingUpdateToOneWithWhereWithoutListInput, RoadmapMappingUpdateWithoutListInput>, RoadmapMappingUncheckedUpdateWithoutListInput>
+  }
+
   export type CardUncheckedUpdateManyWithoutListNestedInput = {
     create?: XOR<CardCreateWithoutListInput, CardUncheckedCreateWithoutListInput> | CardCreateWithoutListInput[] | CardUncheckedCreateWithoutListInput[]
     connectOrCreate?: CardCreateOrConnectWithoutListInput | CardCreateOrConnectWithoutListInput[]
@@ -16833,6 +20241,12 @@ export namespace Prisma {
     update?: CardUpdateWithWhereUniqueWithoutListInput | CardUpdateWithWhereUniqueWithoutListInput[]
     updateMany?: CardUpdateManyWithWhereWithoutListInput | CardUpdateManyWithWhereWithoutListInput[]
     deleteMany?: CardScalarWhereInput | CardScalarWhereInput[]
+  }
+
+  export type RoadmapMappingCreateNestedOneWithoutCardInput = {
+    create?: XOR<RoadmapMappingCreateWithoutCardInput, RoadmapMappingUncheckedCreateWithoutCardInput>
+    connectOrCreate?: RoadmapMappingCreateOrConnectWithoutCardInput
+    connect?: RoadmapMappingWhereUniqueInput
   }
 
   export type ListCreateNestedOneWithoutCardsInput = {
@@ -16880,6 +20294,12 @@ export namespace Prisma {
     connect?: AttachmentWhereUniqueInput | AttachmentWhereUniqueInput[]
   }
 
+  export type RoadmapMappingUncheckedCreateNestedOneWithoutCardInput = {
+    create?: XOR<RoadmapMappingCreateWithoutCardInput, RoadmapMappingUncheckedCreateWithoutCardInput>
+    connectOrCreate?: RoadmapMappingCreateOrConnectWithoutCardInput
+    connect?: RoadmapMappingWhereUniqueInput
+  }
+
   export type ChecklistUncheckedCreateNestedManyWithoutCardInput = {
     create?: XOR<ChecklistCreateWithoutCardInput, ChecklistUncheckedCreateWithoutCardInput> | ChecklistCreateWithoutCardInput[] | ChecklistUncheckedCreateWithoutCardInput[]
     connectOrCreate?: ChecklistCreateOrConnectWithoutCardInput | ChecklistCreateOrConnectWithoutCardInput[]
@@ -16909,6 +20329,16 @@ export namespace Prisma {
 
   export type NullableDateTimeFieldUpdateOperationsInput = {
     set?: Date | string | null
+  }
+
+  export type RoadmapMappingUpdateOneWithoutCardNestedInput = {
+    create?: XOR<RoadmapMappingCreateWithoutCardInput, RoadmapMappingUncheckedCreateWithoutCardInput>
+    connectOrCreate?: RoadmapMappingCreateOrConnectWithoutCardInput
+    upsert?: RoadmapMappingUpsertWithoutCardInput
+    disconnect?: RoadmapMappingWhereInput | boolean
+    delete?: RoadmapMappingWhereInput | boolean
+    connect?: RoadmapMappingWhereUniqueInput
+    update?: XOR<XOR<RoadmapMappingUpdateToOneWithWhereWithoutCardInput, RoadmapMappingUpdateWithoutCardInput>, RoadmapMappingUncheckedUpdateWithoutCardInput>
   }
 
   export type ListUpdateOneRequiredWithoutCardsNestedInput = {
@@ -16990,6 +20420,16 @@ export namespace Prisma {
     update?: AttachmentUpdateWithWhereUniqueWithoutCardInput | AttachmentUpdateWithWhereUniqueWithoutCardInput[]
     updateMany?: AttachmentUpdateManyWithWhereWithoutCardInput | AttachmentUpdateManyWithWhereWithoutCardInput[]
     deleteMany?: AttachmentScalarWhereInput | AttachmentScalarWhereInput[]
+  }
+
+  export type RoadmapMappingUncheckedUpdateOneWithoutCardNestedInput = {
+    create?: XOR<RoadmapMappingCreateWithoutCardInput, RoadmapMappingUncheckedCreateWithoutCardInput>
+    connectOrCreate?: RoadmapMappingCreateOrConnectWithoutCardInput
+    upsert?: RoadmapMappingUpsertWithoutCardInput
+    disconnect?: RoadmapMappingWhereInput | boolean
+    delete?: RoadmapMappingWhereInput | boolean
+    connect?: RoadmapMappingWhereUniqueInput
+    update?: XOR<XOR<RoadmapMappingUpdateToOneWithWhereWithoutCardInput, RoadmapMappingUpdateWithoutCardInput>, RoadmapMappingUncheckedUpdateWithoutCardInput>
   }
 
   export type ChecklistUncheckedUpdateManyWithoutCardNestedInput = {
@@ -17099,6 +20539,12 @@ export namespace Prisma {
     deleteMany?: CardScalarWhereInput | CardScalarWhereInput[]
   }
 
+  export type RoadmapMappingCreateNestedOneWithoutChecklistInput = {
+    create?: XOR<RoadmapMappingCreateWithoutChecklistInput, RoadmapMappingUncheckedCreateWithoutChecklistInput>
+    connectOrCreate?: RoadmapMappingCreateOrConnectWithoutChecklistInput
+    connect?: RoadmapMappingWhereUniqueInput
+  }
+
   export type CardCreateNestedOneWithoutChecklistsInput = {
     create?: XOR<CardCreateWithoutChecklistsInput, CardUncheckedCreateWithoutChecklistsInput>
     connectOrCreate?: CardCreateOrConnectWithoutChecklistsInput
@@ -17112,11 +20558,27 @@ export namespace Prisma {
     connect?: CheckItemWhereUniqueInput | CheckItemWhereUniqueInput[]
   }
 
+  export type RoadmapMappingUncheckedCreateNestedOneWithoutChecklistInput = {
+    create?: XOR<RoadmapMappingCreateWithoutChecklistInput, RoadmapMappingUncheckedCreateWithoutChecklistInput>
+    connectOrCreate?: RoadmapMappingCreateOrConnectWithoutChecklistInput
+    connect?: RoadmapMappingWhereUniqueInput
+  }
+
   export type CheckItemUncheckedCreateNestedManyWithoutChecklistInput = {
     create?: XOR<CheckItemCreateWithoutChecklistInput, CheckItemUncheckedCreateWithoutChecklistInput> | CheckItemCreateWithoutChecklistInput[] | CheckItemUncheckedCreateWithoutChecklistInput[]
     connectOrCreate?: CheckItemCreateOrConnectWithoutChecklistInput | CheckItemCreateOrConnectWithoutChecklistInput[]
     createMany?: CheckItemCreateManyChecklistInputEnvelope
     connect?: CheckItemWhereUniqueInput | CheckItemWhereUniqueInput[]
+  }
+
+  export type RoadmapMappingUpdateOneWithoutChecklistNestedInput = {
+    create?: XOR<RoadmapMappingCreateWithoutChecklistInput, RoadmapMappingUncheckedCreateWithoutChecklistInput>
+    connectOrCreate?: RoadmapMappingCreateOrConnectWithoutChecklistInput
+    upsert?: RoadmapMappingUpsertWithoutChecklistInput
+    disconnect?: RoadmapMappingWhereInput | boolean
+    delete?: RoadmapMappingWhereInput | boolean
+    connect?: RoadmapMappingWhereUniqueInput
+    update?: XOR<XOR<RoadmapMappingUpdateToOneWithWhereWithoutChecklistInput, RoadmapMappingUpdateWithoutChecklistInput>, RoadmapMappingUncheckedUpdateWithoutChecklistInput>
   }
 
   export type CardUpdateOneRequiredWithoutChecklistsNestedInput = {
@@ -17141,6 +20603,16 @@ export namespace Prisma {
     deleteMany?: CheckItemScalarWhereInput | CheckItemScalarWhereInput[]
   }
 
+  export type RoadmapMappingUncheckedUpdateOneWithoutChecklistNestedInput = {
+    create?: XOR<RoadmapMappingCreateWithoutChecklistInput, RoadmapMappingUncheckedCreateWithoutChecklistInput>
+    connectOrCreate?: RoadmapMappingCreateOrConnectWithoutChecklistInput
+    upsert?: RoadmapMappingUpsertWithoutChecklistInput
+    disconnect?: RoadmapMappingWhereInput | boolean
+    delete?: RoadmapMappingWhereInput | boolean
+    connect?: RoadmapMappingWhereUniqueInput
+    update?: XOR<XOR<RoadmapMappingUpdateToOneWithWhereWithoutChecklistInput, RoadmapMappingUpdateWithoutChecklistInput>, RoadmapMappingUncheckedUpdateWithoutChecklistInput>
+  }
+
   export type CheckItemUncheckedUpdateManyWithoutChecklistNestedInput = {
     create?: XOR<CheckItemCreateWithoutChecklistInput, CheckItemUncheckedCreateWithoutChecklistInput> | CheckItemCreateWithoutChecklistInput[] | CheckItemUncheckedCreateWithoutChecklistInput[]
     connectOrCreate?: CheckItemCreateOrConnectWithoutChecklistInput | CheckItemCreateOrConnectWithoutChecklistInput[]
@@ -17155,10 +20627,32 @@ export namespace Prisma {
     deleteMany?: CheckItemScalarWhereInput | CheckItemScalarWhereInput[]
   }
 
+  export type RoadmapMappingCreateNestedOneWithoutItemInput = {
+    create?: XOR<RoadmapMappingCreateWithoutItemInput, RoadmapMappingUncheckedCreateWithoutItemInput>
+    connectOrCreate?: RoadmapMappingCreateOrConnectWithoutItemInput
+    connect?: RoadmapMappingWhereUniqueInput
+  }
+
   export type ChecklistCreateNestedOneWithoutItemsInput = {
     create?: XOR<ChecklistCreateWithoutItemsInput, ChecklistUncheckedCreateWithoutItemsInput>
     connectOrCreate?: ChecklistCreateOrConnectWithoutItemsInput
     connect?: ChecklistWhereUniqueInput
+  }
+
+  export type RoadmapMappingUncheckedCreateNestedOneWithoutItemInput = {
+    create?: XOR<RoadmapMappingCreateWithoutItemInput, RoadmapMappingUncheckedCreateWithoutItemInput>
+    connectOrCreate?: RoadmapMappingCreateOrConnectWithoutItemInput
+    connect?: RoadmapMappingWhereUniqueInput
+  }
+
+  export type RoadmapMappingUpdateOneWithoutItemNestedInput = {
+    create?: XOR<RoadmapMappingCreateWithoutItemInput, RoadmapMappingUncheckedCreateWithoutItemInput>
+    connectOrCreate?: RoadmapMappingCreateOrConnectWithoutItemInput
+    upsert?: RoadmapMappingUpsertWithoutItemInput
+    disconnect?: RoadmapMappingWhereInput | boolean
+    delete?: RoadmapMappingWhereInput | boolean
+    connect?: RoadmapMappingWhereUniqueInput
+    update?: XOR<XOR<RoadmapMappingUpdateToOneWithWhereWithoutItemInput, RoadmapMappingUpdateWithoutItemInput>, RoadmapMappingUncheckedUpdateWithoutItemInput>
   }
 
   export type ChecklistUpdateOneRequiredWithoutItemsNestedInput = {
@@ -17167,6 +20661,16 @@ export namespace Prisma {
     upsert?: ChecklistUpsertWithoutItemsInput
     connect?: ChecklistWhereUniqueInput
     update?: XOR<XOR<ChecklistUpdateToOneWithWhereWithoutItemsInput, ChecklistUpdateWithoutItemsInput>, ChecklistUncheckedUpdateWithoutItemsInput>
+  }
+
+  export type RoadmapMappingUncheckedUpdateOneWithoutItemNestedInput = {
+    create?: XOR<RoadmapMappingCreateWithoutItemInput, RoadmapMappingUncheckedCreateWithoutItemInput>
+    connectOrCreate?: RoadmapMappingCreateOrConnectWithoutItemInput
+    upsert?: RoadmapMappingUpsertWithoutItemInput
+    disconnect?: RoadmapMappingWhereInput | boolean
+    delete?: RoadmapMappingWhereInput | boolean
+    connect?: RoadmapMappingWhereUniqueInput
+    update?: XOR<XOR<RoadmapMappingUpdateToOneWithWhereWithoutItemInput, RoadmapMappingUpdateWithoutItemInput>, RoadmapMappingUncheckedUpdateWithoutItemInput>
   }
 
   export type CardCreateNestedOneWithoutCommentsInput = {
@@ -17233,6 +20737,148 @@ export namespace Prisma {
     delete?: UserWhereInput | boolean
     connect?: UserWhereUniqueInput
     update?: XOR<XOR<UserUpdateToOneWithWhereWithoutUploadedAttachmentsInput, UserUpdateWithoutUploadedAttachmentsInput>, UserUncheckedUpdateWithoutUploadedAttachmentsInput>
+  }
+
+  export type BoardCreateNestedOneWithoutRoadmapInput = {
+    create?: XOR<BoardCreateWithoutRoadmapInput, BoardUncheckedCreateWithoutRoadmapInput>
+    connectOrCreate?: BoardCreateOrConnectWithoutRoadmapInput
+    connect?: BoardWhereUniqueInput
+  }
+
+  export type RoadmapMappingCreateNestedManyWithoutConnectionInput = {
+    create?: XOR<RoadmapMappingCreateWithoutConnectionInput, RoadmapMappingUncheckedCreateWithoutConnectionInput> | RoadmapMappingCreateWithoutConnectionInput[] | RoadmapMappingUncheckedCreateWithoutConnectionInput[]
+    connectOrCreate?: RoadmapMappingCreateOrConnectWithoutConnectionInput | RoadmapMappingCreateOrConnectWithoutConnectionInput[]
+    createMany?: RoadmapMappingCreateManyConnectionInputEnvelope
+    connect?: RoadmapMappingWhereUniqueInput | RoadmapMappingWhereUniqueInput[]
+  }
+
+  export type RoadmapMappingUncheckedCreateNestedManyWithoutConnectionInput = {
+    create?: XOR<RoadmapMappingCreateWithoutConnectionInput, RoadmapMappingUncheckedCreateWithoutConnectionInput> | RoadmapMappingCreateWithoutConnectionInput[] | RoadmapMappingUncheckedCreateWithoutConnectionInput[]
+    connectOrCreate?: RoadmapMappingCreateOrConnectWithoutConnectionInput | RoadmapMappingCreateOrConnectWithoutConnectionInput[]
+    createMany?: RoadmapMappingCreateManyConnectionInputEnvelope
+    connect?: RoadmapMappingWhereUniqueInput | RoadmapMappingWhereUniqueInput[]
+  }
+
+  export type BoardUpdateOneRequiredWithoutRoadmapNestedInput = {
+    create?: XOR<BoardCreateWithoutRoadmapInput, BoardUncheckedCreateWithoutRoadmapInput>
+    connectOrCreate?: BoardCreateOrConnectWithoutRoadmapInput
+    upsert?: BoardUpsertWithoutRoadmapInput
+    connect?: BoardWhereUniqueInput
+    update?: XOR<XOR<BoardUpdateToOneWithWhereWithoutRoadmapInput, BoardUpdateWithoutRoadmapInput>, BoardUncheckedUpdateWithoutRoadmapInput>
+  }
+
+  export type RoadmapMappingUpdateManyWithoutConnectionNestedInput = {
+    create?: XOR<RoadmapMappingCreateWithoutConnectionInput, RoadmapMappingUncheckedCreateWithoutConnectionInput> | RoadmapMappingCreateWithoutConnectionInput[] | RoadmapMappingUncheckedCreateWithoutConnectionInput[]
+    connectOrCreate?: RoadmapMappingCreateOrConnectWithoutConnectionInput | RoadmapMappingCreateOrConnectWithoutConnectionInput[]
+    upsert?: RoadmapMappingUpsertWithWhereUniqueWithoutConnectionInput | RoadmapMappingUpsertWithWhereUniqueWithoutConnectionInput[]
+    createMany?: RoadmapMappingCreateManyConnectionInputEnvelope
+    set?: RoadmapMappingWhereUniqueInput | RoadmapMappingWhereUniqueInput[]
+    disconnect?: RoadmapMappingWhereUniqueInput | RoadmapMappingWhereUniqueInput[]
+    delete?: RoadmapMappingWhereUniqueInput | RoadmapMappingWhereUniqueInput[]
+    connect?: RoadmapMappingWhereUniqueInput | RoadmapMappingWhereUniqueInput[]
+    update?: RoadmapMappingUpdateWithWhereUniqueWithoutConnectionInput | RoadmapMappingUpdateWithWhereUniqueWithoutConnectionInput[]
+    updateMany?: RoadmapMappingUpdateManyWithWhereWithoutConnectionInput | RoadmapMappingUpdateManyWithWhereWithoutConnectionInput[]
+    deleteMany?: RoadmapMappingScalarWhereInput | RoadmapMappingScalarWhereInput[]
+  }
+
+  export type RoadmapMappingUncheckedUpdateManyWithoutConnectionNestedInput = {
+    create?: XOR<RoadmapMappingCreateWithoutConnectionInput, RoadmapMappingUncheckedCreateWithoutConnectionInput> | RoadmapMappingCreateWithoutConnectionInput[] | RoadmapMappingUncheckedCreateWithoutConnectionInput[]
+    connectOrCreate?: RoadmapMappingCreateOrConnectWithoutConnectionInput | RoadmapMappingCreateOrConnectWithoutConnectionInput[]
+    upsert?: RoadmapMappingUpsertWithWhereUniqueWithoutConnectionInput | RoadmapMappingUpsertWithWhereUniqueWithoutConnectionInput[]
+    createMany?: RoadmapMappingCreateManyConnectionInputEnvelope
+    set?: RoadmapMappingWhereUniqueInput | RoadmapMappingWhereUniqueInput[]
+    disconnect?: RoadmapMappingWhereUniqueInput | RoadmapMappingWhereUniqueInput[]
+    delete?: RoadmapMappingWhereUniqueInput | RoadmapMappingWhereUniqueInput[]
+    connect?: RoadmapMappingWhereUniqueInput | RoadmapMappingWhereUniqueInput[]
+    update?: RoadmapMappingUpdateWithWhereUniqueWithoutConnectionInput | RoadmapMappingUpdateWithWhereUniqueWithoutConnectionInput[]
+    updateMany?: RoadmapMappingUpdateManyWithWhereWithoutConnectionInput | RoadmapMappingUpdateManyWithWhereWithoutConnectionInput[]
+    deleteMany?: RoadmapMappingScalarWhereInput | RoadmapMappingScalarWhereInput[]
+  }
+
+  export type RoadmapConnectionCreateNestedOneWithoutMappingsInput = {
+    create?: XOR<RoadmapConnectionCreateWithoutMappingsInput, RoadmapConnectionUncheckedCreateWithoutMappingsInput>
+    connectOrCreate?: RoadmapConnectionCreateOrConnectWithoutMappingsInput
+    connect?: RoadmapConnectionWhereUniqueInput
+  }
+
+  export type ListCreateNestedOneWithoutRoadmapInput = {
+    create?: XOR<ListCreateWithoutRoadmapInput, ListUncheckedCreateWithoutRoadmapInput>
+    connectOrCreate?: ListCreateOrConnectWithoutRoadmapInput
+    connect?: ListWhereUniqueInput
+  }
+
+  export type CardCreateNestedOneWithoutRoadmapInput = {
+    create?: XOR<CardCreateWithoutRoadmapInput, CardUncheckedCreateWithoutRoadmapInput>
+    connectOrCreate?: CardCreateOrConnectWithoutRoadmapInput
+    connect?: CardWhereUniqueInput
+  }
+
+  export type ChecklistCreateNestedOneWithoutRoadmapInput = {
+    create?: XOR<ChecklistCreateWithoutRoadmapInput, ChecklistUncheckedCreateWithoutRoadmapInput>
+    connectOrCreate?: ChecklistCreateOrConnectWithoutRoadmapInput
+    connect?: ChecklistWhereUniqueInput
+  }
+
+  export type CheckItemCreateNestedOneWithoutRoadmapInput = {
+    create?: XOR<CheckItemCreateWithoutRoadmapInput, CheckItemUncheckedCreateWithoutRoadmapInput>
+    connectOrCreate?: CheckItemCreateOrConnectWithoutRoadmapInput
+    connect?: CheckItemWhereUniqueInput
+  }
+
+  export type IntFieldUpdateOperationsInput = {
+    set?: number
+    increment?: number
+    decrement?: number
+    multiply?: number
+    divide?: number
+  }
+
+  export type RoadmapConnectionUpdateOneRequiredWithoutMappingsNestedInput = {
+    create?: XOR<RoadmapConnectionCreateWithoutMappingsInput, RoadmapConnectionUncheckedCreateWithoutMappingsInput>
+    connectOrCreate?: RoadmapConnectionCreateOrConnectWithoutMappingsInput
+    upsert?: RoadmapConnectionUpsertWithoutMappingsInput
+    connect?: RoadmapConnectionWhereUniqueInput
+    update?: XOR<XOR<RoadmapConnectionUpdateToOneWithWhereWithoutMappingsInput, RoadmapConnectionUpdateWithoutMappingsInput>, RoadmapConnectionUncheckedUpdateWithoutMappingsInput>
+  }
+
+  export type ListUpdateOneWithoutRoadmapNestedInput = {
+    create?: XOR<ListCreateWithoutRoadmapInput, ListUncheckedCreateWithoutRoadmapInput>
+    connectOrCreate?: ListCreateOrConnectWithoutRoadmapInput
+    upsert?: ListUpsertWithoutRoadmapInput
+    disconnect?: ListWhereInput | boolean
+    delete?: ListWhereInput | boolean
+    connect?: ListWhereUniqueInput
+    update?: XOR<XOR<ListUpdateToOneWithWhereWithoutRoadmapInput, ListUpdateWithoutRoadmapInput>, ListUncheckedUpdateWithoutRoadmapInput>
+  }
+
+  export type CardUpdateOneWithoutRoadmapNestedInput = {
+    create?: XOR<CardCreateWithoutRoadmapInput, CardUncheckedCreateWithoutRoadmapInput>
+    connectOrCreate?: CardCreateOrConnectWithoutRoadmapInput
+    upsert?: CardUpsertWithoutRoadmapInput
+    disconnect?: CardWhereInput | boolean
+    delete?: CardWhereInput | boolean
+    connect?: CardWhereUniqueInput
+    update?: XOR<XOR<CardUpdateToOneWithWhereWithoutRoadmapInput, CardUpdateWithoutRoadmapInput>, CardUncheckedUpdateWithoutRoadmapInput>
+  }
+
+  export type ChecklistUpdateOneWithoutRoadmapNestedInput = {
+    create?: XOR<ChecklistCreateWithoutRoadmapInput, ChecklistUncheckedCreateWithoutRoadmapInput>
+    connectOrCreate?: ChecklistCreateOrConnectWithoutRoadmapInput
+    upsert?: ChecklistUpsertWithoutRoadmapInput
+    disconnect?: ChecklistWhereInput | boolean
+    delete?: ChecklistWhereInput | boolean
+    connect?: ChecklistWhereUniqueInput
+    update?: XOR<XOR<ChecklistUpdateToOneWithWhereWithoutRoadmapInput, ChecklistUpdateWithoutRoadmapInput>, ChecklistUncheckedUpdateWithoutRoadmapInput>
+  }
+
+  export type CheckItemUpdateOneWithoutRoadmapNestedInput = {
+    create?: XOR<CheckItemCreateWithoutRoadmapInput, CheckItemUncheckedCreateWithoutRoadmapInput>
+    connectOrCreate?: CheckItemCreateOrConnectWithoutRoadmapInput
+    upsert?: CheckItemUpsertWithoutRoadmapInput
+    disconnect?: CheckItemWhereInput | boolean
+    delete?: CheckItemWhereInput | boolean
+    connect?: CheckItemWhereUniqueInput
+    update?: XOR<XOR<CheckItemUpdateToOneWithWhereWithoutRoadmapInput, CheckItemUpdateWithoutRoadmapInput>, CheckItemUncheckedUpdateWithoutRoadmapInput>
   }
 
   export type NestedStringFilter<$PrismaModel = never> = {
@@ -17478,6 +21124,47 @@ export namespace Prisma {
     not?: NestedFloatNullableFilter<$PrismaModel> | number | null
   }
 
+  export type NestedUuidFilter<$PrismaModel = never> = {
+    equals?: string | StringFieldRefInput<$PrismaModel>
+    in?: string[] | ListStringFieldRefInput<$PrismaModel>
+    notIn?: string[] | ListStringFieldRefInput<$PrismaModel>
+    lt?: string | StringFieldRefInput<$PrismaModel>
+    lte?: string | StringFieldRefInput<$PrismaModel>
+    gt?: string | StringFieldRefInput<$PrismaModel>
+    gte?: string | StringFieldRefInput<$PrismaModel>
+    not?: NestedUuidFilter<$PrismaModel> | string
+  }
+
+  export type NestedUuidWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: string | StringFieldRefInput<$PrismaModel>
+    in?: string[] | ListStringFieldRefInput<$PrismaModel>
+    notIn?: string[] | ListStringFieldRefInput<$PrismaModel>
+    lt?: string | StringFieldRefInput<$PrismaModel>
+    lte?: string | StringFieldRefInput<$PrismaModel>
+    gt?: string | StringFieldRefInput<$PrismaModel>
+    gte?: string | StringFieldRefInput<$PrismaModel>
+    not?: NestedUuidWithAggregatesFilter<$PrismaModel> | string
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedStringFilter<$PrismaModel>
+    _max?: NestedStringFilter<$PrismaModel>
+  }
+
+  export type NestedIntWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel>
+    in?: number[] | ListIntFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntWithAggregatesFilter<$PrismaModel> | number
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedFloatFilter<$PrismaModel>
+    _sum?: NestedIntFilter<$PrismaModel>
+    _min?: NestedIntFilter<$PrismaModel>
+    _max?: NestedIntFilter<$PrismaModel>
+  }
+
   export type BoardCreateWithoutUserInput = {
     id?: string
     name: string
@@ -17492,6 +21179,7 @@ export namespace Prisma {
     closed?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
+    roadmap?: RoadmapConnectionCreateNestedOneWithoutBoardInput
     workspace: WorkspaceCreateNestedOneWithoutBoardsInput
     lists?: ListCreateNestedManyWithoutBoardInput
     cards?: CardCreateNestedManyWithoutBoardInput
@@ -17513,6 +21201,7 @@ export namespace Prisma {
     workspaceId: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    roadmap?: RoadmapConnectionUncheckedCreateNestedOneWithoutBoardInput
     lists?: ListUncheckedCreateNestedManyWithoutBoardInput
     cards?: CardUncheckedCreateNestedManyWithoutBoardInput
     labels?: LabelUncheckedCreateNestedManyWithoutBoardInput
@@ -17633,6 +21322,7 @@ export namespace Prisma {
     coverImage?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    roadmap?: RoadmapMappingCreateNestedOneWithoutCardInput
     list: ListCreateNestedOneWithoutCardsInput
     board: BoardCreateNestedOneWithoutCardsInput
     checklists?: ChecklistCreateNestedManyWithoutCardInput
@@ -17656,6 +21346,7 @@ export namespace Prisma {
     boardId: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    roadmap?: RoadmapMappingUncheckedCreateNestedOneWithoutCardInput
     checklists?: ChecklistUncheckedCreateNestedManyWithoutCardInput
     comments?: CommentUncheckedCreateNestedManyWithoutCardInput
     labels?: LabelUncheckedCreateNestedManyWithoutCardsInput
@@ -17885,6 +21576,7 @@ export namespace Prisma {
     closed?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
+    roadmap?: RoadmapConnectionCreateNestedOneWithoutBoardInput
     user: UserCreateNestedOneWithoutBoardsInput
     lists?: ListCreateNestedManyWithoutBoardInput
     cards?: CardCreateNestedManyWithoutBoardInput
@@ -17906,6 +21598,7 @@ export namespace Prisma {
     userId: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    roadmap?: RoadmapConnectionUncheckedCreateNestedOneWithoutBoardInput
     lists?: ListUncheckedCreateNestedManyWithoutBoardInput
     cards?: CardUncheckedCreateNestedManyWithoutBoardInput
     labels?: LabelUncheckedCreateNestedManyWithoutBoardInput
@@ -17978,6 +21671,33 @@ export namespace Prisma {
     data: XOR<BoardUpdateManyMutationInput, BoardUncheckedUpdateManyWithoutWorkspaceInput>
   }
 
+  export type RoadmapConnectionCreateWithoutBoardInput = {
+    workspaceId: string
+    sourceId: string
+    filename: string
+    revision: string
+    requestHash: string
+    focus?: string | null
+    createdAt?: Date | string
+    mappings?: RoadmapMappingCreateNestedManyWithoutConnectionInput
+  }
+
+  export type RoadmapConnectionUncheckedCreateWithoutBoardInput = {
+    workspaceId: string
+    sourceId: string
+    filename: string
+    revision: string
+    requestHash: string
+    focus?: string | null
+    createdAt?: Date | string
+    mappings?: RoadmapMappingUncheckedCreateNestedManyWithoutConnectionInput
+  }
+
+  export type RoadmapConnectionCreateOrConnectWithoutBoardInput = {
+    where: RoadmapConnectionWhereUniqueInput
+    create: XOR<RoadmapConnectionCreateWithoutBoardInput, RoadmapConnectionUncheckedCreateWithoutBoardInput>
+  }
+
   export type UserCreateWithoutBoardsInput = {
     id?: string
     authUserId?: string | null
@@ -18045,6 +21765,7 @@ export namespace Prisma {
     closed?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
+    roadmap?: RoadmapMappingCreateNestedOneWithoutListInput
     cards?: CardCreateNestedManyWithoutListInput
   }
 
@@ -18055,6 +21776,7 @@ export namespace Prisma {
     closed?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
+    roadmap?: RoadmapMappingUncheckedCreateNestedOneWithoutListInput
     cards?: CardUncheckedCreateNestedManyWithoutListInput
   }
 
@@ -18081,6 +21803,7 @@ export namespace Prisma {
     coverImage?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    roadmap?: RoadmapMappingCreateNestedOneWithoutCardInput
     list: ListCreateNestedOneWithoutCardsInput
     assignee?: UserCreateNestedOneWithoutAssignedCardsInput
     checklists?: ChecklistCreateNestedManyWithoutCardInput
@@ -18104,6 +21827,7 @@ export namespace Prisma {
     assigneeId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    roadmap?: RoadmapMappingUncheckedCreateNestedOneWithoutCardInput
     checklists?: ChecklistUncheckedCreateNestedManyWithoutCardInput
     comments?: CommentUncheckedCreateNestedManyWithoutCardInput
     labels?: LabelUncheckedCreateNestedManyWithoutCardsInput
@@ -18142,6 +21866,39 @@ export namespace Prisma {
   export type LabelCreateManyBoardInputEnvelope = {
     data: LabelCreateManyBoardInput | LabelCreateManyBoardInput[]
     skipDuplicates?: boolean
+  }
+
+  export type RoadmapConnectionUpsertWithoutBoardInput = {
+    update: XOR<RoadmapConnectionUpdateWithoutBoardInput, RoadmapConnectionUncheckedUpdateWithoutBoardInput>
+    create: XOR<RoadmapConnectionCreateWithoutBoardInput, RoadmapConnectionUncheckedCreateWithoutBoardInput>
+    where?: RoadmapConnectionWhereInput
+  }
+
+  export type RoadmapConnectionUpdateToOneWithWhereWithoutBoardInput = {
+    where?: RoadmapConnectionWhereInput
+    data: XOR<RoadmapConnectionUpdateWithoutBoardInput, RoadmapConnectionUncheckedUpdateWithoutBoardInput>
+  }
+
+  export type RoadmapConnectionUpdateWithoutBoardInput = {
+    workspaceId?: StringFieldUpdateOperationsInput | string
+    sourceId?: StringFieldUpdateOperationsInput | string
+    filename?: StringFieldUpdateOperationsInput | string
+    revision?: StringFieldUpdateOperationsInput | string
+    requestHash?: StringFieldUpdateOperationsInput | string
+    focus?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    mappings?: RoadmapMappingUpdateManyWithoutConnectionNestedInput
+  }
+
+  export type RoadmapConnectionUncheckedUpdateWithoutBoardInput = {
+    workspaceId?: StringFieldUpdateOperationsInput | string
+    sourceId?: StringFieldUpdateOperationsInput | string
+    filename?: StringFieldUpdateOperationsInput | string
+    revision?: StringFieldUpdateOperationsInput | string
+    requestHash?: StringFieldUpdateOperationsInput | string
+    focus?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    mappings?: RoadmapMappingUncheckedUpdateManyWithoutConnectionNestedInput
   }
 
   export type UserUpsertWithoutBoardsInput = {
@@ -18287,6 +22044,37 @@ export namespace Prisma {
     boardId?: StringFilter<"Label"> | string
   }
 
+  export type RoadmapMappingCreateWithoutListInput = {
+    id?: string
+    line: number
+    number?: string | null
+    depth?: number
+    parentLine?: number | null
+    deferred?: boolean
+    connection: RoadmapConnectionCreateNestedOneWithoutMappingsInput
+    card?: CardCreateNestedOneWithoutRoadmapInput
+    checklist?: ChecklistCreateNestedOneWithoutRoadmapInput
+    item?: CheckItemCreateNestedOneWithoutRoadmapInput
+  }
+
+  export type RoadmapMappingUncheckedCreateWithoutListInput = {
+    id?: string
+    boardId: string
+    line: number
+    number?: string | null
+    depth?: number
+    parentLine?: number | null
+    deferred?: boolean
+    cardId?: string | null
+    checklistId?: string | null
+    itemId?: string | null
+  }
+
+  export type RoadmapMappingCreateOrConnectWithoutListInput = {
+    where: RoadmapMappingWhereUniqueInput
+    create: XOR<RoadmapMappingCreateWithoutListInput, RoadmapMappingUncheckedCreateWithoutListInput>
+  }
+
   export type BoardCreateWithoutListsInput = {
     id?: string
     name: string
@@ -18301,6 +22089,7 @@ export namespace Prisma {
     closed?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
+    roadmap?: RoadmapConnectionCreateNestedOneWithoutBoardInput
     user: UserCreateNestedOneWithoutBoardsInput
     workspace: WorkspaceCreateNestedOneWithoutBoardsInput
     cards?: CardCreateNestedManyWithoutBoardInput
@@ -18323,6 +22112,7 @@ export namespace Prisma {
     workspaceId: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    roadmap?: RoadmapConnectionUncheckedCreateNestedOneWithoutBoardInput
     cards?: CardUncheckedCreateNestedManyWithoutBoardInput
     labels?: LabelUncheckedCreateNestedManyWithoutBoardInput
   }
@@ -18345,6 +22135,7 @@ export namespace Prisma {
     coverImage?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    roadmap?: RoadmapMappingCreateNestedOneWithoutCardInput
     board: BoardCreateNestedOneWithoutCardsInput
     assignee?: UserCreateNestedOneWithoutAssignedCardsInput
     checklists?: ChecklistCreateNestedManyWithoutCardInput
@@ -18368,6 +22159,7 @@ export namespace Prisma {
     assigneeId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    roadmap?: RoadmapMappingUncheckedCreateNestedOneWithoutCardInput
     checklists?: ChecklistUncheckedCreateNestedManyWithoutCardInput
     comments?: CommentUncheckedCreateNestedManyWithoutCardInput
     labels?: LabelUncheckedCreateNestedManyWithoutCardsInput
@@ -18382,6 +22174,43 @@ export namespace Prisma {
   export type CardCreateManyListInputEnvelope = {
     data: CardCreateManyListInput | CardCreateManyListInput[]
     skipDuplicates?: boolean
+  }
+
+  export type RoadmapMappingUpsertWithoutListInput = {
+    update: XOR<RoadmapMappingUpdateWithoutListInput, RoadmapMappingUncheckedUpdateWithoutListInput>
+    create: XOR<RoadmapMappingCreateWithoutListInput, RoadmapMappingUncheckedCreateWithoutListInput>
+    where?: RoadmapMappingWhereInput
+  }
+
+  export type RoadmapMappingUpdateToOneWithWhereWithoutListInput = {
+    where?: RoadmapMappingWhereInput
+    data: XOR<RoadmapMappingUpdateWithoutListInput, RoadmapMappingUncheckedUpdateWithoutListInput>
+  }
+
+  export type RoadmapMappingUpdateWithoutListInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    line?: IntFieldUpdateOperationsInput | number
+    number?: NullableStringFieldUpdateOperationsInput | string | null
+    depth?: IntFieldUpdateOperationsInput | number
+    parentLine?: NullableIntFieldUpdateOperationsInput | number | null
+    deferred?: BoolFieldUpdateOperationsInput | boolean
+    connection?: RoadmapConnectionUpdateOneRequiredWithoutMappingsNestedInput
+    card?: CardUpdateOneWithoutRoadmapNestedInput
+    checklist?: ChecklistUpdateOneWithoutRoadmapNestedInput
+    item?: CheckItemUpdateOneWithoutRoadmapNestedInput
+  }
+
+  export type RoadmapMappingUncheckedUpdateWithoutListInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    boardId?: StringFieldUpdateOperationsInput | string
+    line?: IntFieldUpdateOperationsInput | number
+    number?: NullableStringFieldUpdateOperationsInput | string | null
+    depth?: IntFieldUpdateOperationsInput | number
+    parentLine?: NullableIntFieldUpdateOperationsInput | number | null
+    deferred?: BoolFieldUpdateOperationsInput | boolean
+    cardId?: NullableStringFieldUpdateOperationsInput | string | null
+    checklistId?: NullableStringFieldUpdateOperationsInput | string | null
+    itemId?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type BoardUpsertWithoutListsInput = {
@@ -18409,6 +22238,7 @@ export namespace Prisma {
     closed?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    roadmap?: RoadmapConnectionUpdateOneWithoutBoardNestedInput
     user?: UserUpdateOneRequiredWithoutBoardsNestedInput
     workspace?: WorkspaceUpdateOneRequiredWithoutBoardsNestedInput
     cards?: CardUpdateManyWithoutBoardNestedInput
@@ -18431,6 +22261,7 @@ export namespace Prisma {
     workspaceId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    roadmap?: RoadmapConnectionUncheckedUpdateOneWithoutBoardNestedInput
     cards?: CardUncheckedUpdateManyWithoutBoardNestedInput
     labels?: LabelUncheckedUpdateManyWithoutBoardNestedInput
   }
@@ -18451,6 +22282,37 @@ export namespace Prisma {
     data: XOR<CardUpdateManyMutationInput, CardUncheckedUpdateManyWithoutListInput>
   }
 
+  export type RoadmapMappingCreateWithoutCardInput = {
+    id?: string
+    line: number
+    number?: string | null
+    depth?: number
+    parentLine?: number | null
+    deferred?: boolean
+    connection: RoadmapConnectionCreateNestedOneWithoutMappingsInput
+    list?: ListCreateNestedOneWithoutRoadmapInput
+    checklist?: ChecklistCreateNestedOneWithoutRoadmapInput
+    item?: CheckItemCreateNestedOneWithoutRoadmapInput
+  }
+
+  export type RoadmapMappingUncheckedCreateWithoutCardInput = {
+    id?: string
+    boardId: string
+    line: number
+    number?: string | null
+    depth?: number
+    parentLine?: number | null
+    deferred?: boolean
+    listId?: string | null
+    checklistId?: string | null
+    itemId?: string | null
+  }
+
+  export type RoadmapMappingCreateOrConnectWithoutCardInput = {
+    where: RoadmapMappingWhereUniqueInput
+    create: XOR<RoadmapMappingCreateWithoutCardInput, RoadmapMappingUncheckedCreateWithoutCardInput>
+  }
+
   export type ListCreateWithoutCardsInput = {
     id?: string
     name: string
@@ -18458,6 +22320,7 @@ export namespace Prisma {
     closed?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
+    roadmap?: RoadmapMappingCreateNestedOneWithoutListInput
     board: BoardCreateNestedOneWithoutListsInput
   }
 
@@ -18469,6 +22332,7 @@ export namespace Prisma {
     boardId: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    roadmap?: RoadmapMappingUncheckedCreateNestedOneWithoutListInput
   }
 
   export type ListCreateOrConnectWithoutCardsInput = {
@@ -18490,6 +22354,7 @@ export namespace Prisma {
     closed?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
+    roadmap?: RoadmapConnectionCreateNestedOneWithoutBoardInput
     user: UserCreateNestedOneWithoutBoardsInput
     workspace: WorkspaceCreateNestedOneWithoutBoardsInput
     lists?: ListCreateNestedManyWithoutBoardInput
@@ -18512,6 +22377,7 @@ export namespace Prisma {
     workspaceId: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    roadmap?: RoadmapConnectionUncheckedCreateNestedOneWithoutBoardInput
     lists?: ListUncheckedCreateNestedManyWithoutBoardInput
     labels?: LabelUncheckedCreateNestedManyWithoutBoardInput
   }
@@ -18560,6 +22426,7 @@ export namespace Prisma {
     id?: string
     name: string
     pos: number
+    roadmap?: RoadmapMappingCreateNestedOneWithoutChecklistInput
     items?: CheckItemCreateNestedManyWithoutChecklistInput
   }
 
@@ -18567,6 +22434,7 @@ export namespace Prisma {
     id?: string
     name: string
     pos: number
+    roadmap?: RoadmapMappingUncheckedCreateNestedOneWithoutChecklistInput
     items?: CheckItemUncheckedCreateNestedManyWithoutChecklistInput
   }
 
@@ -18661,6 +22529,43 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type RoadmapMappingUpsertWithoutCardInput = {
+    update: XOR<RoadmapMappingUpdateWithoutCardInput, RoadmapMappingUncheckedUpdateWithoutCardInput>
+    create: XOR<RoadmapMappingCreateWithoutCardInput, RoadmapMappingUncheckedCreateWithoutCardInput>
+    where?: RoadmapMappingWhereInput
+  }
+
+  export type RoadmapMappingUpdateToOneWithWhereWithoutCardInput = {
+    where?: RoadmapMappingWhereInput
+    data: XOR<RoadmapMappingUpdateWithoutCardInput, RoadmapMappingUncheckedUpdateWithoutCardInput>
+  }
+
+  export type RoadmapMappingUpdateWithoutCardInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    line?: IntFieldUpdateOperationsInput | number
+    number?: NullableStringFieldUpdateOperationsInput | string | null
+    depth?: IntFieldUpdateOperationsInput | number
+    parentLine?: NullableIntFieldUpdateOperationsInput | number | null
+    deferred?: BoolFieldUpdateOperationsInput | boolean
+    connection?: RoadmapConnectionUpdateOneRequiredWithoutMappingsNestedInput
+    list?: ListUpdateOneWithoutRoadmapNestedInput
+    checklist?: ChecklistUpdateOneWithoutRoadmapNestedInput
+    item?: CheckItemUpdateOneWithoutRoadmapNestedInput
+  }
+
+  export type RoadmapMappingUncheckedUpdateWithoutCardInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    boardId?: StringFieldUpdateOperationsInput | string
+    line?: IntFieldUpdateOperationsInput | number
+    number?: NullableStringFieldUpdateOperationsInput | string | null
+    depth?: IntFieldUpdateOperationsInput | number
+    parentLine?: NullableIntFieldUpdateOperationsInput | number | null
+    deferred?: BoolFieldUpdateOperationsInput | boolean
+    listId?: NullableStringFieldUpdateOperationsInput | string | null
+    checklistId?: NullableStringFieldUpdateOperationsInput | string | null
+    itemId?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
   export type ListUpsertWithoutCardsInput = {
     update: XOR<ListUpdateWithoutCardsInput, ListUncheckedUpdateWithoutCardsInput>
     create: XOR<ListCreateWithoutCardsInput, ListUncheckedCreateWithoutCardsInput>
@@ -18679,6 +22584,7 @@ export namespace Prisma {
     closed?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    roadmap?: RoadmapMappingUpdateOneWithoutListNestedInput
     board?: BoardUpdateOneRequiredWithoutListsNestedInput
   }
 
@@ -18690,6 +22596,7 @@ export namespace Prisma {
     boardId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    roadmap?: RoadmapMappingUncheckedUpdateOneWithoutListNestedInput
   }
 
   export type BoardUpsertWithoutCardsInput = {
@@ -18717,6 +22624,7 @@ export namespace Prisma {
     closed?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    roadmap?: RoadmapConnectionUpdateOneWithoutBoardNestedInput
     user?: UserUpdateOneRequiredWithoutBoardsNestedInput
     workspace?: WorkspaceUpdateOneRequiredWithoutBoardsNestedInput
     lists?: ListUpdateManyWithoutBoardNestedInput
@@ -18739,6 +22647,7 @@ export namespace Prisma {
     workspaceId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    roadmap?: RoadmapConnectionUncheckedUpdateOneWithoutBoardNestedInput
     lists?: ListUncheckedUpdateManyWithoutBoardNestedInput
     labels?: LabelUncheckedUpdateManyWithoutBoardNestedInput
   }
@@ -18872,6 +22781,7 @@ export namespace Prisma {
     closed?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
+    roadmap?: RoadmapConnectionCreateNestedOneWithoutBoardInput
     user: UserCreateNestedOneWithoutBoardsInput
     workspace: WorkspaceCreateNestedOneWithoutBoardsInput
     lists?: ListCreateNestedManyWithoutBoardInput
@@ -18894,6 +22804,7 @@ export namespace Prisma {
     workspaceId: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    roadmap?: RoadmapConnectionUncheckedCreateNestedOneWithoutBoardInput
     lists?: ListUncheckedCreateNestedManyWithoutBoardInput
     cards?: CardUncheckedCreateNestedManyWithoutBoardInput
   }
@@ -18916,6 +22827,7 @@ export namespace Prisma {
     coverImage?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    roadmap?: RoadmapMappingCreateNestedOneWithoutCardInput
     list: ListCreateNestedOneWithoutCardsInput
     board: BoardCreateNestedOneWithoutCardsInput
     assignee?: UserCreateNestedOneWithoutAssignedCardsInput
@@ -18940,6 +22852,7 @@ export namespace Prisma {
     assigneeId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    roadmap?: RoadmapMappingUncheckedCreateNestedOneWithoutCardInput
     checklists?: ChecklistUncheckedCreateNestedManyWithoutCardInput
     comments?: CommentUncheckedCreateNestedManyWithoutCardInput
     attachments?: AttachmentUncheckedCreateNestedManyWithoutCardInput
@@ -18975,6 +22888,7 @@ export namespace Prisma {
     closed?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    roadmap?: RoadmapConnectionUpdateOneWithoutBoardNestedInput
     user?: UserUpdateOneRequiredWithoutBoardsNestedInput
     workspace?: WorkspaceUpdateOneRequiredWithoutBoardsNestedInput
     lists?: ListUpdateManyWithoutBoardNestedInput
@@ -18997,6 +22911,7 @@ export namespace Prisma {
     workspaceId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    roadmap?: RoadmapConnectionUncheckedUpdateOneWithoutBoardNestedInput
     lists?: ListUncheckedUpdateManyWithoutBoardNestedInput
     cards?: CardUncheckedUpdateManyWithoutBoardNestedInput
   }
@@ -19017,6 +22932,37 @@ export namespace Prisma {
     data: XOR<CardUpdateManyMutationInput, CardUncheckedUpdateManyWithoutLabelsInput>
   }
 
+  export type RoadmapMappingCreateWithoutChecklistInput = {
+    id?: string
+    line: number
+    number?: string | null
+    depth?: number
+    parentLine?: number | null
+    deferred?: boolean
+    connection: RoadmapConnectionCreateNestedOneWithoutMappingsInput
+    list?: ListCreateNestedOneWithoutRoadmapInput
+    card?: CardCreateNestedOneWithoutRoadmapInput
+    item?: CheckItemCreateNestedOneWithoutRoadmapInput
+  }
+
+  export type RoadmapMappingUncheckedCreateWithoutChecklistInput = {
+    id?: string
+    boardId: string
+    line: number
+    number?: string | null
+    depth?: number
+    parentLine?: number | null
+    deferred?: boolean
+    listId?: string | null
+    cardId?: string | null
+    itemId?: string | null
+  }
+
+  export type RoadmapMappingCreateOrConnectWithoutChecklistInput = {
+    where: RoadmapMappingWhereUniqueInput
+    create: XOR<RoadmapMappingCreateWithoutChecklistInput, RoadmapMappingUncheckedCreateWithoutChecklistInput>
+  }
+
   export type CardCreateWithoutChecklistsInput = {
     id?: string
     name: string
@@ -19030,6 +22976,7 @@ export namespace Prisma {
     coverImage?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    roadmap?: RoadmapMappingCreateNestedOneWithoutCardInput
     list: ListCreateNestedOneWithoutCardsInput
     board: BoardCreateNestedOneWithoutCardsInput
     assignee?: UserCreateNestedOneWithoutAssignedCardsInput
@@ -19054,6 +23001,7 @@ export namespace Prisma {
     assigneeId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    roadmap?: RoadmapMappingUncheckedCreateNestedOneWithoutCardInput
     comments?: CommentUncheckedCreateNestedManyWithoutCardInput
     labels?: LabelUncheckedCreateNestedManyWithoutCardsInput
     attachments?: AttachmentUncheckedCreateNestedManyWithoutCardInput
@@ -19069,6 +23017,7 @@ export namespace Prisma {
     name: string
     pos: number
     completed?: boolean
+    roadmap?: RoadmapMappingCreateNestedOneWithoutItemInput
   }
 
   export type CheckItemUncheckedCreateWithoutChecklistInput = {
@@ -19076,6 +23025,7 @@ export namespace Prisma {
     name: string
     pos: number
     completed?: boolean
+    roadmap?: RoadmapMappingUncheckedCreateNestedOneWithoutItemInput
   }
 
   export type CheckItemCreateOrConnectWithoutChecklistInput = {
@@ -19086,6 +23036,43 @@ export namespace Prisma {
   export type CheckItemCreateManyChecklistInputEnvelope = {
     data: CheckItemCreateManyChecklistInput | CheckItemCreateManyChecklistInput[]
     skipDuplicates?: boolean
+  }
+
+  export type RoadmapMappingUpsertWithoutChecklistInput = {
+    update: XOR<RoadmapMappingUpdateWithoutChecklistInput, RoadmapMappingUncheckedUpdateWithoutChecklistInput>
+    create: XOR<RoadmapMappingCreateWithoutChecklistInput, RoadmapMappingUncheckedCreateWithoutChecklistInput>
+    where?: RoadmapMappingWhereInput
+  }
+
+  export type RoadmapMappingUpdateToOneWithWhereWithoutChecklistInput = {
+    where?: RoadmapMappingWhereInput
+    data: XOR<RoadmapMappingUpdateWithoutChecklistInput, RoadmapMappingUncheckedUpdateWithoutChecklistInput>
+  }
+
+  export type RoadmapMappingUpdateWithoutChecklistInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    line?: IntFieldUpdateOperationsInput | number
+    number?: NullableStringFieldUpdateOperationsInput | string | null
+    depth?: IntFieldUpdateOperationsInput | number
+    parentLine?: NullableIntFieldUpdateOperationsInput | number | null
+    deferred?: BoolFieldUpdateOperationsInput | boolean
+    connection?: RoadmapConnectionUpdateOneRequiredWithoutMappingsNestedInput
+    list?: ListUpdateOneWithoutRoadmapNestedInput
+    card?: CardUpdateOneWithoutRoadmapNestedInput
+    item?: CheckItemUpdateOneWithoutRoadmapNestedInput
+  }
+
+  export type RoadmapMappingUncheckedUpdateWithoutChecklistInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    boardId?: StringFieldUpdateOperationsInput | string
+    line?: IntFieldUpdateOperationsInput | number
+    number?: NullableStringFieldUpdateOperationsInput | string | null
+    depth?: IntFieldUpdateOperationsInput | number
+    parentLine?: NullableIntFieldUpdateOperationsInput | number | null
+    deferred?: BoolFieldUpdateOperationsInput | boolean
+    listId?: NullableStringFieldUpdateOperationsInput | string | null
+    cardId?: NullableStringFieldUpdateOperationsInput | string | null
+    itemId?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type CardUpsertWithoutChecklistsInput = {
@@ -19112,6 +23099,7 @@ export namespace Prisma {
     coverImage?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    roadmap?: RoadmapMappingUpdateOneWithoutCardNestedInput
     list?: ListUpdateOneRequiredWithoutCardsNestedInput
     board?: BoardUpdateOneRequiredWithoutCardsNestedInput
     assignee?: UserUpdateOneWithoutAssignedCardsNestedInput
@@ -19136,6 +23124,7 @@ export namespace Prisma {
     assigneeId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    roadmap?: RoadmapMappingUncheckedUpdateOneWithoutCardNestedInput
     comments?: CommentUncheckedUpdateManyWithoutCardNestedInput
     labels?: LabelUncheckedUpdateManyWithoutCardsNestedInput
     attachments?: AttachmentUncheckedUpdateManyWithoutCardNestedInput
@@ -19168,10 +23157,42 @@ export namespace Prisma {
     checklistId?: StringFilter<"CheckItem"> | string
   }
 
+  export type RoadmapMappingCreateWithoutItemInput = {
+    id?: string
+    line: number
+    number?: string | null
+    depth?: number
+    parentLine?: number | null
+    deferred?: boolean
+    connection: RoadmapConnectionCreateNestedOneWithoutMappingsInput
+    list?: ListCreateNestedOneWithoutRoadmapInput
+    card?: CardCreateNestedOneWithoutRoadmapInput
+    checklist?: ChecklistCreateNestedOneWithoutRoadmapInput
+  }
+
+  export type RoadmapMappingUncheckedCreateWithoutItemInput = {
+    id?: string
+    boardId: string
+    line: number
+    number?: string | null
+    depth?: number
+    parentLine?: number | null
+    deferred?: boolean
+    listId?: string | null
+    cardId?: string | null
+    checklistId?: string | null
+  }
+
+  export type RoadmapMappingCreateOrConnectWithoutItemInput = {
+    where: RoadmapMappingWhereUniqueInput
+    create: XOR<RoadmapMappingCreateWithoutItemInput, RoadmapMappingUncheckedCreateWithoutItemInput>
+  }
+
   export type ChecklistCreateWithoutItemsInput = {
     id?: string
     name: string
     pos: number
+    roadmap?: RoadmapMappingCreateNestedOneWithoutChecklistInput
     card: CardCreateNestedOneWithoutChecklistsInput
   }
 
@@ -19180,11 +23201,49 @@ export namespace Prisma {
     name: string
     pos: number
     cardId: string
+    roadmap?: RoadmapMappingUncheckedCreateNestedOneWithoutChecklistInput
   }
 
   export type ChecklistCreateOrConnectWithoutItemsInput = {
     where: ChecklistWhereUniqueInput
     create: XOR<ChecklistCreateWithoutItemsInput, ChecklistUncheckedCreateWithoutItemsInput>
+  }
+
+  export type RoadmapMappingUpsertWithoutItemInput = {
+    update: XOR<RoadmapMappingUpdateWithoutItemInput, RoadmapMappingUncheckedUpdateWithoutItemInput>
+    create: XOR<RoadmapMappingCreateWithoutItemInput, RoadmapMappingUncheckedCreateWithoutItemInput>
+    where?: RoadmapMappingWhereInput
+  }
+
+  export type RoadmapMappingUpdateToOneWithWhereWithoutItemInput = {
+    where?: RoadmapMappingWhereInput
+    data: XOR<RoadmapMappingUpdateWithoutItemInput, RoadmapMappingUncheckedUpdateWithoutItemInput>
+  }
+
+  export type RoadmapMappingUpdateWithoutItemInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    line?: IntFieldUpdateOperationsInput | number
+    number?: NullableStringFieldUpdateOperationsInput | string | null
+    depth?: IntFieldUpdateOperationsInput | number
+    parentLine?: NullableIntFieldUpdateOperationsInput | number | null
+    deferred?: BoolFieldUpdateOperationsInput | boolean
+    connection?: RoadmapConnectionUpdateOneRequiredWithoutMappingsNestedInput
+    list?: ListUpdateOneWithoutRoadmapNestedInput
+    card?: CardUpdateOneWithoutRoadmapNestedInput
+    checklist?: ChecklistUpdateOneWithoutRoadmapNestedInput
+  }
+
+  export type RoadmapMappingUncheckedUpdateWithoutItemInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    boardId?: StringFieldUpdateOperationsInput | string
+    line?: IntFieldUpdateOperationsInput | number
+    number?: NullableStringFieldUpdateOperationsInput | string | null
+    depth?: IntFieldUpdateOperationsInput | number
+    parentLine?: NullableIntFieldUpdateOperationsInput | number | null
+    deferred?: BoolFieldUpdateOperationsInput | boolean
+    listId?: NullableStringFieldUpdateOperationsInput | string | null
+    cardId?: NullableStringFieldUpdateOperationsInput | string | null
+    checklistId?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type ChecklistUpsertWithoutItemsInput = {
@@ -19202,6 +23261,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     pos?: FloatFieldUpdateOperationsInput | number
+    roadmap?: RoadmapMappingUpdateOneWithoutChecklistNestedInput
     card?: CardUpdateOneRequiredWithoutChecklistsNestedInput
   }
 
@@ -19210,6 +23270,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     pos?: FloatFieldUpdateOperationsInput | number
     cardId?: StringFieldUpdateOperationsInput | string
+    roadmap?: RoadmapMappingUncheckedUpdateOneWithoutChecklistNestedInput
   }
 
   export type CardCreateWithoutCommentsInput = {
@@ -19225,6 +23286,7 @@ export namespace Prisma {
     coverImage?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    roadmap?: RoadmapMappingCreateNestedOneWithoutCardInput
     list: ListCreateNestedOneWithoutCardsInput
     board: BoardCreateNestedOneWithoutCardsInput
     assignee?: UserCreateNestedOneWithoutAssignedCardsInput
@@ -19249,6 +23311,7 @@ export namespace Prisma {
     assigneeId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    roadmap?: RoadmapMappingUncheckedCreateNestedOneWithoutCardInput
     checklists?: ChecklistUncheckedCreateNestedManyWithoutCardInput
     labels?: LabelUncheckedCreateNestedManyWithoutCardsInput
     attachments?: AttachmentUncheckedCreateNestedManyWithoutCardInput
@@ -19318,6 +23381,7 @@ export namespace Prisma {
     coverImage?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    roadmap?: RoadmapMappingUpdateOneWithoutCardNestedInput
     list?: ListUpdateOneRequiredWithoutCardsNestedInput
     board?: BoardUpdateOneRequiredWithoutCardsNestedInput
     assignee?: UserUpdateOneWithoutAssignedCardsNestedInput
@@ -19342,6 +23406,7 @@ export namespace Prisma {
     assigneeId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    roadmap?: RoadmapMappingUncheckedUpdateOneWithoutCardNestedInput
     checklists?: ChecklistUncheckedUpdateManyWithoutCardNestedInput
     labels?: LabelUncheckedUpdateManyWithoutCardsNestedInput
     attachments?: AttachmentUncheckedUpdateManyWithoutCardNestedInput
@@ -19401,6 +23466,7 @@ export namespace Prisma {
     coverImage?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    roadmap?: RoadmapMappingCreateNestedOneWithoutCardInput
     list: ListCreateNestedOneWithoutCardsInput
     board: BoardCreateNestedOneWithoutCardsInput
     assignee?: UserCreateNestedOneWithoutAssignedCardsInput
@@ -19425,6 +23491,7 @@ export namespace Prisma {
     assigneeId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    roadmap?: RoadmapMappingUncheckedCreateNestedOneWithoutCardInput
     checklists?: ChecklistUncheckedCreateNestedManyWithoutCardInput
     comments?: CommentUncheckedCreateNestedManyWithoutCardInput
     labels?: LabelUncheckedCreateNestedManyWithoutCardsInput
@@ -19494,6 +23561,7 @@ export namespace Prisma {
     coverImage?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    roadmap?: RoadmapMappingUpdateOneWithoutCardNestedInput
     list?: ListUpdateOneRequiredWithoutCardsNestedInput
     board?: BoardUpdateOneRequiredWithoutCardsNestedInput
     assignee?: UserUpdateOneWithoutAssignedCardsNestedInput
@@ -19518,6 +23586,7 @@ export namespace Prisma {
     assigneeId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    roadmap?: RoadmapMappingUncheckedUpdateOneWithoutCardNestedInput
     checklists?: ChecklistUncheckedUpdateManyWithoutCardNestedInput
     comments?: CommentUncheckedUpdateManyWithoutCardNestedInput
     labels?: LabelUncheckedUpdateManyWithoutCardsNestedInput
@@ -19562,6 +23631,495 @@ export namespace Prisma {
     workspaces?: WorkspaceUncheckedUpdateManyWithoutOwnerNestedInput
     comments?: CommentUncheckedUpdateManyWithoutAuthorNestedInput
     assignedCards?: CardUncheckedUpdateManyWithoutAssigneeNestedInput
+  }
+
+  export type BoardCreateWithoutRoadmapInput = {
+    id?: string
+    name: string
+    shortLink?: string | null
+    background?: string | null
+    backgroundImage?: string | null
+    backgroundBrightness?: $Enums.BoardBackgroundBrightness
+    backgroundBottomColor?: string | null
+    backgroundTopColor?: string | null
+    backgroundColor?: string | null
+    starred?: boolean
+    closed?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    user: UserCreateNestedOneWithoutBoardsInput
+    workspace: WorkspaceCreateNestedOneWithoutBoardsInput
+    lists?: ListCreateNestedManyWithoutBoardInput
+    cards?: CardCreateNestedManyWithoutBoardInput
+    labels?: LabelCreateNestedManyWithoutBoardInput
+  }
+
+  export type BoardUncheckedCreateWithoutRoadmapInput = {
+    id?: string
+    name: string
+    shortLink?: string | null
+    background?: string | null
+    backgroundImage?: string | null
+    backgroundBrightness?: $Enums.BoardBackgroundBrightness
+    backgroundBottomColor?: string | null
+    backgroundTopColor?: string | null
+    backgroundColor?: string | null
+    starred?: boolean
+    closed?: boolean
+    userId: string
+    workspaceId: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    lists?: ListUncheckedCreateNestedManyWithoutBoardInput
+    cards?: CardUncheckedCreateNestedManyWithoutBoardInput
+    labels?: LabelUncheckedCreateNestedManyWithoutBoardInput
+  }
+
+  export type BoardCreateOrConnectWithoutRoadmapInput = {
+    where: BoardWhereUniqueInput
+    create: XOR<BoardCreateWithoutRoadmapInput, BoardUncheckedCreateWithoutRoadmapInput>
+  }
+
+  export type RoadmapMappingCreateWithoutConnectionInput = {
+    id?: string
+    line: number
+    number?: string | null
+    depth?: number
+    parentLine?: number | null
+    deferred?: boolean
+    list?: ListCreateNestedOneWithoutRoadmapInput
+    card?: CardCreateNestedOneWithoutRoadmapInput
+    checklist?: ChecklistCreateNestedOneWithoutRoadmapInput
+    item?: CheckItemCreateNestedOneWithoutRoadmapInput
+  }
+
+  export type RoadmapMappingUncheckedCreateWithoutConnectionInput = {
+    id?: string
+    line: number
+    number?: string | null
+    depth?: number
+    parentLine?: number | null
+    deferred?: boolean
+    listId?: string | null
+    cardId?: string | null
+    checklistId?: string | null
+    itemId?: string | null
+  }
+
+  export type RoadmapMappingCreateOrConnectWithoutConnectionInput = {
+    where: RoadmapMappingWhereUniqueInput
+    create: XOR<RoadmapMappingCreateWithoutConnectionInput, RoadmapMappingUncheckedCreateWithoutConnectionInput>
+  }
+
+  export type RoadmapMappingCreateManyConnectionInputEnvelope = {
+    data: RoadmapMappingCreateManyConnectionInput | RoadmapMappingCreateManyConnectionInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type BoardUpsertWithoutRoadmapInput = {
+    update: XOR<BoardUpdateWithoutRoadmapInput, BoardUncheckedUpdateWithoutRoadmapInput>
+    create: XOR<BoardCreateWithoutRoadmapInput, BoardUncheckedCreateWithoutRoadmapInput>
+    where?: BoardWhereInput
+  }
+
+  export type BoardUpdateToOneWithWhereWithoutRoadmapInput = {
+    where?: BoardWhereInput
+    data: XOR<BoardUpdateWithoutRoadmapInput, BoardUncheckedUpdateWithoutRoadmapInput>
+  }
+
+  export type BoardUpdateWithoutRoadmapInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    shortLink?: NullableStringFieldUpdateOperationsInput | string | null
+    background?: NullableStringFieldUpdateOperationsInput | string | null
+    backgroundImage?: NullableStringFieldUpdateOperationsInput | string | null
+    backgroundBrightness?: EnumBoardBackgroundBrightnessFieldUpdateOperationsInput | $Enums.BoardBackgroundBrightness
+    backgroundBottomColor?: NullableStringFieldUpdateOperationsInput | string | null
+    backgroundTopColor?: NullableStringFieldUpdateOperationsInput | string | null
+    backgroundColor?: NullableStringFieldUpdateOperationsInput | string | null
+    starred?: BoolFieldUpdateOperationsInput | boolean
+    closed?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutBoardsNestedInput
+    workspace?: WorkspaceUpdateOneRequiredWithoutBoardsNestedInput
+    lists?: ListUpdateManyWithoutBoardNestedInput
+    cards?: CardUpdateManyWithoutBoardNestedInput
+    labels?: LabelUpdateManyWithoutBoardNestedInput
+  }
+
+  export type BoardUncheckedUpdateWithoutRoadmapInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    shortLink?: NullableStringFieldUpdateOperationsInput | string | null
+    background?: NullableStringFieldUpdateOperationsInput | string | null
+    backgroundImage?: NullableStringFieldUpdateOperationsInput | string | null
+    backgroundBrightness?: EnumBoardBackgroundBrightnessFieldUpdateOperationsInput | $Enums.BoardBackgroundBrightness
+    backgroundBottomColor?: NullableStringFieldUpdateOperationsInput | string | null
+    backgroundTopColor?: NullableStringFieldUpdateOperationsInput | string | null
+    backgroundColor?: NullableStringFieldUpdateOperationsInput | string | null
+    starred?: BoolFieldUpdateOperationsInput | boolean
+    closed?: BoolFieldUpdateOperationsInput | boolean
+    userId?: StringFieldUpdateOperationsInput | string
+    workspaceId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    lists?: ListUncheckedUpdateManyWithoutBoardNestedInput
+    cards?: CardUncheckedUpdateManyWithoutBoardNestedInput
+    labels?: LabelUncheckedUpdateManyWithoutBoardNestedInput
+  }
+
+  export type RoadmapMappingUpsertWithWhereUniqueWithoutConnectionInput = {
+    where: RoadmapMappingWhereUniqueInput
+    update: XOR<RoadmapMappingUpdateWithoutConnectionInput, RoadmapMappingUncheckedUpdateWithoutConnectionInput>
+    create: XOR<RoadmapMappingCreateWithoutConnectionInput, RoadmapMappingUncheckedCreateWithoutConnectionInput>
+  }
+
+  export type RoadmapMappingUpdateWithWhereUniqueWithoutConnectionInput = {
+    where: RoadmapMappingWhereUniqueInput
+    data: XOR<RoadmapMappingUpdateWithoutConnectionInput, RoadmapMappingUncheckedUpdateWithoutConnectionInput>
+  }
+
+  export type RoadmapMappingUpdateManyWithWhereWithoutConnectionInput = {
+    where: RoadmapMappingScalarWhereInput
+    data: XOR<RoadmapMappingUpdateManyMutationInput, RoadmapMappingUncheckedUpdateManyWithoutConnectionInput>
+  }
+
+  export type RoadmapMappingScalarWhereInput = {
+    AND?: RoadmapMappingScalarWhereInput | RoadmapMappingScalarWhereInput[]
+    OR?: RoadmapMappingScalarWhereInput[]
+    NOT?: RoadmapMappingScalarWhereInput | RoadmapMappingScalarWhereInput[]
+    id?: StringFilter<"RoadmapMapping"> | string
+    boardId?: StringFilter<"RoadmapMapping"> | string
+    line?: IntFilter<"RoadmapMapping"> | number
+    number?: StringNullableFilter<"RoadmapMapping"> | string | null
+    depth?: IntFilter<"RoadmapMapping"> | number
+    parentLine?: IntNullableFilter<"RoadmapMapping"> | number | null
+    deferred?: BoolFilter<"RoadmapMapping"> | boolean
+    listId?: StringNullableFilter<"RoadmapMapping"> | string | null
+    cardId?: StringNullableFilter<"RoadmapMapping"> | string | null
+    checklistId?: StringNullableFilter<"RoadmapMapping"> | string | null
+    itemId?: StringNullableFilter<"RoadmapMapping"> | string | null
+  }
+
+  export type RoadmapConnectionCreateWithoutMappingsInput = {
+    workspaceId: string
+    sourceId: string
+    filename: string
+    revision: string
+    requestHash: string
+    focus?: string | null
+    createdAt?: Date | string
+    board: BoardCreateNestedOneWithoutRoadmapInput
+  }
+
+  export type RoadmapConnectionUncheckedCreateWithoutMappingsInput = {
+    boardId: string
+    workspaceId: string
+    sourceId: string
+    filename: string
+    revision: string
+    requestHash: string
+    focus?: string | null
+    createdAt?: Date | string
+  }
+
+  export type RoadmapConnectionCreateOrConnectWithoutMappingsInput = {
+    where: RoadmapConnectionWhereUniqueInput
+    create: XOR<RoadmapConnectionCreateWithoutMappingsInput, RoadmapConnectionUncheckedCreateWithoutMappingsInput>
+  }
+
+  export type ListCreateWithoutRoadmapInput = {
+    id?: string
+    name: string
+    pos: number
+    closed?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    board: BoardCreateNestedOneWithoutListsInput
+    cards?: CardCreateNestedManyWithoutListInput
+  }
+
+  export type ListUncheckedCreateWithoutRoadmapInput = {
+    id?: string
+    name: string
+    pos: number
+    closed?: boolean
+    boardId: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    cards?: CardUncheckedCreateNestedManyWithoutListInput
+  }
+
+  export type ListCreateOrConnectWithoutRoadmapInput = {
+    where: ListWhereUniqueInput
+    create: XOR<ListCreateWithoutRoadmapInput, ListUncheckedCreateWithoutRoadmapInput>
+  }
+
+  export type CardCreateWithoutRoadmapInput = {
+    id?: string
+    name: string
+    description?: string | null
+    pos: number
+    closed?: boolean
+    completed?: boolean
+    dueDate?: Date | string | null
+    shortLink?: string | null
+    coverColor?: string | null
+    coverImage?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    list: ListCreateNestedOneWithoutCardsInput
+    board: BoardCreateNestedOneWithoutCardsInput
+    assignee?: UserCreateNestedOneWithoutAssignedCardsInput
+    checklists?: ChecklistCreateNestedManyWithoutCardInput
+    comments?: CommentCreateNestedManyWithoutCardInput
+    labels?: LabelCreateNestedManyWithoutCardsInput
+    attachments?: AttachmentCreateNestedManyWithoutCardInput
+  }
+
+  export type CardUncheckedCreateWithoutRoadmapInput = {
+    id?: string
+    name: string
+    description?: string | null
+    pos: number
+    closed?: boolean
+    completed?: boolean
+    dueDate?: Date | string | null
+    shortLink?: string | null
+    coverColor?: string | null
+    coverImage?: string | null
+    listId: string
+    boardId: string
+    assigneeId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    checklists?: ChecklistUncheckedCreateNestedManyWithoutCardInput
+    comments?: CommentUncheckedCreateNestedManyWithoutCardInput
+    labels?: LabelUncheckedCreateNestedManyWithoutCardsInput
+    attachments?: AttachmentUncheckedCreateNestedManyWithoutCardInput
+  }
+
+  export type CardCreateOrConnectWithoutRoadmapInput = {
+    where: CardWhereUniqueInput
+    create: XOR<CardCreateWithoutRoadmapInput, CardUncheckedCreateWithoutRoadmapInput>
+  }
+
+  export type ChecklistCreateWithoutRoadmapInput = {
+    id?: string
+    name: string
+    pos: number
+    card: CardCreateNestedOneWithoutChecklistsInput
+    items?: CheckItemCreateNestedManyWithoutChecklistInput
+  }
+
+  export type ChecklistUncheckedCreateWithoutRoadmapInput = {
+    id?: string
+    name: string
+    pos: number
+    cardId: string
+    items?: CheckItemUncheckedCreateNestedManyWithoutChecklistInput
+  }
+
+  export type ChecklistCreateOrConnectWithoutRoadmapInput = {
+    where: ChecklistWhereUniqueInput
+    create: XOR<ChecklistCreateWithoutRoadmapInput, ChecklistUncheckedCreateWithoutRoadmapInput>
+  }
+
+  export type CheckItemCreateWithoutRoadmapInput = {
+    id?: string
+    name: string
+    pos: number
+    completed?: boolean
+    checklist: ChecklistCreateNestedOneWithoutItemsInput
+  }
+
+  export type CheckItemUncheckedCreateWithoutRoadmapInput = {
+    id?: string
+    name: string
+    pos: number
+    completed?: boolean
+    checklistId: string
+  }
+
+  export type CheckItemCreateOrConnectWithoutRoadmapInput = {
+    where: CheckItemWhereUniqueInput
+    create: XOR<CheckItemCreateWithoutRoadmapInput, CheckItemUncheckedCreateWithoutRoadmapInput>
+  }
+
+  export type RoadmapConnectionUpsertWithoutMappingsInput = {
+    update: XOR<RoadmapConnectionUpdateWithoutMappingsInput, RoadmapConnectionUncheckedUpdateWithoutMappingsInput>
+    create: XOR<RoadmapConnectionCreateWithoutMappingsInput, RoadmapConnectionUncheckedCreateWithoutMappingsInput>
+    where?: RoadmapConnectionWhereInput
+  }
+
+  export type RoadmapConnectionUpdateToOneWithWhereWithoutMappingsInput = {
+    where?: RoadmapConnectionWhereInput
+    data: XOR<RoadmapConnectionUpdateWithoutMappingsInput, RoadmapConnectionUncheckedUpdateWithoutMappingsInput>
+  }
+
+  export type RoadmapConnectionUpdateWithoutMappingsInput = {
+    workspaceId?: StringFieldUpdateOperationsInput | string
+    sourceId?: StringFieldUpdateOperationsInput | string
+    filename?: StringFieldUpdateOperationsInput | string
+    revision?: StringFieldUpdateOperationsInput | string
+    requestHash?: StringFieldUpdateOperationsInput | string
+    focus?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    board?: BoardUpdateOneRequiredWithoutRoadmapNestedInput
+  }
+
+  export type RoadmapConnectionUncheckedUpdateWithoutMappingsInput = {
+    boardId?: StringFieldUpdateOperationsInput | string
+    workspaceId?: StringFieldUpdateOperationsInput | string
+    sourceId?: StringFieldUpdateOperationsInput | string
+    filename?: StringFieldUpdateOperationsInput | string
+    revision?: StringFieldUpdateOperationsInput | string
+    requestHash?: StringFieldUpdateOperationsInput | string
+    focus?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ListUpsertWithoutRoadmapInput = {
+    update: XOR<ListUpdateWithoutRoadmapInput, ListUncheckedUpdateWithoutRoadmapInput>
+    create: XOR<ListCreateWithoutRoadmapInput, ListUncheckedCreateWithoutRoadmapInput>
+    where?: ListWhereInput
+  }
+
+  export type ListUpdateToOneWithWhereWithoutRoadmapInput = {
+    where?: ListWhereInput
+    data: XOR<ListUpdateWithoutRoadmapInput, ListUncheckedUpdateWithoutRoadmapInput>
+  }
+
+  export type ListUpdateWithoutRoadmapInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    pos?: FloatFieldUpdateOperationsInput | number
+    closed?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    board?: BoardUpdateOneRequiredWithoutListsNestedInput
+    cards?: CardUpdateManyWithoutListNestedInput
+  }
+
+  export type ListUncheckedUpdateWithoutRoadmapInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    pos?: FloatFieldUpdateOperationsInput | number
+    closed?: BoolFieldUpdateOperationsInput | boolean
+    boardId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    cards?: CardUncheckedUpdateManyWithoutListNestedInput
+  }
+
+  export type CardUpsertWithoutRoadmapInput = {
+    update: XOR<CardUpdateWithoutRoadmapInput, CardUncheckedUpdateWithoutRoadmapInput>
+    create: XOR<CardCreateWithoutRoadmapInput, CardUncheckedCreateWithoutRoadmapInput>
+    where?: CardWhereInput
+  }
+
+  export type CardUpdateToOneWithWhereWithoutRoadmapInput = {
+    where?: CardWhereInput
+    data: XOR<CardUpdateWithoutRoadmapInput, CardUncheckedUpdateWithoutRoadmapInput>
+  }
+
+  export type CardUpdateWithoutRoadmapInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    pos?: FloatFieldUpdateOperationsInput | number
+    closed?: BoolFieldUpdateOperationsInput | boolean
+    completed?: BoolFieldUpdateOperationsInput | boolean
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    shortLink?: NullableStringFieldUpdateOperationsInput | string | null
+    coverColor?: NullableStringFieldUpdateOperationsInput | string | null
+    coverImage?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    list?: ListUpdateOneRequiredWithoutCardsNestedInput
+    board?: BoardUpdateOneRequiredWithoutCardsNestedInput
+    assignee?: UserUpdateOneWithoutAssignedCardsNestedInput
+    checklists?: ChecklistUpdateManyWithoutCardNestedInput
+    comments?: CommentUpdateManyWithoutCardNestedInput
+    labels?: LabelUpdateManyWithoutCardsNestedInput
+    attachments?: AttachmentUpdateManyWithoutCardNestedInput
+  }
+
+  export type CardUncheckedUpdateWithoutRoadmapInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    pos?: FloatFieldUpdateOperationsInput | number
+    closed?: BoolFieldUpdateOperationsInput | boolean
+    completed?: BoolFieldUpdateOperationsInput | boolean
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    shortLink?: NullableStringFieldUpdateOperationsInput | string | null
+    coverColor?: NullableStringFieldUpdateOperationsInput | string | null
+    coverImage?: NullableStringFieldUpdateOperationsInput | string | null
+    listId?: StringFieldUpdateOperationsInput | string
+    boardId?: StringFieldUpdateOperationsInput | string
+    assigneeId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    checklists?: ChecklistUncheckedUpdateManyWithoutCardNestedInput
+    comments?: CommentUncheckedUpdateManyWithoutCardNestedInput
+    labels?: LabelUncheckedUpdateManyWithoutCardsNestedInput
+    attachments?: AttachmentUncheckedUpdateManyWithoutCardNestedInput
+  }
+
+  export type ChecklistUpsertWithoutRoadmapInput = {
+    update: XOR<ChecklistUpdateWithoutRoadmapInput, ChecklistUncheckedUpdateWithoutRoadmapInput>
+    create: XOR<ChecklistCreateWithoutRoadmapInput, ChecklistUncheckedCreateWithoutRoadmapInput>
+    where?: ChecklistWhereInput
+  }
+
+  export type ChecklistUpdateToOneWithWhereWithoutRoadmapInput = {
+    where?: ChecklistWhereInput
+    data: XOR<ChecklistUpdateWithoutRoadmapInput, ChecklistUncheckedUpdateWithoutRoadmapInput>
+  }
+
+  export type ChecklistUpdateWithoutRoadmapInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    pos?: FloatFieldUpdateOperationsInput | number
+    card?: CardUpdateOneRequiredWithoutChecklistsNestedInput
+    items?: CheckItemUpdateManyWithoutChecklistNestedInput
+  }
+
+  export type ChecklistUncheckedUpdateWithoutRoadmapInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    pos?: FloatFieldUpdateOperationsInput | number
+    cardId?: StringFieldUpdateOperationsInput | string
+    items?: CheckItemUncheckedUpdateManyWithoutChecklistNestedInput
+  }
+
+  export type CheckItemUpsertWithoutRoadmapInput = {
+    update: XOR<CheckItemUpdateWithoutRoadmapInput, CheckItemUncheckedUpdateWithoutRoadmapInput>
+    create: XOR<CheckItemCreateWithoutRoadmapInput, CheckItemUncheckedCreateWithoutRoadmapInput>
+    where?: CheckItemWhereInput
+  }
+
+  export type CheckItemUpdateToOneWithWhereWithoutRoadmapInput = {
+    where?: CheckItemWhereInput
+    data: XOR<CheckItemUpdateWithoutRoadmapInput, CheckItemUncheckedUpdateWithoutRoadmapInput>
+  }
+
+  export type CheckItemUpdateWithoutRoadmapInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    pos?: FloatFieldUpdateOperationsInput | number
+    completed?: BoolFieldUpdateOperationsInput | boolean
+    checklist?: ChecklistUpdateOneRequiredWithoutItemsNestedInput
+  }
+
+  export type CheckItemUncheckedUpdateWithoutRoadmapInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    pos?: FloatFieldUpdateOperationsInput | number
+    completed?: BoolFieldUpdateOperationsInput | boolean
+    checklistId?: StringFieldUpdateOperationsInput | string
   }
 
   export type BoardCreateManyUserInput = {
@@ -19642,6 +24200,7 @@ export namespace Prisma {
     closed?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    roadmap?: RoadmapConnectionUpdateOneWithoutBoardNestedInput
     workspace?: WorkspaceUpdateOneRequiredWithoutBoardsNestedInput
     lists?: ListUpdateManyWithoutBoardNestedInput
     cards?: CardUpdateManyWithoutBoardNestedInput
@@ -19663,6 +24222,7 @@ export namespace Prisma {
     workspaceId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    roadmap?: RoadmapConnectionUncheckedUpdateOneWithoutBoardNestedInput
     lists?: ListUncheckedUpdateManyWithoutBoardNestedInput
     cards?: CardUncheckedUpdateManyWithoutBoardNestedInput
     labels?: LabelUncheckedUpdateManyWithoutBoardNestedInput
@@ -19790,6 +24350,7 @@ export namespace Prisma {
     coverImage?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    roadmap?: RoadmapMappingUpdateOneWithoutCardNestedInput
     list?: ListUpdateOneRequiredWithoutCardsNestedInput
     board?: BoardUpdateOneRequiredWithoutCardsNestedInput
     checklists?: ChecklistUpdateManyWithoutCardNestedInput
@@ -19813,6 +24374,7 @@ export namespace Prisma {
     boardId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    roadmap?: RoadmapMappingUncheckedUpdateOneWithoutCardNestedInput
     checklists?: ChecklistUncheckedUpdateManyWithoutCardNestedInput
     comments?: CommentUncheckedUpdateManyWithoutCardNestedInput
     labels?: LabelUncheckedUpdateManyWithoutCardsNestedInput
@@ -19867,6 +24429,7 @@ export namespace Prisma {
     closed?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    roadmap?: RoadmapConnectionUpdateOneWithoutBoardNestedInput
     user?: UserUpdateOneRequiredWithoutBoardsNestedInput
     lists?: ListUpdateManyWithoutBoardNestedInput
     cards?: CardUpdateManyWithoutBoardNestedInput
@@ -19888,6 +24451,7 @@ export namespace Prisma {
     userId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    roadmap?: RoadmapConnectionUncheckedUpdateOneWithoutBoardNestedInput
     lists?: ListUncheckedUpdateManyWithoutBoardNestedInput
     cards?: CardUncheckedUpdateManyWithoutBoardNestedInput
     labels?: LabelUncheckedUpdateManyWithoutBoardNestedInput
@@ -19949,6 +24513,7 @@ export namespace Prisma {
     closed?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    roadmap?: RoadmapMappingUpdateOneWithoutListNestedInput
     cards?: CardUpdateManyWithoutListNestedInput
   }
 
@@ -19959,6 +24524,7 @@ export namespace Prisma {
     closed?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    roadmap?: RoadmapMappingUncheckedUpdateOneWithoutListNestedInput
     cards?: CardUncheckedUpdateManyWithoutListNestedInput
   }
 
@@ -19984,6 +24550,7 @@ export namespace Prisma {
     coverImage?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    roadmap?: RoadmapMappingUpdateOneWithoutCardNestedInput
     list?: ListUpdateOneRequiredWithoutCardsNestedInput
     assignee?: UserUpdateOneWithoutAssignedCardsNestedInput
     checklists?: ChecklistUpdateManyWithoutCardNestedInput
@@ -20007,6 +24574,7 @@ export namespace Prisma {
     assigneeId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    roadmap?: RoadmapMappingUncheckedUpdateOneWithoutCardNestedInput
     checklists?: ChecklistUncheckedUpdateManyWithoutCardNestedInput
     comments?: CommentUncheckedUpdateManyWithoutCardNestedInput
     labels?: LabelUncheckedUpdateManyWithoutCardsNestedInput
@@ -20080,6 +24648,7 @@ export namespace Prisma {
     coverImage?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    roadmap?: RoadmapMappingUpdateOneWithoutCardNestedInput
     board?: BoardUpdateOneRequiredWithoutCardsNestedInput
     assignee?: UserUpdateOneWithoutAssignedCardsNestedInput
     checklists?: ChecklistUpdateManyWithoutCardNestedInput
@@ -20103,6 +24672,7 @@ export namespace Prisma {
     assigneeId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    roadmap?: RoadmapMappingUncheckedUpdateOneWithoutCardNestedInput
     checklists?: ChecklistUncheckedUpdateManyWithoutCardNestedInput
     comments?: CommentUncheckedUpdateManyWithoutCardNestedInput
     labels?: LabelUncheckedUpdateManyWithoutCardsNestedInput
@@ -20157,6 +24727,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     pos?: FloatFieldUpdateOperationsInput | number
+    roadmap?: RoadmapMappingUpdateOneWithoutChecklistNestedInput
     items?: CheckItemUpdateManyWithoutChecklistNestedInput
   }
 
@@ -20164,6 +24735,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     pos?: FloatFieldUpdateOperationsInput | number
+    roadmap?: RoadmapMappingUncheckedUpdateOneWithoutChecklistNestedInput
     items?: CheckItemUncheckedUpdateManyWithoutChecklistNestedInput
   }
 
@@ -20270,6 +24842,7 @@ export namespace Prisma {
     coverImage?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    roadmap?: RoadmapMappingUpdateOneWithoutCardNestedInput
     list?: ListUpdateOneRequiredWithoutCardsNestedInput
     board?: BoardUpdateOneRequiredWithoutCardsNestedInput
     assignee?: UserUpdateOneWithoutAssignedCardsNestedInput
@@ -20294,6 +24867,7 @@ export namespace Prisma {
     assigneeId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    roadmap?: RoadmapMappingUncheckedUpdateOneWithoutCardNestedInput
     checklists?: ChecklistUncheckedUpdateManyWithoutCardNestedInput
     comments?: CommentUncheckedUpdateManyWithoutCardNestedInput
     attachments?: AttachmentUncheckedUpdateManyWithoutCardNestedInput
@@ -20329,6 +24903,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     pos?: FloatFieldUpdateOperationsInput | number
     completed?: BoolFieldUpdateOperationsInput | boolean
+    roadmap?: RoadmapMappingUpdateOneWithoutItemNestedInput
   }
 
   export type CheckItemUncheckedUpdateWithoutChecklistInput = {
@@ -20336,6 +24911,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     pos?: FloatFieldUpdateOperationsInput | number
     completed?: BoolFieldUpdateOperationsInput | boolean
+    roadmap?: RoadmapMappingUncheckedUpdateOneWithoutItemNestedInput
   }
 
   export type CheckItemUncheckedUpdateManyWithoutChecklistInput = {
@@ -20343,6 +24919,58 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     pos?: FloatFieldUpdateOperationsInput | number
     completed?: BoolFieldUpdateOperationsInput | boolean
+  }
+
+  export type RoadmapMappingCreateManyConnectionInput = {
+    id?: string
+    line: number
+    number?: string | null
+    depth?: number
+    parentLine?: number | null
+    deferred?: boolean
+    listId?: string | null
+    cardId?: string | null
+    checklistId?: string | null
+    itemId?: string | null
+  }
+
+  export type RoadmapMappingUpdateWithoutConnectionInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    line?: IntFieldUpdateOperationsInput | number
+    number?: NullableStringFieldUpdateOperationsInput | string | null
+    depth?: IntFieldUpdateOperationsInput | number
+    parentLine?: NullableIntFieldUpdateOperationsInput | number | null
+    deferred?: BoolFieldUpdateOperationsInput | boolean
+    list?: ListUpdateOneWithoutRoadmapNestedInput
+    card?: CardUpdateOneWithoutRoadmapNestedInput
+    checklist?: ChecklistUpdateOneWithoutRoadmapNestedInput
+    item?: CheckItemUpdateOneWithoutRoadmapNestedInput
+  }
+
+  export type RoadmapMappingUncheckedUpdateWithoutConnectionInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    line?: IntFieldUpdateOperationsInput | number
+    number?: NullableStringFieldUpdateOperationsInput | string | null
+    depth?: IntFieldUpdateOperationsInput | number
+    parentLine?: NullableIntFieldUpdateOperationsInput | number | null
+    deferred?: BoolFieldUpdateOperationsInput | boolean
+    listId?: NullableStringFieldUpdateOperationsInput | string | null
+    cardId?: NullableStringFieldUpdateOperationsInput | string | null
+    checklistId?: NullableStringFieldUpdateOperationsInput | string | null
+    itemId?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type RoadmapMappingUncheckedUpdateManyWithoutConnectionInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    line?: IntFieldUpdateOperationsInput | number
+    number?: NullableStringFieldUpdateOperationsInput | string | null
+    depth?: IntFieldUpdateOperationsInput | number
+    parentLine?: NullableIntFieldUpdateOperationsInput | number | null
+    deferred?: BoolFieldUpdateOperationsInput | boolean
+    listId?: NullableStringFieldUpdateOperationsInput | string | null
+    cardId?: NullableStringFieldUpdateOperationsInput | string | null
+    checklistId?: NullableStringFieldUpdateOperationsInput | string | null
+    itemId?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
 

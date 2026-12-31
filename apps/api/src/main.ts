@@ -2,19 +2,34 @@ import "dotenv/config";
 import { ValidationPipe } from "@nestjs/common";
 import { HttpAdapterHost, NestFactory } from "@nestjs/core";
 import { ExpressAdapter } from "@nestjs/platform-express";
-import express, { type NextFunction, type Request, type Response } from "express";
+import express, {
+  type NextFunction,
+  type Request,
+  type Response,
+} from "express";
 import { AllExceptionsFilter } from "./all-exceptions.filter";
 import { AppModule } from "./app.module";
+import { registerImportParser } from "./boards/roadmap-import-parser";
 
 const expressApp = express();
 
 async function createApp() {
-  const app = await NestFactory.create(AppModule, new ExpressAdapter(expressApp));
+  const app = await NestFactory.create(
+    AppModule,
+    new ExpressAdapter(expressApp)
+  );
 
   app.setGlobalPrefix("api");
   app.enableCors({
     origin: process.env.APP_ORIGIN,
   });
+  if (
+    process.env.NODE_ENV === "development" &&
+    !process.env.VERCEL &&
+    process.env.TRELLIX_LOCAL_ROADMAP_ORIGIN
+  ) {
+    registerImportParser(expressApp);
+  }
   // Basic security headers (helmet package install is blocked by workspace config)
   app.use((_: Request, res: Response, next: NextFunction) => {
     res.setHeader("X-Content-Type-Options", "nosniff");
@@ -63,7 +78,10 @@ function ensureApp() {
 }
 
 /** Vercel Functions / Fluid Compute require a default export that handles the request. */
-export default async function handler(req: Request, res: Response): Promise<void> {
+export default async function handler(
+  req: Request,
+  res: Response
+): Promise<void> {
   await ensureApp();
   expressApp(req, res);
 }
@@ -71,10 +89,18 @@ export default async function handler(req: Request, res: Response): Promise<void
 async function listenLocally() {
   const app = await ensureApp();
   const port = Number(process.env.PORT ?? 3000);
-  await app.listen(port);
+  if (
+    process.env.NODE_ENV === "development" &&
+    process.env.TRELLIX_LOCAL_ROADMAP_ORIGIN
+  ) {
+    await app.listen(port, "127.0.0.1");
+  } else {
+    await app.listen(port);
+  }
   console.log(`Server running on http://localhost:${port}`);
 }
 
 if (process.env.VERCEL !== "1") {
+  // biome-ignore lint/complexity/noVoid: bootstrap the standalone Nest process.
   void listenLocally();
 }

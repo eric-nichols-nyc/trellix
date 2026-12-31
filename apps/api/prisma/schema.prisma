@@ -50,6 +50,7 @@ model Workspace {
 }
 
 model Board {
+  roadmap     RoadmapConnection?
   id                       String                     @id @default(uuid())
   name                     String
   shortLink                String?                    @unique
@@ -76,6 +77,7 @@ model Board {
 }
 
 model List {
+  roadmap     RoadmapMapping?
   id        String   @id @default(uuid())
   name      String
   pos       Float // Trello's midpoint sorting logic
@@ -90,6 +92,7 @@ model List {
 }
 
 model Card {
+  roadmap     RoadmapMapping?
   id          String       @id @default(uuid())
   name        String
   description String?      @db.Text
@@ -136,6 +139,7 @@ model Label {
 }
 
 model Checklist {
+  roadmap     RoadmapMapping?
   id     String      @id @default(uuid())
   name   String
   pos    Float
@@ -147,6 +151,7 @@ model Checklist {
 }
 
 model CheckItem {
+  roadmap     RoadmapMapping?
   id          String    @id @default(uuid())
   name        String
   pos         Float
@@ -192,4 +197,43 @@ model Attachment {
 
   @@index([cardId])
   @@index([uploadedById])
+}
+
+// File access stays in the browser. Neither digest identifies the file.
+model RoadmapConnection {
+  boardId     String           @id
+  board       Board            @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  workspaceId String
+  sourceId    String           @db.Uuid
+  filename    String
+  revision    String
+  requestHash String
+  focus       String?
+  createdAt   DateTime         @default(now())
+  mappings    RoadmapMapping[]
+
+  @@unique([workspaceId, sourceId])
+}
+
+// One target per mapping, enforced by a CHECK constraint in the migration.
+// Lines describe a single revision. Target IDs remain stable across edits.
+model RoadmapMapping {
+  id          String            @id @default(uuid())
+  boardId     String
+  connection  RoadmapConnection @relation(fields: [boardId], references: [boardId], onDelete: Cascade)
+  line        Int
+  number      String?
+  depth       Int               @default(0)
+  parentLine  Int?
+  deferred    Boolean           @default(false)
+  listId      String?           @unique
+  list        List?             @relation(fields: [listId], references: [id], onDelete: Cascade)
+  cardId      String?           @unique
+  card        Card?             @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  checklistId String?           @unique
+  checklist   Checklist?        @relation(fields: [checklistId], references: [id], onDelete: Cascade)
+  itemId      String?           @unique
+  item        CheckItem?        @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@index([boardId])
 }

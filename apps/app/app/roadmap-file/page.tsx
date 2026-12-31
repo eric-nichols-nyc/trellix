@@ -18,5 +18,10 @@ export default async function RoadmapFilePage() {
     notFound();
   }
 
-  return <RoadmapFile origin={origin} />;
+  return (
+    <RoadmapFile
+      origin={origin}
+      trial={process.env.TRELLIX_ROADMAP_TRIAL === "1"}
+    />
+  );
 }

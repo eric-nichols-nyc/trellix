@@ -4,9 +4,9 @@
 
 ## Scope and evidence
 
-This audit covers the [Version 1 PRD](PRD.md) on `codex/update-trellix-prd`, based on `0bd3bc1`. [AGENTS.md](AGENTS.md) governs the workflow, the PRD sets product scope, this file records technical findings and recommendations, and [Roadmap.md](Roadmap.md) records progress. Current behavior comes from the checked-out source and the checks below. Other worktrees and unmerged branches are outside this baseline.
+**MVP 1 decision.** Use the existing Kanban UI, Next.js, NestJS and Neon. The browser reads one Markdown file on request. The server saves the board and protects its mapped content. All sync runs from Markdown to Trellix. No file writer, background service or AI call is needed.
 
-**Decision for review.** Keep the existing Next.js, NestJS and Neon stack. Keep the workspace ownership checks in place. Preserve checklist identity before either new creation path. Prove safe local checkbox writes on disposable documents before enabling them on real files. The two new workflows share board persistence but have different rules about who can edit what.
+The original audit used `0bd3bc1` on `codex/update-trellix-prd`. Later sections record experiments and proposed changes. Use [PRD §15](PRD.md#15-version-1-success-criteria) for release scope and [Current Focus](Roadmap.md#current-focus) for progress. Preview, standalone import and connected creation passed local checks. Full editing protection, one-way sync and saved progress remain planned.
 
 ## Current system
 
@@ -105,14 +105,14 @@ The global validation pipe rejects extra DTO fields. [The Zod pipe](apps/api/src
 
 | Area | Finding and evidence |
 | --- | --- |
-| Authentication and ownership | **Implemented and tested locally.** [Provisioning](apps/api/src/users/users.service.ts) locks the managed identity before creating a user and workspace. Two-owner tests covered denied reads, writes and deletion. Protected previews have been exercised. The production owner mapping and deployment remain open in [Roadmap 1.4](Roadmap.md#14--switch-from-clerk-to-better-auth). |
+| Authentication and ownership | **Implemented and tested locally.** [Provisioning](apps/api/src/users/users.service.ts) locks the managed identity before creating a user and workspace. Two-owner tests covered denied reads, writes and deletion. Protected previews have been exercised. Production cutover and owner verification are recorded in [Roadmap 1.4](Roadmap.md#14--switch-from-clerk-to-better-auth). |
 | Workspace and board management | **Verified.** Header, tile and empty state show the workspace destination and allow a different selection. Server fetch errors are distinct from empty results. Search, starring and workspace navigation were exercised in Chromium. |
 | Lists, cards and ordering | **Verified.** [Service tests](apps/api/src/cards/cards.service.spec.ts) cover duplicate, foreign and missing IDs. Browser and local database checks cover cancellation, failed saves, tight positions and reload. |
 | Completion and archive | **Verified.** Active reads, badge inputs and drag targets exclude closed lists and cards. [Archived items](apps/app/app/%28workspace%29/b/_components/BoardMenuPopover/archived-items.tsx) loads `GET /boards/:id/archive` on demand. Restore a closed list before restoring an individually archived child. Completion is independent. |
 | Multiple checklists | **Verified.** Both detail reads preserve group and item order. The dialog saves ordinary checklist edits and the board aggregates item totals across groups. See [Phase 2 evidence](Roadmap.md#24--card-context-and-recovery). |
 | Descriptions, comments, attachments, covers and dates | **Verified with fixtures.** [CardRichText](apps/app/app/%28workspace%29/c/_components/card-rich-text.tsx) uses DOMPurify with an allowlist of formatting and HTTP(S) links. File links validate protocols before rendering. Upload failures refresh the attachment list. Cloudinary was simulated. Attachment editing and removal remain incomplete. |
 | Labels, assignees and appearance | **Partial.** Relations exist. [Quick add](apps/app/app/%28workspace%29/c/_components/CardBackQuickAdd/card-back-quickadd.tsx) does not provide full management. Verify allowed assignees and narrow exposed relation fields. Background selection works at creation in source. [Change background](apps/app/app/%28workspace%29/b/_components/BoardMenuPopover/change-background-menu-button.tsx) has no action. |
-| Assisted creation and connected boards | **Partial.** The chooser exposes local Markdown preview and explains unavailable AI planning. The parser and local reader work. Persistent mappings, sync, progress and AI generation remain future work. |
+| Markdown boards | **Partial.** [4.2.2](Roadmap.md#42--parse-and-preview) verified local paste, file preview and editable copies on disposable data. Connected mappings, sync and saved roadmap progress remain open. AI planning is deferred. |
 | Product polish | **Debt.** The root README still introduces next-forge. [The wordmark](apps/app/app/%28marketing%29/_components/brand-wordmark.tsx) defaults to Trellnode. Separate copy cleanup from renaming internal symbols. |
 
 ## Baseline and modernization
@@ -160,43 +160,43 @@ For the source-only Biome run, use the paths from `git ls-files apps/app apps/ap
 
 No authenticated browser session, disposable integration database, live upload, production deployment or whole-monorepo compatibility run was used. Prior baseline evidence remains in roadmap 0.4. Static findings above are independent of those past results.
 
-## Proposed Version 1 architecture
+## MVP 1 architecture
 
-The following design and release strategy are proposals for review. Scope follows PRD §§7–15. Continue with two processes and the existing database. Separate creation **origin** from editing **authority**. Manual, template and AI-generated boards are ordinary editable boards. A roadmap connection changes authority over structure and progress.
+The owner chooses **Use Markdown roadmap** from the existing Create menu. The [preview](apps/app/app/roadmap-file/roadmap-preview.tsx) stays in the browser. Only connected boards have roadmap-controlled content. Manual boards, templates and editable copies retain ordinary editing.
 
 ```mermaid
 flowchart TD
-    Create[Create Board] --> Manual[Manual or template]
-    Create --> Assisted[Generate with AI]
-    Create --> Local[Connect Markdown locally]
-    Assisted --> Agent[Nest planning service]
-    Agent --> Validate[Validate ordered board plan]
-    Manual --> Authorize[Authorize workspace]
-    Validate --> Authorize
-    Authorize --> Write[Transactional board creation]
-    Local --> Parse[Read authorized file and preview]
-    Parse --> Confirm[Confirm mapping]
-    Confirm --> Sync[Owner check and reconciliation]
-    Sync --> Projection[Connected board and source mappings]
-    Write --> UI[Shared Kanban and card dialog]
-    Projection --> UI
+    File[Selected Markdown file] --> Preview[Local preview]
+    Paste[Pasted text] --> Preview
+    Preview --> Copy[Confirm editable copy]
+    Copy --> Ordinary[Ordinary board]
+    Preview --> Connect[Confirm connected board with rereadable file]
+    Connect --> Saved[Board and mappings in PostgreSQL]
+    Saved --> Open[Existing board and card dialog]
+    Open --> Sync[Owner clicks Sync Roadmap]
+    File --> Sync
+    Sync --> Check{Whole revision safe to apply?}
+    Check -->|Yes| Saved
+    Check -->|No| Keep[Keep last saved board and explain]
 ```
+
+**Local startup (7.2, planned).** One root command, `pnpm dev:trellix`, should start only Next and Nest from the same checkout with the configured origins. Keep the existing two processes and their health checks. Until that shortcut exists, use the [filtered commands](AGENTS.md#set-up-and-run). No new service or database is required.
 
 ### Shared UI and persistence
 
-The [creation menu](apps/app/app/%28workspace%29/w/_components/global-header/header-create-stacked-popover.tsx) is shared by the header, dashboard tile and empty state. It offers blank and template boards, an availability-gated Markdown preview and a disabled AI planning option. The header resolves the route’s workspace or board before using the shell fallback.
+The [creation menu](apps/app/app/%28workspace%29/w/_components/global-header/header-create-stacked-popover.tsx) is shared by the header, dashboard tile and empty state. It offers blank and template boards, local Markdown import and a disabled AI planning option. The header resolves the route’s workspace or board before using the shell fallback.
 
-The [template schema](apps/api/src/boards/templates/board-template.schema.ts) bounds text and ordered arrays through checklist items. The [board transaction](apps/api/src/boards/boards.service.ts) assigns IDs, short links and positions. It treats template descriptions as plain text. The browser sends a request UUID and reuses it for unchanged retries while the form is mounted. The server derives a board UUID from owner, workspace and request UUID. A unique-key conflict can return the saved board for that owner, workspace and name. This requires no schema change. A new submission can intentionally create another instance. Feature 4.3 still needs a persistent document identity and a revision check.
+The [template schema](apps/api/src/boards/templates/board-template.schema.ts) bounds text and ordered arrays through checklist items. The [board transaction](apps/api/src/boards/boards.service.ts) assigns IDs, short links and positions. It treats template descriptions as plain text. The browser sends a request UUID and reuses it for unchanged retries while the form is mounted. The server derives a board UUID from owner, workspace and request UUID. A unique-key conflict can return the saved board for that owner, workspace and name. This requires no schema change. A new submission can intentionally create another instance. Connected creation adds a source identity, revision and payload check.
 
-| Proposed addition | Minimum durable state and invariants |
+| Board storage | Durable state and invariants |
 | --- | --- |
 | Ordinary boards | Keep existing rows editable by default. Resolve connected status from an optional one-to-one connection. Add a revision for conflicting content edits or compare a server-computed snapshot of affected rows inside a transaction. A board's timestamp alone cannot detect a child edit. |
-| RoadmapConnection | Unique board, workspace-scoped document identity, last accepted byte digest, mapping version, last successful sync time and status. Store only an opaque source reference. Permission and the local file handle stay on the device. Verify the board belongs to the workspace. |
-| Roadmap mappings | Link each source node to exactly one list, card, checklist or item using constrained foreign keys. Record parent identity, feature number where present, source key, last accepted comparison data and archival state. Keep checkbox byte offsets specific to one document digest. Archive mappings and rows together. |
-| Write receipt | Unique connection and request ID, target, desired value, base and expected digests, pending or applied state. Serialize outstanding writes per document. Retain enough information to resolve a lost response without storing full private files. |
-| Planning run | Owner, workspace, idempotency key, request fingerprint, state, clarification count, usage, expiry and optional resulting board. Keep clarification context minimal and short-lived. Limit refinement to the owner and the initial session. |
+| RoadmapConnection | One row per board with a workspace-scoped source UUID, filename, byte digest, request hash and optional focus number. Permission and the handle stay on the device. Sync time and status belong to 5.1. |
+| Roadmap mappings | Each mapping references exactly one list, card, checklist or item. The target stores position and content. Mappings retain the source line, number, deferred status, task depth and parent line for this revision. |
 
-Backfill existing boards as ordinary, keep existing URLs and add constraints after verifying data. A connected board returns its mode, allowed actions, last successful revision and progress in both detail shapes. Centralize authorization in Nest, including nested mutations, direct requests and reorder paths. Derive permissions from persisted relations. Reject changes to connected titles, descriptions, order, membership, deletion, archive and manual completion. Permit owner comments, attachments and appearance through scoped operations. Guard parent deletions and cascade paths. Use a dedicated checkbox flow. Hide unavailable controls in the UI and disable drag sensors for mapped content.
+**Editing protections (4.4, planned).** Keep existing boards ordinary by default and preserve URLs. Return the board mode, last successful snapshot and allowed actions for both board and card reads. Nest derives permissions from persisted relations. Protect mapped titles, descriptions, checklists, order, membership and completion, including nested writes, archive, delete, moves and parent cascades. Hide unavailable controls and disable mapped drag operations. Keep the board name, appearance, comments and attachments independently editable by the owner.
+
+Use backward-compatible migrations for the connection and mappings. Keep the pending phase 3 planning migration and any future file-write receipts outside MVP 1. Rehearse on isolated data before personal use.
 
 After a successful mutation, update or invalidate the active board cache, refresh server-rendered card props and reconcile local maps. Cover UUID and short-link aliases. Refresh server summaries when a board is created or renamed. Keep drafts and the last confirmed values on recoverable failures.
 
@@ -204,32 +204,37 @@ After a successful mutation, update or invalidate the active board cache, refres
 
 ### Choosing the local file boundary
 
-**Recommendation for evaluation.** Start with a browser-selected single file on an explicitly enabled local deployment. This matches the existing browser UI and avoids an API accepting arbitrary paths. Both Next and Nest must enforce local mode. Disable file operations by default, bind local services to loopback with explicit origins and reject hosted sync calls even when a client fabricates capabilities. Never expose the user's filesystem to a hosted server. Standard and AI creation continue on hosted deployments.
+**MVP 1 decision.** Use manual sync with one browser-selected file on an explicitly enabled local deployment. Keep the original Markdown in the repository. Store the structured board, mappings and revision fingerprint in Neon. This matches the existing browser UI and avoids an API accepting arbitrary paths. Both Next and Nest must enforce local mode. Disable file operations by default, bind local services to loopback with explicit origins and reject hosted sync calls even when a client fabricates capabilities. Never expose the user's filesystem to a hosted server. Ordinary board creation and authorized reads of saved boards remain available on hosted deployments.
 
 | Alternative | Advantages | Limits and decision |
 | --- | --- | --- |
-| Browser File System Access | User selects one file. [The picker](https://developer.mozilla.org/en-US/docs/Web/API/Window/showOpenFilePicker) requires a secure context and has limited browser support. [Permission requests](https://developer.mozilla.org/en-US/docs/Web/API/FileSystemHandle/requestPermission) require user activation. | Candidate for supported local browsers. Probe capabilities and reauthorize on user action. A handle and a hash cannot guarantee exclusion of an external editor. Gate writes on the safety experiment below. |
-| Local NestJS | One local process could own parsing and writes, independent of browser picker support. | Requires a trustworthy local grant mechanism, loopback isolation, owner-bound opaque handles, path and symlink checks and serialization. [Node file operations](https://nodejs.org/docs/latest-v24.x/api/fs.html) need explicit coordination. Avoid accepting arbitrary client paths. Consider this if browser permissions or recovery prove insufficient. |
+| Browser File System Access | User selects one file. [The picker](https://developer.mozilla.org/en-US/docs/Web/API/Window/showOpenFilePicker) requires a secure context and has limited browser support. [Permission requests](https://developer.mozilla.org/en-US/docs/Web/API/FileSystemHandle/requestPermission) require user activation. | Selected for MVP 1 on supported local browsers. Probe capabilities and reauthorize on user action. A handle and a hash cannot guarantee exclusion of an external editor. MVP 1 uses read permission only. |
+| Local NestJS | For MVP 2, a local NestJS watcher will detect changes to an explicitly authorized file and reuse the one-way sync logic. | Requires a trustworthy local grant mechanism, loopback isolation, owner-bound opaque handles, path and symlink checks and serialization. [Node file operations](https://nodejs.org/docs/latest-v24.x/api/fs.html) need explicit coordination. Avoid accepting arbitrary client paths. The watcher needs its own local authorization. A browser handle does not grant Nest access to the file. |
 | Local companion | Can bridge an established browser UI and native file permissions. | Adds installation, pairing, updates and another trust boundary. Defer absent a demonstrated need. |
 | Desktop shell | Native picker, device-local grants and more control over recovery. | Adds packaging, signing and distribution. Revisit only if required guarantees cannot be delivered on the web. |
 
-Local access still matters when the API uses Neon. Explain before confirmation that mapped content will be stored in the configured database. Keep paths, unrelated text and file handles local. Send bounded document bytes only to the explicitly local parser when required, never to the model, logs or hosted endpoints. The browser is the file authority. Nest can validate submitted bytes and the derived diff, but cannot independently attest to a device write. A stronger guarantee would require a trusted local writer.
+Local access still matters when the API uses Neon. Explain before confirmation that mapped content will be stored in the configured database. Keep paths, unrelated text and file handles local. Parse previews in the browser. Keep raw Markdown out of storage, logs, AI requests and hosted endpoints. Validate all submitted content and limits in the local API. Nest never receives a filesystem path to open.
 
 #### File access experiment
 
-**4.1 decision.** Use the browser's single-file picker for read-only access. The [development page](apps/app/app/roadmap-file/page.tsx) lets a signed-in user check one Markdown file. The [reader](apps/app/lib/roadmaps/local-roadmap.ts) accepts a single `.md` or `.markdown` file up to 1 MiB. The [component](apps/app/app/roadmap-file/roadmap-file.tsx) displays its name and byte count. No file bytes, paths or handles go to the API or Neon. Feature 4.2 adds an in-memory preview. Before any future connection, disclose the mapped content that would go to Neon and require separate confirmation.
+**4.1 decision.** Use the browser's single-file picker for read-only access. The [development page](apps/app/app/roadmap-file/page.tsx) lets a signed-in user check one Markdown file. The [reader](apps/app/lib/roadmaps/local-roadmap.ts) accepts a single `.md` or `.markdown` file up to 1 MiB. The [component](apps/app/app/roadmap-file/roadmap-file.tsx) shows the name of the selected file. No file bytes, paths or handles go to the API or Neon. Feature 4.2 adds an in-memory preview. The save dialog discloses what the API will store and requires separate confirmation.
 
-**Run locally.** The Better Auth proxy requires a session before the development page checks its origin. Use the same loopback hostname and port for sign-in, the trusted frontend origin, Nest's `APP_ORIGIN` and the local preview setting. The [isolated setup](apps/api/docs/better-auth.md#set-up-an-isolated-branch) uses localhost on port 3006. For example, run this from the repository root.
+**Run locally.** The Better Auth proxy requires a session before the development page checks its origin. Use the same loopback hostname and port for sign-in, the trusted frontend origin, Nest's `APP_ORIGIN` and the local preview setting. The [isolated setup](apps/api/docs/better-auth.md#set-up-an-isolated-branch) uses localhost on port 3006. For example, run these commands in separate terminals from the repository root with the local API configured for the intended database. Set both frontend API origins to `http://127.0.0.1:3001` for this example.
 
 ```sh
+NODE_ENV=development PORT=3001 APP_ORIGIN=http://localhost:3006 TRELLIX_LOCAL_ROADMAP_ORIGIN=http://localhost:3006 pnpm --filter api dev
 TRELLIX_LOCAL_ROADMAP_ORIGIN=http://localhost:3006 pnpm --filter app exec next dev --hostname localhost --port 3006
 ```
 
-Visit `http://localhost:3006/roadmap-file` in a supported browser. Choose a disposable Markdown document. **Refresh preview** reads and parses a fresh snapshot on demand. **Clear selection** drops Trellix's in-memory reference. Browser permissions can be revoked separately through the site's file access controls. There is no file watcher or background refresh.
+Visit `http://localhost:3006/roadmap-file` and use **Choose file** or paste Markdown and select **Preview board**. For repeated reads in a supported browser, use **Open with refresh** instead. **Refresh preview** then reads and parses a fresh snapshot on demand. **Clear selection** drops Trellix's in-memory reference. Browser permissions can be revoked separately through the site's file access controls. There is no file watcher or background refresh.
 
-**Browser coverage.** Playwright served a synthetic page at `http://localhost:3005` without starting Next. Chrome 159 exposed the picker. Firefox 141 and WebKit 26 did not. These results describe the installed builds. If the picker is unavailable, the page explains that the browser lacks support. The local Nest option would need its own consent and renewal UI. A companion would need device pairing and revocation. A desktop app would need to renew native grants. None avoids the database disclosure or demonstrates safe external writes.
+**Browser coverage.** Playwright served a synthetic page at `http://localhost:3005` without starting Next. Chrome 159 exposed the picker. Firefox 141 and WebKit 26 did not. These results describe the installed builds. The standard file input and pasted text work independently of the reusable picker. The local Nest option would need its own consent and renewal UI. A companion would need device pairing and revocation. A desktop app would need to renew native grants. None avoids the database disclosure or demonstrates safe external writes.
 
-**Permission lifecycle.** Opening the picker requires a user gesture. Before each read, query read permission where supported. A pending prompt or denial stops the read. If access ends or the file goes missing, clear the selection and require a fresh choice. An identical replacement must still go through explicit confirmation in any future connection flow.
+**Remembering a connection (4.3).** After the API commits, the [browser](apps/app/lib/roadmaps/roadmap-access.ts) stores a read-only file handle in IndexedDB under owner, workspace and board ID on the local app origin. Pasting, a one-time import and cancelling never store a handle. The API receives no handle or local path.
+
+Opening a board reads the database only. Select the [filename in the header](apps/app/app/%28workspace%29/b/_components/BoardHeader/roadmap-file-access.tsx) to restore access if the browser lost permission, local storage was cleared or remembering the handle failed. Confirm the original file before storing the handle again. This does not update the board. Manual sync follows in 5.1.
+
+If a known handle points to another file, stop. Without the old handle, a name or digest cannot prove file identity. Explain any revision difference and require the owner's confirmation of the original source. Never create another board during recovery. Worktree switching and source labels are deferred.
 
 **Native check.** In a Chrome Dev guest session on macOS, the isolated component read a 30-byte fixture through the native picker. Chrome listed view access. Removing access stopped the next read. After selecting again and renaming the file on disk, the old selection reported it missing. Explicitly selecting the new name restored access. Clearing the selection returned the empty state. A byte comparison matched the original fixture. This check used the component on a temporary loopback port without signing into the app. The [page tests](apps/app/__tests__/roadmap-file-page.test.tsx) cover the Next page separately. The [reader tests](apps/app/__tests__/local-roadmap.test.ts) cover failure modes and fresh snapshots.
 
@@ -245,93 +250,82 @@ Chrome rejected a second exclusive writable stream with `NoModificationAllowedEr
 
 **Hosted boundary.** After authentication the Next page returns 404 unless the server is running in development outside Vercel with an explicit [loopback origin](apps/app/lib/roadmaps/local-origin.ts) and matching request host. The browser separately checks development mode, a secure top-level window and exact origin equality. Production compilation disables both entry points even with a local origin configured. There is no Nest file route. Future API endpoints must enforce their own deployment policy and owner checks.
 
-**Deployment checks.** The existing Vercel frontend returned 404 for `/roadmap-file` with and without a local claim. The existing API returned 200 for health and 404 on all five proposed POST routes below with synthetic local capability flags. An isolated production-mode Nest instance also returned those statuses with a stubbed database. These observations cover the current deployments. This branch was built locally and was not deployed. Repeat the checks after deployment and whenever a route is added.
+**Deployment checks.** The existing Vercel frontend returned 404 for `/roadmap-file` with and without a local claim. The existing API returned 200 for health and 404 on the five candidate POST routes tested at the time with synthetic local capability flags. An isolated production-mode Nest instance also returned those statuses with a stubbed database. These observations cover the current deployments. This branch was built locally and was not deployed. Repeat the checks after deployment and whenever a route is added.
 
 ### Parsing and identity
 
 **4.2 implementation.** The [parser](apps/app/lib/roadmaps/parse-roadmap.ts) decodes the authorized UTF-8 snapshot in the browser. It uses the locked versions of mdast and the GitHub task-list extension for Markdown structure and source positions. The [preview](apps/app/app/roadmap-file/roadmap-preview.tsx) renders the result with React. Opening or refreshing the preview never calls a roadmap API, creates records or serializes changes back to disk.
 
 - A project H1 precedes numbered phase H2s. Each numbered H3 becomes a card under the phase where it appears. IDs stay strings and retain document order. A named H4 starts a checklist. Direct tasks go into a default checklist. Empty phases remain visible.
-- A unique explicit focus opens the matching card. The parser recognizes the Current Focus section and the bold focus line in PRD §10.3. A To Do Later H2 starts a separate section excluded from active progress.
-- Invalid UTF-8 and documents missing the required structure produce errors. Duplicates stay visible with warnings. Nested tasks count once inside the parent checklist with indentation and a warning. Code blocks never contribute tasks. The preview supports inline code, emphasis and direct links. Only HTTP and HTTPS links are clickable. Relative paths display as text. Images use their alternative text and raw HTML is never executed.
+- A unique explicit focus highlights the matching card and shows its first unchecked task. The parser recognizes the Current Focus section and the bold focus line in PRD §10.3. A To Do Later H2 starts a separate section excluded from active progress.
+- Invalid UTF-8 and documents missing the required structure produce errors. Duplicates stay visible with warnings. Every checkbox counts independently. Only nesting deeper than two levels triggers a nesting warning, once per affected checklist. Code blocks never contribute tasks. The preview supports inline code, emphasis and direct links. Only HTTP and HTTPS links are clickable. Relative paths display as text. Images use their alternative text and raw HTML is never executed.
 - [Fixture tests](apps/app/__tests__/parse-roadmap.test.ts) read the live Trellix roadmap and the exact PRD §10.3 sample separately. The original audit measured 12 of 87 tasks complete. The expanded roadmap has more individual tasks. Tests count checked lines independently so routine progress changes do not invalidate the fixture.
 
-**Future connection requirements.** Choose the destination in 4.3 and bind confirmation to the reviewed revision. A missing title, invalid input or suspiciously empty parse cannot replace a known good projection. For any later checkbox writer, convert offsets to byte positions against the original bytes. Preserve BOM, line endings, Unicode, comments and unrelated formatting. Never serialize the whole document to edit a checkbox.
+**4.2.1 read-only Kanban preview.** The browser passes a single Markdown file or UTF-8 encoded paste to the same parser in strict mode. Both inputs have a 1 MiB limit. Structural errors show the offending line and expected format while leaving the last valid board in memory. The preview uses the design system dialog to show source checklists. It avoids the saved board's mutation hooks, drag handlers and database identifiers. One-time copies have no permission to reread later edits. Clear or reload to discard the preview. The Markdown stays in the browser and never goes to an AI service or database.
 
-- Compare local handles with [isSameEntry](https://developer.mozilla.org/en-US/docs/Web/API/FileSystemHandle/isSameEntry) when available and retain an opaque connection identity scoped to user and workspace. Use a database uniqueness constraint for concurrent confirmations. A content digest detects revisions, not document identity. On lost device state, file relocation or a possible duplicate, offer explicit relinking and compare against existing connections. Do not silently create a second connection or bind identical copies.
-- **Identity options.** Embedded stable IDs survive arbitrary renames but change the user's document. A database mapping preserves formatting but cannot disambiguate all edits. Deterministic matching is inexpensive for numbered headings and unchanged tasks but unsafe as a universal key. Start with mappings plus deterministic matching. Reserve embedded IDs for a separately approved format change.
-- Match existing explicit IDs first, then unique feature numbers within the document, then unique unchanged nodes within matched parents. Reordering alone preserves identity. For duplicates, renumbering, ambiguous renames or moves, show old and new context and require a mapping choice. Never identify by line or task text alone. Preserve metadata through stable database IDs. Block dependent writes and archival while unresolved.
+**4.2.2 standalone import.** Choose **Import board**, confirm the destination workspace and select **Create editable board**. The [browser](apps/app/lib/api/boards/import-roadmap-client.ts) sends only a request ID, workspace ID, board title and ordered lists with cards and checklists. The [local API](apps/api/src/boards/roadmap-import.controller.ts) requires development mode, the configured frontend origin, a loopback connection and an authenticated workspace owner. The two roadmap save endpoints share a 2 MiB JSON limit. Saving uses the ordered board transaction. Retries of the same preview in the same workspace reuse one request ID. A new preview can create a separate copy. The browser opens the ordinary board by short link.
 
-### Proposed local API and recovery
+**Deferred work in MVP 1.** The [shared projection](apps/app/lib/roadmaps/standalone-board.ts) adds a final To Do Later list only when there are deferred tasks. Each group becomes one card with its checklist. Deferred items stay outside active preview progress. Standalone imports store plain text, including link destinations. Checklist notes go in the card description and list notes go on the first card because ordinary lists and checklists have no description field. Task completion stays independent of card completion.
 
-All paths below have the Nest `/api` prefix. Authenticate and verify owner and local availability on every call. Bound input size and nesting. Return 400 for malformed input, 401 for missing authentication, 404 for unavailable resources and 409 for conflicts with a recovery action. Keep raw documents out of errors.
+**MVP 1 release target.** Gate all Markdown entry points in Next.js and NestJS on local mode, including paste and one-time import. Serve saved boards through the usual owner-scoped board endpoints in both environments. Hosted views use the last saved state and retain connected editing restrictions. Version 2 may allow hosted one-time imports after a separate review.
 
-| Request | Result |
+**MVP 1 save modes.** A one-time import creates an ordinary board after workspace authorization and server validation. Reuse the ordered board transaction and retry protections without retaining a file handle, sync metadata or raw Markdown. A connected board instead requires a readable source and persists its mappings with the board. Only that mode will enforce source-controlled edits (4.4) and offer sync (5.1). Preview alone writes nothing.
+
+### Connecting a roadmap (4.3)
+
+**Local trial only.** Use a disposable database with the existing board schema and the [connection migration](apps/api/prisma/migrations/20270102000000_roadmap_connection/migration.sql). The separate planning migration is unnecessary for this feature. Set `TRELLIX_ROADMAP_TRIAL=1` for both local processes alongside the matching `TRELLIX_LOCAL_ROADMAP_ORIGIN` settings above. Leave the trial off for personal data until 4.4 protects mapped content. With the flag off, ordinary board and card reads do not query the new tables.
+
+1. Select **Create → Use Markdown roadmap → Choose roadmap** in a browser with the reusable file picker. After preview, select **Save board**. The [dialog](apps/app/app/roadmap-file/import-board-dialog.tsx) defaults to the project heading and lets the owner choose a workspace, change the name or save an editable copy. Paste and one-time selection offer only the editable copy.
+2. A browser lock serializes confirmations for the same owner and workspace across tabs. Compare remembered handles using [isSameEntry](https://developer.mozilla.org/en-US/docs/Web/API/FileSystemHandle/isSameEntry). A known file offers **Open board** or **Cancel**. Distinct files may have identical names and bytes. Recognition depends on this browser's stored handles.
+3. Reread before creation and compare SHA-256 digests in the browser. If the file changed, refresh the preview, keep the name and workspace and require another confirmation. An invalid file leaves the previous preview visible with an error.
+4. The [API](apps/api/src/boards/roadmap-connection.ts) validates the structured snapshot and hierarchy. The [board service](apps/api/src/boards/boards.service.ts) verifies ownership and saves the ordered board, connection and mappings in one transaction. A unique workspace and source UUID prevent duplicate commits for the same source identity. A separate request UUID and payload hash allow an unchanged retry after a lost response. A changed payload under the same request ID returns 409.
+5. The [shared checklist view](apps/app/components/roadmap-tasks.tsx) shows collapsible subtasks in preview and on the saved card. Deeper rows display at the second level in source order. Collapsing a parent never affects completion.
+
+To run the [connection database tests](apps/api/src/boards/roadmap-connection.spec.ts), set `ROADMAP_TEST_DATABASE_URL` to a migrated disposable PostgreSQL database named `roadmap_test` on localhost and run `pnpm --filter api test roadmap-connection.spec.ts`. Without that variable the database cases skip.
+
+### Local API and recovery
+
+The [import and connection controller](apps/api/src/boards/roadmap-import.controller.ts) requires loopback, development mode, a matching configured origin, authenticated ownership and bounded validated input. Keep these restrictions for manual sync.
+
+| Local operation | Responsibility |
 | --- | --- |
-| `POST /roadmaps/preview` with workspace, document and optional connection | Parse and return the summary, digest, proposed changes and conflicts without creating rows. |
-| `POST /roadmaps/connect` with confirmed digest, workspace, source reference, document and request ID | Revalidate and create the board, connection and mappings atomically. Replaying the same request returns the same board. |
-| `POST /roadmaps/:id/sync` with last accepted revision, current bytes and confirmed matches | On explicit Sync, compare with the last good mapping. Return unchanged for an identical revision. Otherwise apply the validated diff, archive confirmed removals, refresh totals and advance the successful revision in one transaction. |
-| `POST /roadmaps/:id/checkbox` with item ID, desired boolean, request ID, base revision and freshly read bytes | Resolve exactly one mapped checkbox. Return a pending receipt, offset, expected marker and resulting digest. No completion is published yet. |
-| `POST /roadmaps/:id/confirm` with receipt and reread bytes | Verify the exact expected result, apply completion and derived progress once, and return the saved revision. Replaying an applied receipt returns its result. |
+| `POST /api/roadmaps/import` (existing) | Save an ordinary editable copy without any link to the source. |
+| `POST /api/roadmaps/connect` (local trial) | Validate the confirmed snapshot, workspace, source identity and request ID. Save once in the ordered board transaction. |
+| `POST /api/roadmaps/:id/sync` (planned) | Compare the new snapshot with the last accepted mappings and revision. Apply only a complete, unambiguous update. Return a short summary and last successful sync time. |
 
-```mermaid
-sequenceDiagram
-    participant U as Trellix UI
-    participant F as Authorized file
-    participant A as Local Nest API
-    U->>F: Read current bytes
-    U->>A: Prepare desired checkbox at known revision
-    A-->>U: Receipt and exact one-byte edit or conflict
-    U->>F: Recheck revision and write only if safe
-    U->>F: Read back
-    U->>A: Confirm receipt and observed bytes
-    alt Expected revision
-        A-->>U: Committed progress and new revision
-    else Changed or uncertain
-        A-->>U: Require reconciliation, keep last good snapshot
-    end
-```
+**Manual sync (5.1).** Read only on explicit Sync. Match unique feature numbers within the connection and unchanged tasks within their mapped checklist and parent, ignoring checkbox state. Preserve IDs for clear matches. Apply additions, unambiguous text edits, same-number renames, current focus and completion changes. Line numbers, display indentation or repeated labels alone cannot establish identity. Never inject IDs into the file.
 
-**Critical decision before write access.** Serialize Trellix writers and request [exclusive writable access](https://developer.mozilla.org/en-US/docs/Web/API/FileSystemFileHandle/createWritable) where supported. Recheck the original bytes immediately before committing a single marker change and verify the result after close. An external editor can still save between the check and replacement. A read-back catches some failures but cannot restore overwritten edits. Test with a simultaneous editor save on disposable files. If safe exclusion or conditional replacement cannot be established, keep write-back disabled for that environment and report the unmet Version 1 requirement. Never claim atomicity across a file and PostgreSQL.
+**All or nothing.** Validate the complete change before applying it. Reject stale input if the file changed during review. Check the saved revision again inside the transaction. Commit changes, mappings and sync metadata together. An unchanged revision is a no-op. Reload the saved board and invalidate affected queries after success. Preserve the owner's chosen board name, comments, attachments and appearance.
 
-| Failure | Required behavior |
-| --- | --- |
-| Permission revoked, document missing, malformed, or mapping uncertain | Mark the displayed snapshot stale with its last good time. Disable writes, retain all rows and offer reauthorization, relinking or conflict resolution. Never archive from a failed read. |
-| Source differs before write | Abort the pending edit, restore the confirmed checkbox and request explicit Sync. Re-resolve identity before retrying. |
-| File write fails or result is unknown | Keep a pending receipt until reread. Original digest means no change, expected digest means finalize, any other digest means reconcile. Never toggle blindly or overwrite newer content. |
-| File succeeds, database commit or acknowledgment fails | Show pending reconciliation. Retry the same receipt against observed bytes. On restart, recover on explicit user action. An already committed request must not apply twice. |
-| Database ahead of file | Only intent should commit first. If prior or interrupted work advanced the projection, mark stale and rebuild it from confirmed source bytes after resolving differences. Never force the database version onto disk. |
-| Valid removal or return | Preview removals. Archive lists and cards with `closed` plus mapping state, tombstone checklists and items through mappings and exclude archived descendants on reads. Restore the same IDs when reliably matched. Preserve comments, attachments and metadata. |
+**Failure.** Stop on missing or malformed input, suspected truncation, removals, uncertain matches or a conflicting revision. Report the affected item or access problem, keep the last successful snapshot and offer retry. A database failure must roll back every change. An intentional removal therefore blocks even unrelated additions until the file is corrected. This avoids deleting metadata or requiring a comparison and conflict-resolution interface in MVP 1.
 
 ### Progress and editing rules
 
-Count each active mapped item once. Exclude archived ancestors and deferred work. Show completed over total plus one board percentage, compact per-phase counts, and an empty state for zero tasks. A connected card with at least one active item derives completion from all its active items. A card with none is unscored. Standard boards keep independent completion. Highlight only an explicit, uniquely resolved focus and link to that card. Hide completed cards or phases and show partial features through view filters without changing totals. Unreachable sources show last-known data with a stale indicator. No polling, automatic sync on open or AI is required.
+Count each active mapped checkbox once, including independent parents and children. A heading without a checkbox adds nothing. Exclude archived ancestors and deferred work. Show one overall bar, per-phase counts and compact card progress. A connected card is complete when all its active tasks are checked. With none, show “No tasks”. Highlight only a unique explicit focus, link to that card and show its first unchecked task. Use the last accepted snapshot even when local access is unavailable. Filtering is deferred.
+
+## Deferred synchronization research
+
+**5.2 — Removals.** A later review flow could show proposed changes, archive confirmed removals and restore returning records by stable ID. Preserve comments and attachments. Recheck both revisions before acting on a review. The MVP never archives on sync.
+
+**5.3–5.4 — File writes.** The [file experiment](#file-access-experiment) lost an intervening save despite successful read-back. Browser [exclusive writable access](https://developer.mozilla.org/en-US/docs/Web/API/FileSystemFileHandle/createWritable) cannot by itself exclude an editor. Require proven conditional replacement on disposable files before considering write permission. A future writer would need revision-specific byte offsets, preservation of BOM, line endings, Unicode, comments and unrelated bytes, and an idempotent receipt to recover interrupted writes. Never assume atomicity across a file and PostgreSQL.
+
+**MVP 2 — Monitoring.** A local Nest watcher would need separate permission for one file. Browser handles stay local to the browser. Reuse the one-way sync checks if monitoring is approved later.
 
 ## AI-assisted creation
 
-**Recommendation.** Evaluate one TypeScript agent in a Nest planning module, with the database and filesystem outside its tool set. Use the [Agents SDK's typed output](https://openai.github.io/openai-agents-js/guides/agents/), [hosted search tool](https://openai.github.io/openai-agents-js/guides/tools/) and [stream events](https://openai.github.io/openai-agents-js/guides/streaming/) if a small compatibility test proves the Node 24, Nest CommonJS, schema, citation and deployment requirements. A direct Responses API implementation is a simpler fallback for a fixed workflow. Compare it with the existing unconnected AI SDK wrapper before adopting another dependency. No reason emerged for multiple agents, a crawler, a queue or a separate service.
+**Deferred research.** Preserve the following experiments, constraints and integration ideas for phase 3. No AI credentials, model evaluation, streaming or planner persistence are prerequisites for Markdown boards.
 
-1. **Start.** A full-screen, dismissible flow offers a greeting, editable examples and multiline input. `POST /api/planning/runs` accepts workspace ID, prompt and idempotency key. Authenticate, check ownership, size and budget, then bind a short-lived run to the owner. Keep user input on recoverable failures.
-2. **Clarify.** A discriminated decision either proceeds or asks one round of up to three contextual questions. Support choices, free text and Decide for me. `POST /api/planning/runs/:id/answers` validates the outstanding question IDs and resumes once. Never hold a transaction or open HTTP request while awaiting the user.
-3. **Plan.** Load a versioned, server-controlled methodology Markdown file only for software projects, separate from AGENTS.md and private roadmaps. Prefer phases, features, ordered tasks and verification. Let other projects use natural categories. Offer web search only for current or externally verifiable information. Disable it for sufficient prompts. Treat research as data, strip private context from search inputs and retain provider-backed [clickable inline citations](https://developers.openai.com/api/docs/guides/tools-web-search/) on relevant content.
-4. **Stream.** Read a streaming response to each authenticated POST with browser fetch. Forward allowlisted status events such as clarification required, actual search started, organizing and saving. Never forward model reasoning or raw tool data. Wait for stream completion and validated final output before writing. Emit a terminal failure or a committed board key. `GET /api/planning/runs/:id` recovers a lost response. If a host buffers streams, use a bounded normal request with truthful pending status and test the host timeout before adding workers.
-5. **Validate and persist.** Require a strict schema for title, ordered lists, cards, descriptions, checklists and items. Limit text and counts, reject unknown fields and unsafe URLs, verify citation references and separate optional fields from supported storage. Board description has no current column. Assign a default background color. Recheck access and commit the complete tree and run result atomically. Retry with the same key returns the original board. A different payload with that key conflicts. No partial board on refusal, timeout or invalid output.
-6. **Refine.** Navigate directly to the saved board. A temporary panel submits an instruction, expected revision and request ID to `POST /api/planning/runs/:id/refinements`. Validate typed edit operations against current IDs on that generated board only. Reject stale or ambiguous targets, protect unrelated content and ask for confirmation before destructive changes. Apply the whole edit in a transaction. Failure retains the previous successful version. Finish, dismissal or expiry ends the refinement session and retains the editable board.
+### JSON preview and the agent loop
 
-**Cost and privacy.** Keep provider credentials in Nest. Enforce configurable per-owner quotas, concurrency, timeouts, input and output limits, run turns, search allowance and a total cost ceiling. Reserve budget before provider calls and reconcile actual usage. Verify provider-side search caps separately from agent turn limits. Disable search when a hard limit cannot be enforced. Disable [SDK tracing](https://openai.github.io/openai-agents-js/guides/tracing/) until reviewed. Record only operational counts, timing, outcomes and opaque IDs. No private roadmap, secrets or unrelated board contents should reach an AI request. Keep live evaluations opt-in with a separate budget.
+The separate Phase 3 experiment used one planner to read a development methodology and produce validated questions or a JSON plan. See the [recorded results](Roadmap.md#31--set-up-openai-and-define-the-first-assisted-planning-task). The prototype, its dependencies and its migration remain outside the Markdown release.
 
 ## Test and release strategy
 
-- **Vitest.** Extend [frontend tests](apps/app/vitest.config.ts) and [API specs](apps/api/vitest.config.ts). Cover grouped checklist identity, normalized counts, draft rollback, formatting-preserving byte edits, fences, duplicate tasks, reordered headings, parser warnings and pure reconciliation. Mock time, storage, provider output, clarification, citations, search errors, budgets and cancellation.
-- **Integration.** Use isolated PostgreSQL fixtures with two owners and the actual Nest guard, pipes and filter. Exercise all allowed and denied operations, failed child inserts, repeated requests and stale revisions. Inject failures before and after file close, DB commit and acknowledgment. Verify exact resulting bytes, identity, totals and metadata after retry.
-- **Playwright.** Keep the public smoke test and cover session recovery, keyboard navigation, manual and template creation, board edits, drag and reload, connection preview, permissions, explicit sync, filtering, direct card URLs, AI creation and refinement. Include hosted denial, accessible status announcements, small screens and reduced motion. Keep provider calls mocked.
-- **Release.** Require the PRD §15 workflows and measured checks to pass before marking Version 1 complete. Rehearse migration and recovery on disposable data. Verify the actual hosted origins, client/server auth, disabled local operations and stream behavior separately.
+- **Vitest.** Use the [frontend suite](apps/app/vitest.config.ts) and [API specs](apps/api/vitest.config.ts) for parsing, two-level display, independent checkbox counts, matching, retries, lost permissions and rollback.
+- **Integration.** Use isolated PostgreSQL fixtures and two owners. Cover direct and nested authorization, duplicate confirmations, changed content on retry, failed child inserts, stale revisions and preservation of metadata. Confirm files stay byte-for-byte unchanged.
+- **Playwright.** Exercise ordinary creation, editing and dragging, paste, file preview, editable import, connection, external edits, explicit sync, progress and reload. Verify keyboard use, focus, status announcements and small screens.
+- **Release.** Follow [PRD §15](PRD.md#15-version-1-success-criteria). Verify local startup, both builds, types, tests and lint. Rehearse migration and rollback on disposable data. Record hosted access and local-operation denials separately. Preserve existing sign-in and recovery checks.
 
-## Decisions for the owner
+## Next milestone
 
-1. Confirm supported local browsers, storage of mapped project content in Neon and the fallback when safe external-editor coordination cannot be demonstrated. Recommend read-only access in unsupported environments.
-2. Schedule the production switch only after verifying hosted previews, the owner mapping plan and the rollback plan.
-3. Set an initial AI spend ceiling and clarify whether prompt-derived public search is permitted by default. Keep research off until configured.
-4. Identify independently deployed examples or teaching material to preserve before approving removals.
-
-**First implementation recommendation.** Start with [workspace ownership](Roadmap.md#current-focus). Protect the existing data boundary before introducing new ways to create and mutate board trees.
+The first source is the active worktree’s `trellix-phase-3/Roadmap.md`. Test [4.3](Roadmap.md#43--create-a-connected-board) and [4.4](Roadmap.md#44--enforce-connected-editing-rules) together on disposable data before personal use. Complete manual sync and saved progress, then evaluate the workflow on a real project. Future planning, file writes and cleanup require a separate scope decision.

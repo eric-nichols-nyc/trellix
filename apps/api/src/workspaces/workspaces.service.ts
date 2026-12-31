@@ -25,7 +25,13 @@ export class WorkspacesService {
     return this.prisma.workspace.findMany({
       where: { ownerId },
       orderBy: { createdAt: "desc" },
-      select: { id: true, name: true, shortLink: true, description: true },
+      select: {
+        id: true,
+        ownerId: true,
+        name: true,
+        shortLink: true,
+        description: true,
+      },
     });
   }
 

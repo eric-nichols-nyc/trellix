@@ -1,10 +1,13 @@
 import type { BoardBackgroundStyleSource } from "@/lib/board/get-board-background-style";
-
+import type { BoardDetail } from "@/types/board-detail";
 import { BoardHeaderOptions } from "../BoardHeaderOptions/board-header-options";
 import { BoardMenuButton } from "../BoardMenuPopover/board-menu-button";
 import { BoardName } from "../BoardName/board-name";
+import { RoadmapFileAccess } from "./roadmap-file-access";
 
 type BoardHeaderProps = {
+  roadmap?: BoardDetail["roadmap"];
+  ownerId?: string;
   boardBackground: BoardBackgroundStyleSource;
   boardId: string;
   boardKey: string;
@@ -14,6 +17,8 @@ type BoardHeaderProps = {
 };
 
 export const BoardHeader = ({
+  roadmap,
+  ownerId,
   boardBackground,
   boardId,
   boardKey,
@@ -26,11 +31,21 @@ export const BoardHeader = ({
       aria-hidden
       className="pointer-events-none absolute inset-0 bg-black/40"
     />
-    <div className="relative z-10 flex min-w-0 items-center justify-between gap-2 sm:gap-3">
+    <div className="relative z-10 flex min-w-0 items-center justify-between gap-2 max-sm:flex-wrap sm:gap-3">
       <div className="min-w-0 flex-1">
         <BoardName boardId={boardId} boardKey={boardKey} name={boardName} />
       </div>
-      <div className="flex min-w-0 shrink-0 items-center gap-1 sm:gap-2">
+      {roadmap !== undefined && ownerId !== undefined && (
+        <RoadmapFileAccess
+          boardId={boardId}
+          ownerId={ownerId}
+          roadmap={roadmap}
+          workspaceId={workspaceId}
+        />
+      )}
+      <div
+        className={`flex min-w-0 shrink-0 items-center gap-1 sm:gap-2 ${roadmap ? "max-sm:w-full max-sm:justify-end" : ""}`}
+      >
         <BoardHeaderOptions
           boardId={boardId}
           boardKey={boardKey}

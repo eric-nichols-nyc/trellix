@@ -19,6 +19,7 @@ export type BoardComment = {
 };
 
 export type BoardChecklistItem = {
+  roadmapDepth?: number;
   id: string;
   name: string;
   pos: number;
@@ -77,6 +78,7 @@ export type BoardList = ListOrderingRow & {
 };
 
 export type BoardDetail = {
+  roadmap?: { filename: string; revision: string };
   id: string;
   name: string;
   shortLink: string;
@@ -134,6 +136,12 @@ function normalizeBoardChecklist(raw: unknown): BoardChecklist {
     items: items.map((item) => {
       const i = item as Record<string, unknown>;
       return {
+        ...(i.roadmap &&
+        typeof i.roadmap === "object" &&
+        "depth" in i.roadmap &&
+        typeof i.roadmap.depth === "number"
+          ? { roadmapDepth: i.roadmap.depth }
+          : {}),
         id: String(i.id),
         name: String(i.name),
         pos: Number(i.pos),
@@ -237,6 +245,19 @@ export function normalizeBoardDetailPayload(raw: unknown): BoardDetail {
   const b = raw as Record<string, unknown>;
   const lists = Array.isArray(b.lists) ? b.lists : [];
   return {
+    ...(b.roadmap &&
+    typeof b.roadmap === "object" &&
+    "filename" in b.roadmap &&
+    typeof b.roadmap.filename === "string" &&
+    "revision" in b.roadmap &&
+    typeof b.roadmap.revision === "string"
+      ? {
+          roadmap: {
+            filename: b.roadmap.filename,
+            revision: b.roadmap.revision,
+          },
+        }
+      : {}),
     id: String(b.id),
     name: String(b.name),
     shortLink: typeof b.shortLink === "string" ? b.shortLink : "",

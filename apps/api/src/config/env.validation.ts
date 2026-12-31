@@ -11,12 +11,17 @@ const URL_PLACEHOLDER = /<your_|your_api_key|your_api_secret/i;
 const envSchema = z
   .object({
     NODE_ENV: z.string().optional(),
+    TRELLIX_ROADMAP_TRIAL: z.enum(["0", "1"]).optional(),
     NEON_AUTH_BASE_URL: z
       .url({ protocol: /^https$/ })
       .refine((url) => url.endsWith("/auth")),
     APP_ORIGIN: z
       .url({ protocol: /^https?$/ })
       .refine((url) => new URL(url).origin === url),
+    TRELLIX_LOCAL_ROADMAP_ORIGIN: z
+      .string()
+      .regex(/^http:\/\/(localhost|127\.0\.0\.1|\[::1\]):\d+$/)
+      .optional(),
     DATABASE_URL: z.string().min(1, "required"),
     CLOUDINARY_URL: z.string().optional(),
     CLOUDINARY_CLOUD_NAME: z.string().optional(),

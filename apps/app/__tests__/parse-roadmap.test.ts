@@ -151,13 +151,29 @@ it("warns without attaching tasks from a malformed sibling to a valid card", () 
   expect(roadmap.warnings.join(" ")).toContain("Add a space");
 });
 
-it("shows nested tasks once with indentation and a warning", () => {
+it("counts independent subtasks once and warns only beyond two levels", () => {
   const roadmap = parse(`${heading}- [ ] Parent\n  - [x] Child`);
   expect(roadmap.counts).toMatchObject({ completed: 1, total: 2 });
   expect(
     roadmap.phases[0].cards[0].checklists[0].tasks.map((task) => task.depth)
   ).toEqual([0, 1]);
-  expect(roadmap.warnings[0]).toContain("Nested tasks");
+  expect(roadmap.warnings).toEqual([]);
+  const deep = parse(
+    heading +
+      "- [ ] Parent\n  - [x] Child\n    - [ ] Grandchild\n      - [x] More"
+  );
+  expect(deep.warnings).toHaveLength(1);
+  expect(
+    deep.phases[0].cards[0].checklists[0].tasks.map((t) => [
+      t.depth,
+      t.parentLine,
+    ])
+  ).toEqual([
+    [0, undefined],
+    [1, 4],
+    [2, 5],
+    [3, 6],
+  ]);
 });
 
 it.each([
@@ -182,4 +198,11 @@ it("never mutates source bytes while projecting a roadmap", () => {
   const original = bytes.slice(0);
   expect(parseRoadmap(bytes)).toHaveProperty("roadmap");
   expect(new Uint8Array(bytes)).toEqual(new Uint8Array(original));
+});
+
+it("does not group tasks under an unrelated checkbox when a plain note intervenes", () => {
+  const plan = parse(`${heading}- [ ] First\n- A note\n  - [x] Independent`);
+  expect(
+    plan.phases[0].cards[0].checklists[0].tasks.map((task) => task.depth)
+  ).toEqual([0, 0]);
 });

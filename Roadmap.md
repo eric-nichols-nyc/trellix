@@ -6,21 +6,25 @@ Check off each task when you can demonstrate its outcome. Keep feature numbers s
 
 ## Current Focus
 
-**Current focus — 4.3 Create a connected board**
+**Current focus — 4.4 Enforce connected editing rules**
 
-**Next in [4.3](#43--create-a-connected-board).** Start from the read-only preview, confirm the document revision and destination workspace, then save the board and its source mappings together. Phase 2 verified the ordinary board behavior needed for this step. No file write access is needed.
+**Next in [4.4](#44--enforce-connected-editing-rules).** Label connected content read-only and prevent independent card completion. Verify the board, card dialog and API on disposable data before personal use. Continue with the active `trellix-phase-3/Roadmap.md`.
 
-**Personal learning project.** Optimize for one owner using the existing Neon database. Test the workflow on a sample board and check that existing boards still open. For schema changes, review the specific migration and have a recovery path before changing stored records. Rebuilding the database from scratch can wait.
+**MVP 1.** Connect one roadmap, work in Codex or Cursor, then click **Sync Roadmap** to see current focus and progress on the same board. Keep the file read-only in Trellix. Ordinary boards and one-time copies stay editable.
 
-**Completed.** [1.4 — Switch from Clerk to Better Auth](#14--switch-from-clerk-to-better-auth) is live. The owner signed in with Google twice and reopened both original boards. Features 4.1 and 4.2 remain complete.
+| Milestone | What to demonstrate |
+| --- | --- |
+| Already verified | 1.4 is live. The owner signed in and reopened both original boards. Local checks passed for 4.1–4.3, including paste, preview, editable import and connected board creation. |
+| [4.3](#43--create-a-connected-board) and [4.4](#44--enforce-connected-editing-rules) | Create, reopen and protect a connected board on disposable data before personal use. |
+| [5.1](#51--manual-synchronization) | Apply a clear change on request. Preserve the last good board on failure. |
+| [6.1](#61--progress-calculations) and 6.2 | Show progress and explicit current focus. |
+| [7.1](#71--integrated-regression-suite) and [7.2](#72--deployment-and-release-review) | Verify the [personal workflow](PRD.md#15-version-1-success-criteria), then use it before adding more features. |
 
-**First milestone.** Select a Markdown file and view it as a Kanban board. Edit tasks in Obsidian, Codex or another editor. Choose **Sync Roadmap** in Trellix to refresh the board and progress. Trellix only reads the file during this milestone.
-
-**Work order.** Complete 4.3 and protect mapped content in 4.4 before using real roadmaps. Manual sync in phase 5 and progress views in phase 6 come before AI planning and [checkbox write-back](#53--safe-completion-write-back).
+Earlier phases preserve evidence and stable feature numbers. Deferred features retain short references. Their open tasks live in [To Do Later](#to-do-later), outside active progress. Test on isolated data. Before changing the existing Neon schema, review the migration and rehearse recovery.
 
 ## Phase 0 — Application modernization and audit
 
-Establish what works before changing the product. Depends on the existing checkout and toolchain. Exit when the retained applications have reproducible builds, actionable checks, a tested public entry point and explicit decisions on example workspaces. Workspace ownership can be addressed before the remaining cleanup tasks.
+Keep the verified baseline. Limit remaining MVP work to checks needed for the personal workflow. Defer broad cleanup.
 
 ### 0.1 — Establish the development workflow
 
@@ -97,63 +101,23 @@ These checks cover the audit. Each feature below tracks its own implementation a
 
 ### 0.6 — Restore the browser smoke test
 
-- [ ] Choose a stable assertion for the signed-out landing page.
-- [ ] Match installed browser binaries to the Playwright version.
-- [ ] Run the smoke test on `http://localhost:3005`.
-- [ ] Verify the sign-in entry opens from the landing page.
-- [ ] Repeat the smoke test on `http://127.0.0.1:3005`.
-- [ ] Explain any difference between the two origins.
+- [ ] Verify the signed-out landing page and sign-in entry with the installed Playwright browsers on the configured local origin.
 
 ### 0.7 — Establish actionable lint checks
 
-- [ ] Reproduce the [source snapshot lint results](Architecture.md#verification-record) with the installed toolchain.
-- [ ] Identify why full scans take longer than source-only checks.
-- [ ] Resolve correctness findings in focused changes.
-- [ ] Resolve accessibility findings.
-- [ ] Address formatting diagnostics.
-- [ ] Resolve import ordering diagnostics.
-- [ ] Verify a clean scan without disabling rules.
+- [ ] Run the agreed lint checks on affected files and separate new regressions from [existing findings](Architecture.md#verification-record).
 
 ### 0.8 — Retire approved demo workspaces
 
-- [ ] Identify consumers of each [cleanup candidate](Architecture.md#what-can-be-removed).
-- [ ] Confirm who owns each deployment.
-- [ ] Record which demo workspaces can be retired.
-- [ ] Decide which [zone scripts](scripts/dev-zones.sh) to keep.
-- [ ] Record the decision on obsolete migration commands.
-
-#### Repeat for each approved group
-
-- [ ] Remove only the approved workspaces.
-- [ ] Update references to the removed workspaces.
-- [ ] Refresh the lockfile in the same change.
-- [ ] Verify a frozen install.
-- [ ] Build the retained applications.
-- [ ] Verify Storybook still runs.
-- [ ] Run the affected tests before starting the next group.
+Deferred. Keep examples intact until ownership and deployments are reviewed.
 
 ### 0.9 — Review unused shared packages
 
-Start after the demo workspace review in 0.8 and the SDK decision in 3.1.
-
-- [ ] Check imports for each candidate package.
-- [ ] Check TypeScript aliases for hidden dependencies.
-- [ ] Check build scripts for package references.
-- [ ] Confirm whether external consumers still use the package.
-- [ ] Remove each approved group in its own change.
-- [ ] Verify retained dependencies resolve.
-- [ ] Rebuild the retained applications.
+Deferred until 0.8 and the SDK decision in 3.1.
 
 ### 0.10 — Align visible branding and setup instructions
 
-- [ ] Check for duplicate headers.
-- [ ] Identify obsolete product labels.
-- [ ] Compare template setup text with the actual onboarding flow.
-- [ ] Check documented environment variables against the application.
-- [ ] Verify the signed-out page.
-- [ ] Verify the workspace page.
-- [ ] Navigate the header using only the keyboard.
-- [ ] Run a fresh local setup using only documented variable names.
+Branding cleanup is deferred. [7.2](#72--deployment-and-release-review) covers the local startup steps needed now.
 
 ## Phase 1 — Protect owner data and make setup reproducible
 
@@ -300,7 +264,7 @@ A workspace deletion cascades into project data. Inspect the [controller](apps/a
 
 ## Phase 2 — Make the board reliable for daily planning
 
-Preserve ordinary boards while adding connected and AI-assisted creation. Keep private operations scoped to the owner. Verify creation, editing, ordering, multiple checklists and failure recovery in API and browser tests under PRD §§5, 7, 12 and 14.
+Preserve ordinary boards while adding connected creation. Keep private operations scoped to the owner. Verify creation, editing, ordering, multiple checklists and failure recovery in API and browser tests under PRD §§5, 7, 12 and 14.
 
 **Verification scope.** The app and API suites passed 96 and 26 tests respectively. The app, API and shared schemas passed type checking. The browser checks used Chromium, a local Next.js server and Nest with test identities and disposable PostgreSQL records. The database check in 2.6 used the configured Neon database separately. No migration was required.
 
@@ -448,101 +412,64 @@ These checks cover ordinary cards. Connected items will follow the read-only rul
 
 ## Phase 3 — AI-assisted software planning
 
-Deliver ordinary editable boards from natural language under PRD §9. Depends on 1.1, 2.4, 2.6 and 2.7 for integration. The SDK evaluation can start after audit review. Exit when 3.2 passes against the finished flow. No roadmap file access is needed.
+**Paused.** Keep the prototype and completed experiments below. Remaining work is in [To Do Later](#to-do-later). The [original proposal](PRD.md#deferred-ai-planning-reference) depends on 1.1, 2.4, 2.6 and 2.7. MVP 1 requires no AI setup, planning migration or live calls.
 
-### 3.1 — Define the first assisted planning task
+### 3.1 — Set up OpenAI and define the first assisted planning task
 
-- [ ] Choose a software brief as an acceptance example.
-- [ ] Choose a general-purpose planning request.
-- [ ] Use a reusable template as the comparison baseline.
-- [ ] Evaluate a single TypeScript agent against that baseline.
-- [ ] Evaluate the existing AI wrapper.
-- [ ] Evaluate direct API calls.
-- [ ] Verify server runtime compatibility.
-- [ ] Check structured output support.
-- [ ] Check tool limits.
-- [ ] Verify citation handling.
-- [ ] Confirm streamed events reach the client.
-- [ ] Agree on the context the model may receive.
-- [ ] Set a cost ceiling.
-- [ ] Define how to judge plan quality.
+**3.1.1 — Inspect the [agent loop](Architecture.md#json-preview-and-the-agent-loop) before persistence.** The experiment used the TypeScript Agents SDK with one planner, GPT-6.2 Sol at medium reasoning and a generic methodology.
+
+- [x] Run a real software brief and observe whether the agent requests the methodology.
+- [x] Return validated questions or a plan as JSON without starting Nest or connecting to PostgreSQL.
+- [x] Separate turn counts and tool names from the model's JSON response.
+- [x] Exercise the human answer path, direct plan, skipped tool and invalid results with the SDK's scripted model.
+- [x] Review which questions matter with the owner and supply their answers.
+- [x] Inspect a real plan for scope, dependencies, task size and verifiable outcomes.
+- [x] Review a sample checklist with the owner and record a working preference for task size.
+
+**Evidence.** For “Build a personal finance app”, turn one requested `getDevelopmentMethodology`. Turn two asked about the initial goal, transaction input and platform. The run stopped for human input. Five preview tests passed. The Nest build packaged the guide. No board was created.
+
+**Finance preview.** The owner selected monthly spending by category, manual entry and CSV import, and a web app with sign-in and cross-device sync. The follow-up run called the methodology tool once and returned a validated plan on its second turn. The local JSON contains four MVP lists and one deferred list, with 10 cards, 10 checklists and 32 tasks overall. The CLI ran without Nest or database access.
+
+**Plan review.** The plan covers monthly spending by category, manual entry, CSV import and cross-device access. It puts transaction entry before reporting and reuses entry validation for imports. CSV column mapping and custom categories can wait. The release checklist combines checking logs for private data with restoring a backup. Each can pass or fail independently. Try separate checkboxes for those two outcomes and compare readability before changing the planner instructions.
+
+**Owner decision — adaptive task size.** Keep simple features concise. For complex features such as saving transactions across devices, use the detailed example as a guide. Group independently verifiable tasks under relevant headings such as Database, API, Frontend and Verification. Omit groups that do not apply. This preference applies to AI-generated plans. Imported roadmaps retain their original structure.
+
+**OpenAI setup.** Keep the key in the API workspace. Use synthetic prompts for live verification. Keep [routine tests](PRD.md#ai-testing) on mocked AI and search responses.
+
+- [x] Save `OPEN_AI_KEY` (or `OPENAI_API_KEY`) in the approved, Git-ignored API environment file and verify that Nest can load it without logging it.
+- [x] Bound the initial connectivity check and record the owner’s choice of no daily cap for their own account. Keep search off by default.
+- [x] Run one approved, bounded Responses API request from Nest and verify the structured result and usage without creating a board.
+
+**Setup evidence.** The owner supplied the key. The earlier Nest check returned a structured decision for a synthetic reading tracker within its $0.35 ceiling. The SDK preview separately confirmed Sol access. Billing balances and key-management settings were not inspected.
+
+**Planning evaluation so far.**
+
+- [x] Choose a software brief as an acceptance example.
+- [x] Check structured output support.
 
 ### 3.2 — Verify the approved planning workflow
 
-This acceptance feature follows 3.3–3.6 and preserves its original number.
-
-#### Acceptance with mocked AI and search
-
-- [ ] Create a board from a detailed prompt.
-- [ ] Create a board after clarifying an ambiguous request.
-- [ ] Verify navigation to the generated board.
-- [ ] Edit a generated card.
-- [ ] Compare task quality against the manual baseline.
-- [ ] Compare planning effort against the manual baseline.
-
-#### Failure cases
-
-- [ ] Reject invalid output before creating a board.
-- [ ] Reject an unauthorized request.
-- [ ] Handle an exhausted quota.
-- [ ] Recover from a timeout.
-- [ ] Cancel generation without leaving a partial board.
-- [ ] Submit twice and verify only one board exists.
-- [ ] Keep prior content when refinement fails.
-- [ ] Verify manual planning remains available after an AI failure.
+Deferred. Run the acceptance scenarios after 3.3–3.6 when AI planning resumes.
 
 ### 3.3 — Prompt and clarification
 
-- [ ] Show the full-screen greeting.
-- [ ] Let users edit an example before submitting.
-- [ ] Support multiline prompts.
-- [ ] Allow cancellation without creating a board.
-- [ ] Ask at most three relevant questions in one round.
-- [ ] Offer answer choices.
-- [ ] Accept a custom answer.
-- [ ] Provide a Decide for me option.
-- [ ] Skip clarification for a detailed prompt.
-- [ ] Preserve entered text on retry.
-- [ ] Reject a second clarification round.
+Deferred. See [PRD §9.5](PRD.md#95-human-in-the-loop-clarification).
 
 ### 3.4 — Methodology and optional research
 
-- [ ] Load the methodology Markdown for software prompts.
-- [ ] Check that an ordinary request skips software methodology.
-- [ ] Verify a current-information request can trigger bounded research.
-- [ ] Skip web research when it would add no value.
-- [ ] Keep source citations clickable.
-- [ ] Verify untrusted search results cannot override planning instructions.
-- [ ] Check outgoing requests for private roadmap data.
+Deferred. See [PRD §9.6](PRD.md#96-web-search) and §9.7.
 
 ### 3.5 — Validated generation and feedback
 
-- [ ] Stream activity as each step actually starts.
-- [ ] Enforce the owner's budget.
-- [ ] Validate the entire generated plan before persistence.
-- [ ] Create one ordinary board through 2.6.
-- [ ] Apply a default board color.
-- [ ] Compare list order with the validated plan.
-- [ ] Compare card order with the validated plan.
-- [ ] Verify each checklist belongs to the intended card.
-- [ ] Check the generated citations.
-- [ ] Navigate directly to the new board.
-- [ ] Keep private reasoning out of progress events.
-- [ ] Keep secrets out of progress events.
+Deferred. See [PRD §9.8](PRD.md#98-generated-board-structure) and §9.9.
 
 ### 3.6 — Temporary refinement
 
-- [ ] Show the temporary refinement panel immediately after generation.
-- [ ] Validate the proposed change before applying it.
-- [ ] Restrict the change to the intended board.
-- [ ] Reject an edit based on a stale revision.
-- [ ] Verify Finish keeps the generated board.
-- [ ] Dismiss the panel without losing the board.
-- [ ] Preserve unrelated work when a change fails.
+Deferred. See [PRD §9.10](PRD.md#910-board-creation-and-refinement).
 
 ## Phase 4 — Visualize a Markdown roadmap in read-only mode
 
-Map existing documents without AI under PRD §§10.1–10.7 and 10.12. Start 4.3 from the local preview. Require explicit confirmation, enforce workspace ownership and save the board and mappings together using the ordering and transaction rules in 2.6. Keep file access read-only and local. Verify the restrictions in 4.4 before using the feature on personal boards.
+Map existing documents without AI under PRD §§10.1–10.7 and 10.12. Start 4.3 from the local preview. Require explicit confirmation, enforce workspace ownership and use the ordering and transaction rules in 2.6. For connected boards, save the mappings in the same transaction. Keep file access read-only and local. Verify the restrictions in 4.4 before using the feature on personal boards.
 
 ### 4.1 — Read-only access to one Markdown roadmap
 
@@ -635,226 +562,240 @@ Map existing documents without AI under PRD §§10.1–10.7 and 10.12. Start 4.3
 
 **Integration with 1.4.** In signed-in Chromium, a controlled picker handle supplied this document to the real development page. The preview showed eight phases, 39 cards and 54 checklists, with 1.4 open. Manual refresh reread the file and displayed a changed in-memory snapshot. Revocation stopped the next read. No preview requests or board inserts occurred. File bytes and modification time were unchanged. This supplements the earlier native picker check.
 
+**4.2.1 — Try a one-time Markdown import for MVP 1.** Reuse the [existing parser](Architecture.md#parsing-and-identity) for both inputs.
+
+**Owner decision — strict import.** Require the [supported Markdown structure](PRD.md#103-supported-markdown-structure) for MVP 1. Explain how to fix unsupported headings without guessing their meaning or calling AI.
+
+**Owner decision — Kanban first.** Use a read-only Kanban board for the MVP 1 preview. Preserve document order and show each numbered feature in its phase. A switch between board and outline views can wait.
+
+**Owner decision — roadmap cards.** Show the feature number, title, progress bar, percentage and completed task count out of the total. Only the [current focus](PRD.md#114-current-focus) card also shows the first unchecked task in document order. Keep ordinary boards unchanged.
+
+- [x] Compare the parsed result of this file with the same text encoded as a paste in memory.
+- [x] Check card progress across multiple checklists and verify a card without tasks shows an empty state.
+- [x] Verify only the unique current focus card previews its first unchecked task. Omit the excerpt when the card is complete or focus is missing or ambiguous.
+- [x] Verify the preview shows each phase as a list and each numbered feature as a card. Open a card and compare its checklists with the Markdown.
+- [x] In the browser, paste this roadmap and choose it as a file separately. Verify identical lists, cards, checklists, focus and counts.
+- [x] Change one checkbox in a copy and import it again. Verify the count changes by one without duplicating cards.
+- [x] Reject invalid or oversized input with guidance and keep the last valid preview visible.
+- [x] Try a mix of valid and unnumbered features. Identify the offending heading and show the expected format without silently dropping work.
+- [x] Verify clearing the preview discards the snapshot and neither input calls the API, AI or database.
+- [x] Review the preview workflow with the owner and decide which save options to support. The owner selected standalone import and connected boards. No board has been saved.
+
+**Parser evidence.** In Node 24, the browser File API and a UTF-8 encoding of the same text produced identical results for this roadmap with no warnings. Changing one unchecked task in memory increased the completed count by one. The source file stayed unchanged.
+
+**4.2.1 verification.** With local authentication and health test doubles, Chromium loaded this file and its pasted text on the [preview page](apps/app/app/roadmap-file/page.tsx). Both produced eight lists, 39 cards and 54 checklists. Changing one task in a copy increased the completed count by one without adding cards. The last valid board survived a malformed heading and an oversized file. Desktop and mobile checks covered card details and clearing. No preview requests or database access occurred. The [page tests](apps/app/__tests__/roadmap-file-page.test.tsx) also cover expired permissions, ambiguous focus and paste size. Frontend type checking, 101 frontend tests and six Playwright smoke tests passed.
+
+**4.2.2 — Import Markdown as a standalone board.** A paste or one-time file selection can become an ordinary editable board under [PRD §7.4](PRD.md#74-import-markdown).
+
+**Owner decision — To Do Later.** In MVP 1, append a final list for deferred work in both save modes. Each deferred group becomes a card with a checklist. Standalone imports are editable. Connected boards keep deferred work under Markdown control and exclude it from active progress.
+
+- [x] Preview the import and require confirmation of the destination workspace before creating anything.
+- [x] Limit Markdown paste and import to local development. Check owner access to the saved board through the API in hosted mode.
+- [x] Compare the preview and saved board. Verify each deferred task appears once in the final list and a roadmap without deferred work has no extra list.
+- [x] Preserve phase order, numbered features, descriptions, checklists and completion states.
+- [x] Verify the saved board is editable and retains no file handle, source mapping or sync action.
+- [x] Check retries, rollback on failure and rejection of a workspace belonging to another owner.
+
+**4.2.2 verification.** Chromium and a local Nest API used this file, disposable PostgreSQL and test identities. The [preview and import](apps/app/app/roadmap-file/import-board-dialog.tsx) produced nine lists, 41 cards and 56 checklists. The saved order, task text and completion states matched the preview. To Do Later contained two cards and 39 tasks. Cancelling sent no create request. A card rename survived reload and the source file stayed unchanged. Concurrent retries created one board. A forced checklist item failure left no partial rows. The [import endpoint](apps/api/src/boards/roadmap-import.controller.ts) rejected unauthenticated requests and another owner's workspace. With the hosted API handler running locally, the owner could reopen the board, a second owner could not and import returned 404. Live deployment checks remain in [7.2](#72--deployment-and-release-review).
+
+**Simplified MVP 1 documentation check.** The revised roadmap and PRD example passed all 52 tests across the parser, standalone import, local reader and preview page suites. The roadmap retains 39 numbered features and 54 active checklists. The two deferred groups stay outside active task totals. These checks cover the input documents and existing import behavior only.
+
 ### 4.3 — Create a connected board
 
-#### Confirm the connection
+Use one connected board per project with one active file. The [connection flow](PRD.md#105-connection-user-flow) starts in the existing local preview. Keep the [4.2.2 editable copy](PRD.md#74-import-markdown) available.
 
-- [ ] Bind confirmation to the document revision shown in preview.
-- [ ] Scope the connection to the selected workspace.
-- [ ] Enforce one connection per document within that workspace.
-- [ ] Save the mapping and board in a single transaction.
-- [ ] Race two confirmations and verify only one connection exists.
-- [ ] Repeat an import without duplicating the board.
-- [ ] Reject a confirmation after the document changes.
-- [ ] Force a child insert failure and check for partial records.
-- [ ] Reject a connection request from a different owner.
+#### Confirm the reviewed file
 
-#### Verify the read-only board
+- [x] Change the file after preview. Reread before creation, refresh the preview automatically and require fresh confirmation without losing the workspace or board name.
+- [x] Offer **Use Markdown roadmap** from Create. Show both save choices for a rereadable file and only an editable copy for paste or a one-time selection.
+- [x] Default the board name to the project heading. Allow edits, confirm the destination and explain what will be saved.
 
-- [ ] Show each phase as a list in document order.
-- [ ] Show each numbered feature as a card in its phase.
-- [ ] Open a card to see its named checklists.
-- [ ] Match each displayed checkbox to its saved Markdown state.
-- [ ] Verify that creating the board leaves the file byte-for-byte unchanged.
+#### Create the board once
+
+- [x] Save the ordered board, connection and mappings in one transaction for the authorized workspace. Reject another owner.
+- [x] Race two confirmations and retry a lost response. Verify one board, and reject changed content under the same request ID.
+- [x] Fail a child insert and verify no partial board or connection remains.
+
+#### Recognize a known file
+
+- [x] For the same known file in this workspace, offer **Open board** or **Cancel**.
+- [x] Allow a distinct file with the same name or contents. Never use the heading or digest alone to identify a file.
+
+#### Reopen the saved board
+
+- [x] Remember the read-only handle locally in IndexedDB only after confirmation succeeds. Verify Cancel and editable import store no handle.
+- [x] Display the filename in the header. Reload from the database without reading the file or syncing.
+- [x] Verify denied permission or lost local storage leaves the saved board, comments and attachments intact. Restore access to the original file on request without creating a second board.
+
+#### Verify the saved content
+
+- [x] Compare ordered phases, numbered features, descriptions, named checklists and checkbox states with the preview. Verify unchanged source bytes.
+- [x] Preserve the final To Do Later list in group order and exclude it from active totals.
+
+#### Display tasks and subtasks
+
+- [x] Show tasks and one level of collapsible subtasks in the same checklist. Count each checkbox independently, including parents.
+- [x] Warn on deeper nesting and display it at level two. Preserve source order, original hierarchy in the mappings and every checkbox state.
+
+**4.3 verification.** Chromium used a test identity, a browser file handle supplied by a test picker, local Next and Nest, and disposable PostgreSQL. The [save dialog](apps/app/app/roadmap-file/import-board-dialog.tsx) required a second confirmation after a change. Cancelling and saving an editable copy left IndexedDB empty. Reopening used zero file reads. A recognized handle opened the original board. After storage loss and denied access, confirming the original file restored access without changing the saved tasks, comment or attachment.
+
+The active worktree roadmap produced nine ordered lists, 41 cards, 352 active tasks and 56 deferred tasks. The saved descriptions, checklist names, ordering, state and mappings matched the preview projection. The file bytes stayed unchanged. A three-level example retained its original parents and collapsed into two visible levels. [Database tests](apps/api/src/boards/roadmap-connection.spec.ts) verified ownership, racing requests, retry after a lost response, changed payload rejection, separate identities for identical files and rollback on child failure.
+
+**Trial only.** Follow the [local setup](Architecture.md#connecting-a-roadmap-43) on isolated data. Full editing protection comes in 4.4 and manual sync in 5.1.
 
 ### 4.4 — Enforce connected editing rules
 
-- [ ] Label mapped checklists as read-only.
-- [ ] Prevent toggling mapped checkboxes from the board.
-- [ ] Prevent toggling mapped checkboxes from the card dialog.
-- [ ] Protect mapped structure at every API entry point.
-- [ ] Protect source-controlled progress at every API entry point.
-- [ ] Disable drag operations on mapped content.
-- [ ] Disable renaming mapped content.
-- [ ] Disable deletion of mapped content.
-- [ ] Disable independent completion of connected cards.
-- [ ] Test direct mutation requests.
-- [ ] Test actions on a parent that would change protected children.
-- [ ] Test nested writes to protected records.
-- [ ] Verify scoped comments remain usable.
-- [ ] Verify scoped attachments remain usable.
-- [ ] Preserve card metadata.
-- [ ] Preserve board appearance.
-- [ ] Verify standard boards remain fully editable.
+#### Board and card dialog
+
+- [ ] Label connected content read-only. Disable mapped checkbox changes and independent card completion.
+- [ ] Prevent manual edits, moves, reordering, archiving and deletion of roadmap content.
+
+#### API enforcement
+
+- [ ] Reject equivalent direct, nested and parent mutations, including cascades that would affect protected items.
+- [ ] Test missing credentials, a second owner and forged client permissions.
+
+#### Existing functionality
+
+- [ ] Verify comments, attachments, board name and appearance remain usable on connected boards.
+- [ ] Verify ordinary boards and editable copies retain editing and drag and drop.
 
 ## Phase 5 — Manually sync changes from Markdown to Trellix
 
-After phase 4 and feature 2.5, implement one-way sync under [PRD §10.8](PRD.md#108-manual-synchronization) and §§10.10–10.13. Sync updates the stored board from the source file. It never edits that file or requests write permission.
+After 4.3 and 4.4, implement [one-way sync](PRD.md#108-manual-synchronization). The browser reads a single file only on request. Trellix never asks for write permission.
 
 ### 5.1 — Manual synchronization
 
-- [ ] Add a **Sync Roadmap** action to connected boards.
-- [ ] Explain how to edit the source file and refresh with Sync Roadmap.
-- [ ] Keep the last saved board snapshot when reopening a board.
-- [ ] Read the latest authorized file only on explicit Sync.
-- [ ] Show when a sync is in progress.
-- [ ] Match existing document elements to their saved IDs.
-- [ ] Preview the proposed changes.
-- [ ] Flag ambiguous matches for review.
-- [ ] Apply the validated changes once.
-- [ ] Preserve Trellix-specific metadata during sync.
-- [ ] Keep the last good snapshot if parsing fails.
-- [ ] Offer a retry after a failed sync.
-- [ ] Display the last successful sync time.
-- [ ] Mark the snapshot stale when the source is unavailable.
+#### Read on request
+
+- [ ] Edit the roadmap externally. Verify that the board changes only after **Sync Roadmap**.
+- [ ] If access was lost, request read permission or reselect and confirm the original file. Reconnecting alone leaves the board unchanged.
+
+#### Apply clear changes
+
+- [ ] Match mapped content using stable IDs and unique feature numbers. Apply additions, clear text edits, same-number renames, checkbox changes and current focus together.
+- [ ] Preserve the board name, record IDs, comments, attachments and appearance. Verify repeated sync adds no duplicates.
+- [ ] Show a brief status, summary and last successful sync time.
+
+#### Keep the last good board
+
+- [ ] Stop the whole sync on a removal, ambiguous match, stale revision or malformed file. Explain the affected item and how to retry.
+- [ ] Simulate cancellation, an unreadable file and a failed database write. Verify no partial changes, archival or data loss.
 
 #### Verify one-way synchronization
 
-- [ ] Edit a task in an external editor and confirm the board stays unchanged until Sync.
-- [ ] Run Sync Roadmap and verify the edited task appears.
-- [ ] Check an item in Markdown and verify Sync displays it as complete.
-- [ ] Uncheck the same item in Markdown and verify Sync displays it as open.
-- [ ] Verify Sync works with read permission alone.
-- [ ] Compare the source bytes immediately before and after Sync.
-- [ ] Repeat an unchanged sync without creating duplicates.
-- [ ] Verify a rename retains identity when the match is clear.
-- [ ] Verify a moved item retains identity.
-- [ ] Test duplicate task wording.
-- [ ] Import a new item once.
+- [ ] Add a task, check and uncheck it externally, then sync after each edit. Verify the matching item, counts and unchanged source bytes after reload.
+- [ ] Test duplicate wording, concurrent edits and retry after failure with read permission alone.
 
 ### 5.2 — Archive and reconcile removed content
 
-- [ ] Archive removals only after confirming a valid parse.
-- [ ] Keep metadata on archived records.
-- [ ] Restore the original ID when a returning item can be matched reliably.
-- [ ] Verify a missing file causes no archival.
-- [ ] Verify a truncated file causes no mass archival.
-- [ ] Verify an unreadable file causes no archival.
-- [ ] Restore a returning item's attachments.
-- [ ] Restore its comments.
+Deferred. The [2.5 archive controls](#25--archive-and-restore-boundaries) remain available for ordinary boards. MVP 1 stops sync on removals.
 
 ## Phase 6 — Show roadmap progress
 
-After 4.3 and 5.1, calculate progress from the last successful import or manual sync under PRD §11. The read-only milestone is complete when the board and progress match that snapshot regardless of filters. No write permission is needed.
+Use the last successful connection or sync. Reuse the [preview’s progress rules](PRD.md#11-progress-tracking).
 
 ### 6.1 — Progress calculations
 
-- [ ] Derive card completion from active tasks.
-- [ ] Show one overall progress bar.
-- [ ] Show completed tasks over total tasks for each phase.
-- [ ] Exclude archived tasks from progress.
-- [ ] Exclude deferred tasks from progress.
-- [ ] Verify totals for a partially completed card.
-- [ ] Verify the count for an empty checklist.
-- [ ] Handle a roadmap with zero tasks.
-- [ ] Recalculate progress after sync.
-- [ ] Verify an external checkbox edit changes progress only after Sync.
+#### Display progress
+
+- [ ] Show one overall progress bar, numeric phase counts and compact card progress. Derive card completion from all active tasks.
+- [ ] Exclude archived and deferred work. Count each active checkbox once regardless of indentation or collapsed state.
+
+#### Verify counts
+
+- [ ] Check partially complete cards, independent parent and child states, empty checklists and a roadmap with zero tasks.
+- [ ] Compare totals before and after sync. A failed sync must leave progress unchanged.
 
 ### 6.2 — Focus and filtering
 
-- [ ] Highlight only an explicitly matched focus.
-- [ ] Open the focused card from the focus link.
-- [ ] Handle a missing focus without guessing.
-- [ ] Hide completed cards.
-- [ ] Hide completed phases.
-- [ ] Identify partially completed features.
-- [ ] Restore all content by clearing filters.
-- [ ] Verify out-of-order completion does not move focus.
-- [ ] Confirm filters leave source bytes unchanged.
-- [ ] Confirm filters leave the overall denominator unchanged.
+Only current focus is in MVP 1. Filters are deferred.
 
-## Phase 7 — Add safe checkbox write-back and verify Version 1
+- [ ] Highlight the uniquely identified current feature and link to it. Show its first unchecked task in document order when present.
+- [ ] Verify missing or ambiguous focus highlights nothing and out-of-order completion never changes focus by itself.
 
-Start after the read-only milestone. Features 5.3 and 5.4 keep their original IDs. [PRD §10.9](PRD.md#109-completion-updates) still applies to the full Version 1 release. Keep write-back disabled wherever an external edit could be lost. Manual sync must continue to work independently.
+## Phase 7 — Verify MVP 1
+
+Use [PRD §15](PRD.md#15-version-1-success-criteria) as the stopping point. The earlier write experiments are retained for reference.
 
 ### 5.3 — Safe completion write-back
 
-- [ ] Demonstrate a safe conditional write against an independent editor on disposable files.
-- [ ] Keep unsupported environments in read-only mode.
-- [ ] Request separate write permission only when the user opts in.
-- [ ] Verify declining write access leaves manual sync available.
-- [ ] Reject a stale revision.
-- [ ] Reject an ambiguous target.
-- [ ] Reject an unauthorized write.
-- [ ] Change only the selected checkbox marker.
-- [ ] Verify the saved bytes before publishing completion.
-- [ ] Recalculate progress after a confirmed toggle.
-
-#### Compare bytes when checking and unchecking
-
-- [ ] Preserve Unicode text.
-- [ ] Preserve CRLF line endings.
-- [ ] Preserve links.
-- [ ] Preserve Markdown comments.
-- [ ] Leave duplicate tasks untouched outside the selected item.
+Deferred. [4.1](#41--read-only-access-to-one-markdown-roadmap) demonstrated a lost editor save. Keep file writes disabled.
 
 ### 5.4 — Interrupted operation recovery
 
-- [ ] Reconcile a pending write after restart.
-- [ ] Recover from a lost acknowledgment.
-- [ ] Offer an explicit recovery action.
-- [ ] Show the last confirmed status until reconciliation completes.
-- [ ] Simulate failure before file close.
-- [ ] Simulate failure after file close.
-- [ ] Simulate failure before database commit.
-- [ ] Simulate failure after database commit.
-- [ ] Replay the operation without toggling twice.
-- [ ] Verify replay cannot overwrite a newer document.
+Deferred with 5.3. Database rollback and safe retries remain required for 4.3 and 5.1.
 
 ### 7.1 — Integrated regression suite
 
-Verify the retained baseline and both new workflows under PRD §§12–15. Record local and hosted results separately.
+#### Ordinary boards
 
-#### Workflow coverage
+- [ ] Verify manual and template creation, editing, drag and drop and reload on an ordinary board.
+- [ ] Verify paste and file import both produce an independent editable copy.
 
-- [ ] Run the Vitest suites.
-- [ ] Run owner-scoped database integration tests.
-- [ ] Mock external AI services.
-- [ ] Mock search results.
-- [ ] Create a manual board in Playwright.
-- [ ] Create an AI-assisted board in Playwright.
-- [ ] Connect a Markdown roadmap in Playwright.
-- [ ] Verify edits survive reload.
-- [ ] Drag a card to a different list and check its saved position.
-- [ ] Answer a clarification question before generation.
-- [ ] Refine a generated board using natural language.
-- [ ] Complete the read-only workflow in Playwright without granting write permission.
-- [ ] Toggle a connected checklist item on a disposable file after 5.3 and 5.4 pass.
-- [ ] Retry a failed operation without duplicating data.
-- [ ] Run an explicit sync in the browser.
-- [ ] Check progress with filters applied.
+#### Connected workflow
+
+- [ ] Run the personal trial in Playwright with isolated data. Connect, open a card, edit the source externally, sync and reload with read access alone.
+- [ ] Verify progress, focus, comments and attachments survive sync, and that repeating the same sync changes nothing.
+
+#### Recovery and ownership
+
+- [ ] Run the Vitest suites and two-owner integration checks. Verify access denial, safe retries, rollback and recovery after lost file access.
+- [ ] Verify a failed sync, including a removal, preserves the last good board and the source bytes.
 
 #### Accessibility and layout
 
-- [ ] Complete the main workflows using only the keyboard.
-- [ ] Check focus after opening and closing dialogs.
-- [ ] Check accessible control labels.
-- [ ] Verify status changes are announced.
-- [ ] Check color contrast.
-- [ ] Test reduced motion.
-- [ ] Verify responsive layouts.
-- [ ] Resolve dialog title warnings.
-- [ ] Resolve dialog description warnings.
+- [ ] Check keyboard use, dialog focus, accessible names, status announcements, contrast, reduced motion and responsive layouts.
 
 ### 7.2 — Deployment and release review
 
-- [ ] Complete Google consent and the callback with a disposable Google account.
-- [ ] Verify production password recovery email delivery.
-- [ ] Pass frontend type checking.
-- [ ] Pass API type checking.
-- [ ] Pass the agreed lint checks.
-- [ ] Build the frontend from a clean checkout.
-- [ ] Build the API from a clean checkout.
-- [ ] Rehearse the migration on disposable data.
-- [ ] Verify rollback preserves existing data.
-- [ ] Test hosted streaming limits.
-- [ ] Verify hosted deployments cannot enable local files.
-- [ ] Run any approved live AI evaluation separately within its budget.
-- [ ] Link the release evidence to each [PRD §15 success criterion](PRD.md#15-version-1-success-criteria).
-- [ ] Update the technical decisions in [Architecture.md](Architecture.md).
-- [ ] Record unresolved failures before declaring completion.
+#### Local startup
+
+- [ ] Provide and document a single `pnpm dev:trellix` command that starts only the frontend and API from the same checkout with matching local origins.
+- [ ] Verify both health checks and open the Markdown preview from the configured local site. Confirm the intended database before saving anything.
+
+#### Build and data safety
+
+- [ ] Pass app and API type checks, agreed lint checks and clean builds. Record any unrelated baseline issues separately.
+- [ ] Rehearse the specific migration and rollback on disposable data. Verify existing boards and owner access survive.
+
+#### Deployment checks
+
+- [ ] Keep local and hosted results separate. Verify hosted deployments reject local file access, paste, import, connection and sync.
+- [ ] Reopen a locally saved board as its owner on the hosted app. Verify editing restrictions and deny access to a second owner.
+- [ ] Verify Google consent and callback with a disposable account and check production password recovery delivery.
+
+#### Personal trial
+
+- [ ] Record evidence against [PRD §15](PRD.md#15-version-1-success-criteria) and update [Architecture.md](Architecture.md). Keep unverified items open.
+- [ ] Use the workflow on a real project before selecting further enhancements.
 
 ## To Do Later
 
-These ideas remain outside Version 1. Exclude this section from active progress totals.
+Outside MVP 1. Exclude these tasks from active progress. Review them after personal use and get approval before starting any of them.
 
 ### Version 2 ideas from PRD §16
 
+- [ ] 3.1 — Finish the planner comparison, credentials, budget, runtime and tool checks using the existing experiments.
+- [ ] 3.2 — Verify AI creation, cancellation, retries, invalid output, authorization, usage limits and failure recovery with mocks after 3.3–3.6.
+- [ ] 3.3 — Add prompts and one round of optional clarification.
+- [ ] 3.4 — Evaluate development methodology and optional research with citations and privacy checks.
+- [ ] 3.5 — Validate generated boards, show progress and save them atomically.
+- [ ] 3.6 — Refine the generated board in the initial session without losing the previous version.
+- [ ] 4.3 — Consider custom source labels, worktree switching and duplicate detection beyond known files.
+- [ ] 5.1 — Compare revisions visually and resolve uncertain matches interactively.
+- [ ] 5.2 — Review removals, archive safely and restore returning records with their IDs, comments and attachments.
+- [ ] 5.3 — Prove safe conditional writes against external editors before allowing opt-in checkbox write-back. Preserve all unrelated bytes.
+- [ ] 5.4 — Recover interrupted writes and lost acknowledgments without overwriting newer content or toggling twice.
+- [ ] 6.2 — Filter completed phases, completed cards and partial work without changing totals.
+- [ ] 7.2 — Verify hosted streaming and approved live AI evaluations separately if planning resumes.
 - [ ] Generate board backgrounds with AI.
 - [ ] Generate card covers with AI.
 - [ ] Generate stickers with AI.
 - [ ] Keep a conversational assistant available on the board.
-- [ ] Monitor the filesystem automatically.
+- [ ] For unsupported roadmaps, offer AI assistance only after the standard parser reports a problem. Ask before sending content and let the owner review the proposed conversion before accepting it.
+- [ ] Let the owner switch between Kanban and hierarchical roadmap views of the same project without duplicating data.
+- [ ] MVP 2 — Have local NestJS monitor the authorized roadmap and run the same one-way sync automatically. Keep ambiguous changes pending for review.
 - [ ] Sync a connected roadmap when its board opens.
 - [ ] Support bidirectional roadmap structure edits.
 - [ ] Reorder connected content by drag and drop.
@@ -863,17 +804,23 @@ These ideas remain outside Version 1. Exclude this section from active progress 
 - [ ] Update progress from pull requests.
 - [ ] Integrate directly with Obsidian.
 - [ ] Add MCP integration.
+- [ ] Evaluate hybrid Markdown support for Version 2. Allow one-time paste and file imports into editable boards in the hosted app while keeping file connections and sync local.
 - [ ] Explore continuous local synchronization from a hosted deployment.
 - [ ] Use multiple specialized AI agents.
 - [ ] Add advanced project analytics.
 - [ ] Allow editing methodology settings.
 - [ ] Support multiple methodology profiles.
-- [ ] Generate a PRD automatically.
+- [ ] Draft a PRD from a brief and clarifying answers for owner review.
+- [ ] Turn an approved PRD into a proposed Roadmap.md and preview it through the same importer before accepting it.
 - [ ] Generate an architecture document automatically.
 - [ ] Export a board as a Markdown roadmap.
 
 ### Earlier ideas that need a separate scope decision
 
+- [ ] 0.7 — Investigate full-repository lint performance and address unrelated formatting and import cleanup.
+- [ ] 0.8 — Review [demo workspaces](Architecture.md#what-can-be-removed), consumers, deployments and [zone scripts](scripts/dev-zones.sh). Retire only approved groups and verify installation, builds, Storybook and tests.
+- [ ] 0.9 — Check imports, aliases, scripts and external consumers before removing unused shared packages. Rebuild and test retained applications.
+- [ ] 0.10 — Align remaining visible branding, template text and broader onboarding documentation.
 - [ ] 1.2 — Plan backward-compatible backfills if a future upgrade needs to populate existing rows.
 - [ ] 1.2 — Verify a fresh installation creates all tables and foreign keys from the checked-in migrations.
 

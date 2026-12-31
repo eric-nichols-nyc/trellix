@@ -2,6 +2,7 @@ import { z } from "zod";
 
 export const env = z
   .object({
+    TRELLIX_ROADMAP_TRIAL: z.enum(["0", "1"]).optional(),
     NEON_AUTH_BASE_URL: z
       .url({ protocol: /^https$/ })
       .refine((url) => url.endsWith("/auth")),

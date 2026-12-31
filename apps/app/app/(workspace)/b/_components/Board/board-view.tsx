@@ -19,6 +19,8 @@ export const BoardView = ({ board, boardKey }: BoardViewProps) => (
       boardId={board.id}
       boardKey={boardKey}
       boardName={board.name}
+      ownerId={board.userId}
+      roadmap={board.roadmap}
       starred={board.starred}
       workspaceId={board.workspaceId}
     />

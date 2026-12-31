@@ -7,6 +7,10 @@ import {
 } from "@nestjs/common";
 import type { CreateCardInput } from "@repo/schemas";
 import type { Express } from "express";
+import {
+  roadmapBoardRead,
+  roadmapItemRead,
+} from "../boards/roadmap-connection";
 import { randomShortLink } from "../common/short-link";
 // biome-ignore lint/style/useImportType: value import needed for PrismaService delegate types
 import { PrismaService } from "../prisma/prisma.service";
@@ -212,6 +216,7 @@ export class CardsService {
         list: true,
         board: {
           include: {
+            ...roadmapBoardRead(),
             lists: { where: { closed: false }, orderBy: { pos: "asc" } },
           },
         },
@@ -231,7 +236,7 @@ export class CardsService {
         },
         checklists: {
           orderBy: { pos: "asc" },
-          include: { items: { orderBy: { pos: "asc" } } },
+          include: { items: { ...roadmapItemRead(), orderBy: { pos: "asc" } } },
         },
         attachments: { orderBy: { pos: "asc" } },
         labels: true,

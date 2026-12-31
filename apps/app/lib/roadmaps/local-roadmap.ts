@@ -1,6 +1,6 @@
 import { isLocalRoadmapOrigin } from "./local-origin";
 
-type Selection = Pick<FileSystemFileHandle, "getFile" | "name"> & {
+type Selection = FileSystemFileHandle & {
   queryPermission?: (options: { mode: "read" }) => Promise<PermissionState>;
 };
 type PickerWindow = Window & {
@@ -24,8 +24,14 @@ export type Failure = {
 };
 type Snapshot = { status: "ready"; name: string; bytes: ArrayBuffer };
 export type ReadResult = Snapshot | Failure;
-type OpenResult = (Snapshot & { reread: () => Promise<ReadResult> }) | Failure;
+type OpenResult =
+  | (Snapshot & {
+      handle?: FileSystemFileHandle;
+      reread: () => Promise<ReadResult>;
+    })
+  | Failure;
 
+export const maxRoadmapBytes = 1024 * 1024;
 const markdownExtension = /\.(md|markdown)$/i;
 function localBrowser(origin: string | undefined): PickerWindow | undefined {
   if (
@@ -55,6 +61,24 @@ function failure(error: unknown): Failure {
   return { status: "unreadable" };
 }
 
+export async function readMarkdownFile(file: File): Promise<ReadResult> {
+  if (!markdownExtension.test(file.name)) {
+    return { status: "invalid-selection" };
+  }
+  if (file.size > maxRoadmapBytes) {
+    return { status: "too-large" };
+  }
+  try {
+    return {
+      status: "ready",
+      name: file.name,
+      bytes: await file.arrayBuffer(),
+    };
+  } catch (error) {
+    return failure(error);
+  }
+}
+
 async function read(selection: Selection): Promise<ReadResult> {
   try {
     if (
@@ -63,16 +87,7 @@ async function read(selection: Selection): Promise<ReadResult> {
     ) {
       return { status: "denied" };
     }
-    const file = await selection.getFile();
-    // Check each new snapshot before allocating the buffer.
-    if (file.size > 1024 * 1024) {
-      return { status: "too-large" };
-    }
-    return {
-      status: "ready",
-      name: file.name,
-      bytes: await file.arrayBuffer(),
-    };
+    return await readMarkdownFile(await selection.getFile());
   } catch (error) {
     return failure(error);
   }
@@ -116,7 +131,7 @@ export async function chooseLocalRoadmap(origin?: string): Promise<OpenResult> {
     return snapshot;
   }
 
-  // Keep the handle private. After loss of access require a new picker gesture.
+  // Only confirmed connections persist a handle. A preview keeps it in memory.
   let expired: Failure | undefined;
   async function reread(): Promise<ReadResult> {
     if (!localBrowser(origin)) {
@@ -131,5 +146,5 @@ export async function chooseLocalRoadmap(origin?: string): Promise<OpenResult> {
     }
     return expired ?? result;
   }
-  return { ...snapshot, reread };
+  return { ...snapshot, reread, handle: selection };
 }
