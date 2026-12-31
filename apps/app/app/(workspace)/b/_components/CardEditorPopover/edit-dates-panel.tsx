@@ -1,6 +1,5 @@
 "use client";
 
-import { useAuth } from "@repo/clerk/client";
 import { Button } from "@repo/design-system/components/ui/button";
 import { Calendar } from "@repo/design-system/components/ui/calendar";
 import {
@@ -16,6 +15,7 @@ import { X } from "lucide-react";
 import { type RefObject, useId, useRef, useState } from "react";
 import { useClickOutside } from "@/hooks/use-click-outside";
 import { updateCardClient } from "@/lib/api/cards/update-card-client";
+import { useAuth } from "@/lib/auth/client";
 import { toast } from "@/lib/toast";
 import { boardDetailQueryKey } from "@/queries/board-detail-query";
 

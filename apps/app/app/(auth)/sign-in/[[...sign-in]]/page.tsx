@@ -1,9 +1,5 @@
-import { SignIn } from "@repo/clerk/components/sign-in";
+import { AuthForm } from "../../auth-form";
 
-const SignInPage = () => (
-  <div className="flex min-h-screen items-center justify-center bg-white p-4">
-    <SignIn />
-  </div>
-);
-
-export default SignInPage;
+export default function SignInPage() {
+  return <AuthForm initial="login" />;
+}

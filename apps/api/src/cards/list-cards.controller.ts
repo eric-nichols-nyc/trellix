@@ -11,7 +11,7 @@ import {
   type ReorderListCardsInput,
   reorderListCardsSchema,
 } from "@repo/schemas";
-import { ClerkAuthGuard } from "../auth/clerk-auth.guard";
+import { AuthGuard } from "../auth/auth.guard";
 import { CurrentUser } from "../auth/current-user.decorator";
 import { ZodValidationPipe } from "../common/pipes/zod-validation.pipe";
 // biome-ignore lint/style/useImportType: Nest DI needs CardsService as a runtime constructor token
@@ -24,35 +24,32 @@ export class ListCardsController {
   constructor(private readonly cardsService: CardsService) {}
 
   @Get()
-  @UseGuards(ClerkAuthGuard)
-  findByList(
-    @Param("listId") listId: string,
-    @CurrentUser("sub") clerkUserId: string
-  ) {
-    return this.cardsService.findByListForUser(listId, clerkUserId);
+  @UseGuards(AuthGuard)
+  findByList(@Param("listId") listId: string, @CurrentUser() userId: string) {
+    return this.cardsService.findByListForUser(listId, userId);
   }
 
   @Post()
-  @UseGuards(ClerkAuthGuard)
+  @UseGuards(AuthGuard)
   create(
     @Param("listId") listId: string,
     @Body(new ZodValidationPipe(createCardSchema)) body: CreateCardInput,
-    @CurrentUser("sub") clerkUserId: string
+    @CurrentUser() userId: string
   ) {
-    return this.cardsService.createForUser(listId, clerkUserId, body);
+    return this.cardsService.createForUser(listId, userId, body);
   }
 
   @Patch("positions")
-  @UseGuards(ClerkAuthGuard)
+  @UseGuards(AuthGuard)
   reorder(
     @Param("listId") listId: string,
     @Body(new ZodValidationPipe(reorderListCardsSchema))
     body: ReorderListCardsInput,
-    @CurrentUser("sub") clerkUserId: string
+    @CurrentUser() userId: string
   ) {
     return this.cardsService.setListCardOrderForUser(
       listId,
-      clerkUserId,
+      userId,
       body.cardIds
     );
   }

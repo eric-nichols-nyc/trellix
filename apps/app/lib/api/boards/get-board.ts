@@ -1,9 +1,8 @@
-import { auth } from "@repo/clerk/server";
+import { getToken } from "@/lib/auth/server";
 
 import { BoardApiError } from "./board-api-error";
 
 export async function getBoard(boardKey: string): Promise<unknown> {
-  const { getToken } = await auth();
   const token = await getToken();
 
   if (!token) {

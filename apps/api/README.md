@@ -12,7 +12,7 @@ pnpm --filter api dev
 pnpm dev
 ```
 
-Requires a Postgres database. Set `DATABASE_URL` in `apps/api/.env`, then run `pnpm db:push` to apply the schema.
+Configure [the API environment](.env.example) and follow [Better Auth setup and migration](docs/better-auth.md). Confirm the Neon branch before any schema changes.
 
 ### Why some tables are missing in Neon
 
@@ -28,28 +28,15 @@ pnpm db:push
 
 That syncs the live database to `schema.prisma` (creates missing tables and columns). Use a **non-production** branch first if you are unsure. **`migrate reset`** alone will not add `Workspace` and friends until the migration history is brought in line with the schema (a larger cleanup / baseline task).
 
-If `db push` reports conflicts, paste the error—often it is a type rename or NOT NULL column that needs a one-off SQL backfill.
+If `db push` reports conflicts, stop and inspect the schema difference before proceeding. Keep connection strings and private data out of reports.
 
 **Demo data:** `pnpm db:seed` creates a synthetic user (`user_seed_local_demo`) plus workspace + **Seed board** graph. Use `pnpm db:seed -- --fresh` to wipe and recreate that synthetic user.
 
-**Your real Clerk user:** if you already have a row (e.g. from `GET /users/me`), attach the same demo board to that account:
-
-```bash
-SEED_CLERK_USER_ID=user_3AeBqoeILoFdovPUTlE0rvg1sYX pnpm db:seed
-```
-
-Optional: `SEED_WORKSPACE_ID=<uuid>` (defaults to your oldest workspace). `pnpm db:seed -- --fresh` with a real `SEED_CLERK_USER_ID` only removes boards named **Seed board** for that user—not the user itself.
+To seed an existing disposable user, set `SEED_USER_ID` to the **local UUID** from `GET /api/users/me` and run `pnpm --filter api db:seed` from the root. Optionally specify `SEED_WORKSPACE_ID`. Avoid destructive seed options.
 
 ### Postman / local testing
 
-Import **`postman/Trello-API.postman_collection.json`** into Postman or **HTTPie Desktop** (Import → Postman collection). Set collection variables: **`token`** (Clerk JWT), then **`workspaceId`**, **`boardId`**, **`listId`**, **`cardId`**, etc., from API responses.
-
-The older **`postman/Boards.postman_collection.json`** is outdated (e.g. `title` vs `name`); prefer **`Trello-API.postman_collection.json`**.
-
-**Auth:** Protected routes need a Clerk session JWT: `Authorization: Bearer <token>`.
-
-1. Create a JWT template (e.g. named `default`) in [Clerk Dashboard → JWT templates](https://dashboard.clerk.com/~/jwt-templates).
-2. Set `CLERK_SECRET_KEY` and `CLERK_USER_ID` (a real Clerk user id) in `.env`, then run `pnpm get-token` and copy the printed token.
+Import [the API collection](postman/Trello-API.postman_collection.json). Set `baseUrl` to the Nest origin plus `/api`. Use a short-lived Better Auth JWT from a signed-in test session for the private `token` variable. Keep it out of saved exports, logs and source control. Paths below are relative to `baseUrl`.
 
 **Handy flow:**
 
@@ -109,57 +96,7 @@ Collection variables: `baseUrl` (default `http://localhost:3000`), `boardId` (se
 
 ### User & default workspace provisioning
 
-Provisioning runs from **Clerk webhooks** (`POST /webhooks/clerk`), not from the JWT guard. Implementation: `src/webhooks/webhooks.controller.ts` → `ClerkWebhooksService.ensureUserAndDefaultWorkspace()` in `src/webhooks/webhooks.service.ts`.
-
-**User**
-
-- On **`user.created`**, **`user.updated`**, or **`session.created`** (with `data.user`), the API **upserts** a `User` row keyed by **`clerkUserId`** using the Clerk user payload (with optional Backend API enrichment when the webhook body has no email yet).
-
-**Workspace**
-
-- After the user row is settled, the handler checks whether **any** `Workspace` exists with **`ownerId`** equal to that user’s id.
-- If **none** → creates **one** default workspace named **`"My workspace"`** with that **`ownerId`**.
-
-**`ClerkAuthGuard`** only **verifies** the JWT and attaches claims to the request; it does **not** write to the database.
-
-Until the webhook has run for a given Clerk user, authenticated routes that expect a DB user may return **404** (“user not found”).
-
-### Clerk webhook (`POST /webhooks/clerk`)
-
-Set **`CLERK_WEBHOOK_SECRET`** or **`CLERK_WEBHOOK_SIGNING_SECRET`** to the **`whsec_...`** signing secret from Clerk → Webhooks → your endpoint.
-
-#### Local dev: expose the API with **ngrok**
-
-Clerk sends webhooks over the public internet, so **`localhost` is not reachable**. Use **[ngrok](https://ngrok.com/)** (or similar) to tunnel to your Nest process.
-
-1. Start the API (default port **`3000`**, or match **`PORT`** in `.env`).
-2. In another terminal, run:
-   ```bash
-   ngrok http 3000
-   ```
-   Use the same port your API listens on if it’s not `3000`.
-3. Copy the **HTTPS** forwarding URL from the ngrok output (e.g. `https://abc-123.ngrok-free.app`).
-4. In [Clerk → Webhooks](https://dashboard.clerk.com/~/webhooks), set the endpoint URL to:
-   ```text
-   https://<your-ngrok-host>/webhooks/clerk
-   ```
-5. Subscribe to the events you need (e.g. **`user.created`**) and save.
-
-**Notes**
-
-- Stopping ngrok (e.g. closing that terminal) ends the tunnel. On the **free** ngrok plan you usually get a **new** URL on the next run—update the Clerk endpoint when it changes. A **reserved domain** (paid) keeps the URL stable.
-- If ngrok shows an interstitial page in the browser, webhook **`POST`** requests from Clerk still typically reach your app; if anything fails, check ngrok’s **web interface** (e.g. `http://127.0.0.1:4040`) for request/response details.
-
-The handler **writes** rows only when it can resolve a **User** from the event:
-
-| Event | When it syncs |
-|--------------|----------------|
-| **`user.created`** / **`user.updated`** | Always (payload is the user). |
-| **`session.created`** | Only if **`data.user`** is present (sign-in). |
-
-If you use **Testing** in the Clerk Dashboard, choose **`user.created`** in the event dropdown (or another event that includes a user). A **200** response with **`"synced": false`** means verification succeeded but this event type didn’t include user data—nothing is written to the DB. Check the JSON response body or server logs.
-
----
+The [guard](src/auth/auth.guard.ts) resolves each verified session to a local owner through [UsersService](src/users/users.service.ts). The first request creates a user with one workspace. Existing email addresses require a separate linking step. All workspace routes are owner-scoped. `DELETE /api/users/me` permanently removes the managed identity and local data together. Use only disposable test accounts. See [Better Auth rollout](docs/better-auth.md).
 
 ## How NestJS works in this app
 
@@ -186,7 +123,7 @@ Example: `BoardsController` has `constructor(private readonly boardsService: Boa
 | `src/comments/` | `CommentsModule`, **`cards/:cardId/comments`** + **`/comments/:id`**. |
 | `src/checklists/` | `ChecklistsModule`, card checklists, **`/checklists`**, **`checklist-items`**. |
 | `src/workspaces/` | `WorkspacesModule`. |
-| `src/webhooks/` | Clerk webhook handler. |
+| `src/auth/` | Bearer verification and local owner resolution. |
 | `src/common/pipes/` | Shared pipes (e.g. `ZodValidationPipe`). |
 
 Routes are defined in controllers: base path from `@Controller(...)`, method and path from `@Get()`, `@Post()`, `@Patch()`, `@Delete()`, etc.

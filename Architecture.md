@@ -6,24 +6,24 @@
 
 This audit covers the [Version 1 PRD](PRD.md) on `codex/update-trellix-prd`, based on `0bd3bc1`. [AGENTS.md](AGENTS.md) governs the workflow, the PRD sets product scope, this file records technical findings and recommendations, and [Roadmap.md](Roadmap.md) records progress. Current behavior comes from the checked-out source and the checks below. Other worktrees and unmerged branches are outside this baseline.
 
-**Decision for review.** Keep the existing Next.js, NestJS and Neon stack. Close the workspace ownership gap first. Preserve checklist identity before either new creation path. Prove safe local checkbox writes on disposable documents before enabling them on real files. The two new workflows share board persistence but have different rules about who can edit what.
+**Decision for review.** Keep the existing Next.js, NestJS and Neon stack. Keep the workspace ownership checks in place. Preserve checklist identity before either new creation path. Prove safe local checkbox writes on disposable documents before enabling them on real files. The two new workflows share board persistence but have different rules about who can edit what.
 
 ## Current system
 
 The [web manifest](apps/app/package.json) pins Next.js 16.0.10 and React 19.2.1. The [API manifest](apps/api/package.json) uses NestJS 11 and Prisma 7.1.0. The [root manifest](package.json) selects Node 24.x and pnpm 10.24.0.
 
-Trellix runs a Next.js application and a separate NestJS REST API. Both the Next.js server and the browser call Nest. PostgreSQL holds the project data. Clerk manages identities and sessions. Cloudinary stores uploaded files.
+Trellix runs a Next.js application and a separate NestJS REST API. Both the Next.js server and the browser call Nest. PostgreSQL holds the project data. Neon-managed Better Auth handles identities and sessions. Cloudinary stores uploaded files.
 
 ## Runtime boundaries
 
 ```mermaid
 flowchart LR
     Browser[Browser] -->|Pages and navigation| Next[Next.js]
-    Browser -->|Session| Clerk[Clerk]
+    Next -->|Session and sign-in| Auth[Neon Auth]
     Next -->|Server reads with session token| API[NestJS API]
     Browser -->|Refetches and writes with session token| API
-    Clerk -->|Signed webhooks| API
-    Next -->|Account deletion| Clerk
+    API -->|Signing keys| Auth
+    Auth -->|Managed identity tables| DB
     API -->|Prisma and pg| DB[(PostgreSQL)]
     API -->|File uploads| Media[Cloudinary]
 ```
@@ -33,19 +33,19 @@ flowchart LR
 | Web application | [App Router](apps/app/app), [route protection](apps/app/proxy.ts), [REST clients](apps/app/lib/api) and [TanStack Query hooks](apps/app/queries). Browser components handle input, dragging, drafts and immediate feedback. |
 | REST API | [Bootstrap](apps/api/src/main.ts) configures Express, validation, error handling and the `/api` prefix. [Feature modules](apps/api/src/app.module.ts) group controllers and services. Local listening and the Vercel handler share initialization. |
 | Persistence | The API's [Prisma schema](apps/api/prisma/schema.prisma) defines the product data. [PrismaService](apps/api/src/prisma/prisma.service.ts) uses the PostgreSQL adapter and a connection pool. The local API points to Neon. |
-| Shared code | [Clerk wrappers](packages/clerk), [UI primitives](packages/design-system), [shared request schemas](packages/schemas/src) and [card positioning](packages/card-positioning/src) are pnpm workspace packages. The [Turbo configuration](turbo.json) defines task dependencies. |
+| Shared code | [UI primitives](packages/design-system), [shared request schemas](packages/schemas/src) and [card positioning](packages/card-positioning/src) are pnpm workspace packages. The [Turbo configuration](turbo.json) defines task dependencies. |
 
 Server loaders use `API_URL`. Browser helpers use `NEXT_PUBLIC_API_URL`. Each points at the Nest origin. The Next.js [backend health route](apps/app/app/api/backend-health/route.ts) calls Nest's `GET /api/health`. A successful probe confirms server reachability. It does not exercise browser connectivity, authenticated operations or a database query.
 
 ## Identity, provisioning and access
 
-1. [Next.js proxy](apps/app/proxy.ts) leaves the landing page, sign-in, sign-up and the health probe public. It redirects signed-in visitors from the landing page to `/w`.
-2. Clerk delivers signed events to [the webhook controller](apps/api/src/webhooks/webhooks.controller.ts). The [sync service](apps/api/src/webhooks/webhooks.service.ts) upserts the local user by `clerkUserId` and creates a workspace if the user owns none. Session verification and webhook delivery can finish in either order.
-3. The [workspace layout](apps/app/app/%28workspace%29/layout.tsx) loads `GET /api/workspaces/mine`. A 404 or empty result shows the provisioning screen. Other failures show an error variant. Once ready, the shell provides workspace summaries, board summaries and user initials.
-4. On protected endpoints, [ClerkAuthGuard](apps/api/src/auth/clerk-auth.guard.ts) verifies the session through the auth service. Board operations resolve the subject to a local user ID. Cards and their descendants can be scoped through the owning board's user.
-5. [Account deletion in Next.js](apps/app/app/api/account/route.ts) removes the Clerk identity. The `user.deleted` webhook handles local deletion. Nest's separate `DELETE /api/users/me` acts on the database record directly.
+1. [Next.js middleware](apps/app/proxy.ts) protects workspace routes. [Auth handlers](apps/app/app/api/auth/%5B...path%5D/route.ts) expose the managed service on the frontend origin. [Browser and server helpers](apps/app/lib/auth) obtain short-lived JWTs from the same session. Both call Nest with a bearer token.
+2. [AuthGuard](apps/api/src/auth/auth.guard.ts) verifies the configured branch’s signature, issuer, audience, expiry, subject and role. [UsersService](apps/api/src/users/users.service.ts) checks the live verified, unbanned identity and resolves its unique `User.authUserId` mapping. The first request locks that identity row and creates the local user and default workspace in one transaction.
+3. Ownership stays on `User.id`. An existing email blocks automatic provisioning. The [workspace shell](apps/app/app/%28workspace%29/layout.tsx) offers a one-time link on HTTP 409. Linking requires both sessions and matching email. The [migration guide](apps/api/docs/better-auth.md) describes rollback and removal of the legacy proof.
+4. The [workspace controller](apps/api/src/workspaces/workspaces.controller.ts) protects every operation. The collection includes the owner’s workspaces and boards. `/mine` supplies lightweight summaries. Detail supports an ID or short link. Writes and deletes use IDs. All enforce the owner in the service. Missing credentials return 401 and foreign workspace IDs return 404. Board creation checks the destination owner.
+5. [Account deletion](apps/app/app/api/account/route.ts) calls Nest. The managed identity, its sessions and the local user with dependent records are deleted in a single database transaction. There is no Clerk webhook receiver.
 
-**Current access gap.** The global Nest guard provides rate limiting. The [workspace controller](apps/api/src/workspaces/workspaces.controller.ts) omits the Clerk guard on the general collection read, individual read and delete. The corresponding [service methods](apps/api/src/workspaces/workspaces.service.ts) lack an owner predicate. The disabled workspace delete button offers no API protection. Owner isolation in [PRD §13](PRD.md) remains an open requirement.
+**Tradeoff.** This avoids a second auth server and asynchronous webhook provisioning. It couples account resolution, locking and deletion to Neon’s managed schema and permissions. Recheck those operations on each target branch. A signed JWT can remain valid after browser sign-out until expiry. Deleted or banned identities fail the live check.
 
 ## Data model and response shapes
 
@@ -85,11 +85,11 @@ This explains why a successful PATCH can coexist with stale UI. Inspect the requ
 
 ## Current API contracts
 
-Paths below are relative to `/api` on Nest. The Next.js health and account endpoints have their own origin. These are source findings. No authenticated writes were made.
+Paths below are relative to `/api` on Nest. Next.js serves health, auth and account routes on the frontend origin. The original API audit used source inspection. Roadmap 1.4 records subsequent tests on isolated data.
 
 | Resource | Existing contract | Consequence |
 | --- | --- | --- |
-| [Workspaces](apps/api/src/workspaces/workspaces.controller.ts) | `GET /workspaces/mine`, create and owner-scoped PATCH resolve a local user. The other three routes need the access review above. | Server and browser callers must receive the same ownership checks. |
+| [Workspaces](apps/api/src/workspaces/workspaces.controller.ts) | All six routes require the authenticated owner. The collection includes boards and `/mine` returns summaries. | Both server and browser requests enforce the same ownership checks. |
 | [Boards](apps/api/src/boards/boards.controller.ts) | `GET /board-templates` returns summaries. `POST /boards` accepts a name, workspace and optional template ID or background fields. GET accepts short link or ID. PATCH and DELETE expect the primary ID. | [Browser validation](apps/app/lib/api/boards/create-board-client.ts) sends a parsed union. Creation on Nest uses both a [DTO](apps/api/src/boards/dto/create-board.dto.ts) and [local schema](apps/api/src/boards/schemas/create-board.schema.ts). [PATCH mapping](apps/api/src/boards/dto/update-board-dto-to-prisma.ts) returns scalars that the client merges into detail. |
 | [Lists](apps/api/src/lists) and [cards](apps/api/src/cards) | GET and POST under `/boards/:id/lists` or `/lists/:id/cards`. Individual resources support GET, PATCH and DELETE. `PATCH /lists/:id/cards/positions` takes `{cardIds}`. | Card lookup supports either key. Card PATCH can move within one board. Bulk positions expect existing list members. |
 | [Checklists](apps/api/src/checklists) | GET and POST under `/cards/:id/checklists` and `/checklists/:id/items`. GET, PATCH and DELETE at `/checklists/:id` and `/checklist-items/:id`. | These nested collections use primary IDs. [Item PATCH](apps/api/src/checklists/dto/update-check-item.dto.ts) accepts name, position and completion. A connected board needs stricter rules. |
@@ -103,7 +103,7 @@ The global validation pipe rejects extra DTO fields. [The Zod pipe](apps/api/src
 
 | Area | Finding and evidence |
 | --- | --- |
-| Authentication and ownership | **Implemented, with a confirmed coverage gap.** Clerk credentials and webhook configuration are present locally. Sign-up, sign-out, webhook replay, account removal and cross-owner isolation remain unverified. [Provisioning](apps/api/src/webhooks/webhooks.service.ts) checks for a workspace then creates one in separate operations. Concurrent delivery needs a test. |
+| Authentication and ownership | **Implemented and tested locally.** [Provisioning](apps/api/src/users/users.service.ts) locks the managed identity before creating a user and workspace. Two-owner tests covered denied reads, writes and deletion. Hosted verification and the live identity transfer remain open in [Roadmap 1.4](Roadmap.md#14--switch-from-clerk-to-better-auth). |
 | Workspace and board management | **Implemented.** Dashboard profile edits, search, stars, manual creation, templates and closing exist. The [shell](apps/app/app/%28workspace%29/layout.tsx) passes the first workspace to the header while the [dashboard](apps/app/app/%28workspace%29/w/_components/workspace-dashboard/workspace-boards-dashboard.tsx) uses the selected one. Fetch errors can look like an empty grid. Verify creation from a second workspace. |
 | Lists, cards and ordering | **Implemented, partial verification.** Tests cover quick add, click handling, optimistic creation and selected position calculations. [Reordering](apps/api/src/cards/cards.service.ts) checks length and membership, but a repeated member can replace another. The [shared schema](packages/schemas/src/card/reorder-list-cards.schema.ts) does not require unique IDs. Cross-list rebalancing needs an atomic membership and position update. |
 | Completion and archive | **Partial.** Board summaries exclude closed boards. [List archive](apps/app/app/%28workspace%29/b/_components/ListHeader/archive-list-button.tsx) sets `closed`. The drag hook filters closed lists but includes closed cards, and its fingerprint omits both closed flags. A close-only change may leave a stale view. The [card menu](apps/app/app/%28workspace%29/b/_components/CardEditorPopover/card-editor-popover.tsx) offers deletion. There is no complete archive and restore workflow. |
@@ -111,19 +111,19 @@ The global validation pipe rejects extra DTO fields. [The Zod pipe](apps/api/src
 | Descriptions, comments, attachments, covers and dates | **Implemented, end-to-end unverified.** Rich text is rendered as HTML by [description](apps/app/app/%28workspace%29/c/_components/CardBackDescription/card-back-description.tsx) and [comment](apps/app/app/%28workspace%29/c/_components/Comments/card-back-comments.tsx) views. Establish a safe rendering policy before displaying imported or generated text. Attachment edit and removal are incomplete. |
 | Labels, assignees and appearance | **Partial.** Relations exist. [Quick add](apps/app/app/%28workspace%29/c/_components/CardBackQuickAdd/card-back-quickadd.tsx) does not provide full management. Verify allowed assignees and narrow exposed relation fields. Background selection works at creation in source. [Change background](apps/app/app/%28workspace%29/b/_components/BoardMenuPopover/change-background-menu-button.tsx) has no action. |
 | Assisted creation and connected boards | **Missing.** No active generation endpoint, methodology reader, refinement session, roadmap parser, connection model, sync protocol or board-wide roadmap progress. [The example AI package](packages/ai/lib/models.ts) configures a Vercel AI SDK provider. Neither product workspace declares it or the OpenAI Agents SDK. |
-| Product polish | **Debt.** The root README still introduces next-forge. The [landing page](apps/app/app/%28marketing%29/page.tsx) renders Header twice. [The wordmark](apps/app/app/%28marketing%29/_components/brand-wordmark.tsx) defaults to Trellnode. Separate copy cleanup from renaming internal symbols. |
+| Product polish | **Debt.** The root README still introduces next-forge. [The wordmark](apps/app/app/%28marketing%29/_components/brand-wordmark.tsx) defaults to Trellnode. Separate copy cleanup from renaming internal symbols. |
 
 ## Baseline and modernization
 
 ### Database and hosting
 
-The local API connection hostname matches Neon. [Prisma configuration](apps/api/prisma.config.ts) and the runtime pool both consume `DATABASE_URL`. No provider migration is warranted. This establishes the local target only. No database contents, production settings or deployed endpoints were inspected. [The database notes](apps/api/README.md) describe the migration gap.
+The local API connection hostname matches Neon. [Prisma configuration](apps/api/prisma.config.ts) and the runtime pool both consume `DATABASE_URL`. No provider migration is warranted. This establishes the local target only. The original audit did not inspect database contents, production settings or deployed endpoints. The subsequent migration rehearsal used an isolated branch. [The database notes](apps/api/README.md) describe the migration gap.
 
-Seven [migration files](apps/api/prisma/migrations) create only User, Board, List, Card and Attachment. The initial board uses `ownerId`. Current Prisma uses `userId` and `workspaceId` and also expects Workspace, Label, Comment, Checklist, CheckItem and relationships. A valid schema and generated client cannot prove a clean migration replay. Before adding models, compare history, an empty disposable database and an authorized copy of an existing installation. Plan a backward-compatible baseline, backfills and rollback. Verify row counts, ownership and relations before switching reads. Keep production data out of this exercise.
+The [migration files](apps/api/prisma/migrations) create only User, Board, List, Card and Attachment. The identity migration adds a unique nullable auth UUID and makes the legacy ID optional. The initial board uses `ownerId`. Current Prisma uses `userId` and `workspaceId` and also expects Workspace, Label, Comment, Checklist, CheckItem and relationships. A valid schema and generated client cannot prove a clean migration replay. Before adding models, compare history, an empty disposable database and an authorized copy of an existing installation. Plan a backward-compatible baseline, backfills and rollback. Verify row counts, ownership and relations before switching reads. Keep production data out of this exercise.
 
 The [Nest entry point](apps/api/src/main.ts) shares initialization between a local listener and a Vercel handler. [Nest packaging](apps/api/nest-cli.json) copies template JSON. The [Next configuration](apps/app/next.config.ts) transpiles workspace packages. [Storybook's Vercel file](apps/storybook/vercel.json) governs Storybook. No product deployment pipeline was established from the checkout. Check host-specific origins, auth redirects, forwarded headers, CORS, pooled connection limits, function duration and stream buffering in staging. Local builds do not establish deployed behavior.
 
-[Frontend env examples](apps/app/.env.example) omit the server `API_URL` assignment. [Clerk validation](packages/clerk/keys.ts) expects four redirect paths. [API validation](apps/api/src/config/env.validation.ts) requires storage credentials even for startup. Separate local, test and hosted secrets. Document variable names only. The current proxy and header use Clerk. Earlier roadmap 1.4 proposes Better Auth. PRD §13 preserves the sign-in experience. Keep Clerk for the baseline and evaluate any cutover separately with identity mapping, rollback and owner-isolation evidence.
+[Frontend configuration](apps/app/.env.example) requires both API origins, the Neon Auth URL and a private cookie secret. [API validation](apps/api/src/config/env.validation.ts) requires the same auth endpoint, its branch database, the frontend origin and storage credentials. Keep preview and production secrets separate. Follow the [migration guide](apps/api/docs/better-auth.md) for identity linking and rollback.
 
 ### What can be removed
 
@@ -131,10 +131,10 @@ The [workspace globs](pnpm-workspace.yaml), root [scripts](package.json), manife
 
 | Classification | Evidence and minimum action |
 | --- | --- |
-| Keep for the product | `app` depends on `card-positioning`, `clerk`, `design-system`, `schemas` and `typescript-config`. The API needs `schemas` and the TS config. Positioning also uses schemas. The design system brings in Clerk and observability. Preserve all six shared packages. Schemas export compiled files. |
+| Keep for the product | `app` depends on `card-positioning`, `design-system`, `schemas` and `typescript-config`. The API needs `schemas` and the TS config. Positioning also uses schemas. The design system brings in observability. Preserve all five shared packages. Schemas export compiled files. |
 | Keep for development | Storybook consumes the design system. Keep stories and public assets. Confirm publishing and regeneration before untracking static output. Apply the same caution to the API's generated Prisma client. |
 | Candidate demo workspaces | No product imports found for `apps/performance-workshop`, `testing-lab`, `with-arcjet`, `with-optimization`, `with-seo` (package `with-jwt`) or `with-sse`. Five consume the design system. [Zone scripts](scripts/dev-zones.sh) still name Arcjet and optimization plus absent targets. Check Cursor guidance, independent deployments and training use before pruning. |
-| Candidate template packages | Outside the product dependency tree are `ai`, `analytics`, `feature-flags`, `internationalization`, `next-config`, `notifications`, `prisma-neon`, `rate-limit`, `security`, `seo`, `storage` and `webhooks`. Feature flags consume analytics, Clerk and the design system. Webhooks consume Clerk. Decide the AI SDK first. Verify aliases, tooling, owners and external consumers before removing any package. |
+| Candidate template packages | Outside the product dependency tree are `ai`, `analytics`, `clerk`, `feature-flags`, `internationalization`, `next-config`, `notifications`, `prisma-neon`, `rate-limit`, `security`, `seo`, `storage` and `webhooks`. Feature flags consume analytics, Clerk and the design system. Webhooks consume Clerk. Decide the AI SDK first. Verify aliases, tooling, owners and external consumers before removing any package. |
 | Stale tooling | Root `migrate` targets absent `packages/database`. Use API-local Prisma commands. Review template initialization scripts, obsolete zone filters and branding independently. Keep [seed data](apps/app/public/test-data/board-detail.sample.json) referenced by [the import script](apps/api/scripts/seed-board-from-json.ts). |
 
 For each approved removal, isolate one dependency group, update scripts, workspace references and lockfile together, then check a fresh frozen install, affected type checks, tests, product builds and retained Storybook. Defer unrelated upgrades. No audit evidence requires a new framework or a new database.
@@ -285,13 +285,13 @@ Count each active mapped item once. Exclude archived ancestors and deferred work
 
 - **Vitest.** Extend [frontend tests](apps/app/vitest.config.ts) and [API specs](apps/api/vitest.config.ts). Cover grouped checklist identity, normalized counts, draft rollback, formatting-preserving byte edits, fences, duplicate tasks, reordered headings, parser warnings and pure reconciliation. Mock time, storage, provider output, clarification, citations, search errors, budgets and cancellation.
 - **Integration.** Use isolated PostgreSQL fixtures with two owners and the actual Nest guard, pipes and filter. Exercise all allowed and denied operations, failed child inserts, repeated requests and stale revisions. Inject failures before and after file close, DB commit and acknowledgment. Verify exact resulting bytes, identity, totals and metadata after retry.
-- **Playwright.** Repair the public smoke test first. Then cover session recovery, keyboard navigation, manual and template creation, board edits, drag and reload, connection preview, permissions, explicit sync, filtering, direct card URLs, AI creation and refinement. Include hosted denial, accessible status announcements, small screens and reduced motion. Keep provider calls mocked.
+- **Playwright.** Keep the public smoke test and cover session recovery, keyboard navigation, manual and template creation, board edits, drag and reload, connection preview, permissions, explicit sync, filtering, direct card URLs, AI creation and refinement. Include hosted denial, accessible status announcements, small screens and reduced motion. Keep provider calls mocked.
 - **Release.** Require the PRD §15 workflows and measured checks to pass before marking Version 1 complete. Rehearse migration and recovery on disposable data. Verify the actual hosted origins, client/server auth, disabled local operations and stream behavior separately.
 
 ## Decisions for the owner
 
 1. Confirm supported local browsers, storage of mapped project content in Neon and the fallback when safe external-editor coordination cannot be demonstrated. Recommend read-only access in unsupported environments.
-2. Confirm whether to keep the proposed Better Auth transition in this release. Owner protection can proceed independently with Clerk.
+2. Schedule the production switch only after verifying hosted previews, the live account link and the rollback plan.
 3. Set an initial AI spend ceiling and clarify whether prompt-derived public search is permitted by default. Keep research off until configured.
 4. Identify independently deployed examples or teaching material to preserve before approving removals.
 

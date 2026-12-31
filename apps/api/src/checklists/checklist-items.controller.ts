@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Param, Post, UseGuards } from "@nestjs/common";
-import { ClerkAuthGuard } from "../auth/clerk-auth.guard";
+import { AuthGuard } from "../auth/auth.guard";
 import { CurrentUser } from "../auth/current-user.decorator";
 import { ZodValidationPipe } from "../common/pipes/zod-validation.pipe";
 // biome-ignore lint/style/useImportType: Nest DI needs CheckItemsService as a runtime constructor token
@@ -12,25 +12,22 @@ export class ChecklistItemsController {
   constructor(private readonly checkItemsService: CheckItemsService) {}
 
   @Get()
-  @UseGuards(ClerkAuthGuard)
+  @UseGuards(AuthGuard)
   findByChecklist(
     @Param("checklistId") checklistId: string,
-    @CurrentUser("sub") clerkUserId: string
+    @CurrentUser() userId: string
   ) {
-    return this.checkItemsService.findByChecklistForUser(
-      checklistId,
-      clerkUserId
-    );
+    return this.checkItemsService.findByChecklistForUser(checklistId, userId);
   }
 
   @Post()
-  @UseGuards(ClerkAuthGuard)
+  @UseGuards(AuthGuard)
   create(
     @Param("checklistId") checklistId: string,
     @Body(new ZodValidationPipe(createCheckItemSchema))
     body: CreateCheckItemInput,
-    @CurrentUser("sub") clerkUserId: string
+    @CurrentUser() userId: string
   ) {
-    return this.checkItemsService.createForUser(checklistId, clerkUserId, body);
+    return this.checkItemsService.createForUser(checklistId, userId, body);
   }
 }

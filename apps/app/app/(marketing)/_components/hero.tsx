@@ -1,9 +1,9 @@
 "use client";
 
-import { SignUpButton } from "@repo/clerk/client";
 import { Button } from "@repo/design-system/components/ui/button";
 import { cn } from "@repo/design-system/lib/utils";
 import { ArrowRight } from "lucide-react";
+import Link from "next/link";
 import type { ReactNode } from "react";
 
 function Column({
@@ -90,12 +90,12 @@ export function Hero() {
               workflow.
             </p>
             <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:items-center">
-              <SignUpButton mode="redirect">
-                <Button className="gap-2" size="lg">
+              <Button asChild className="gap-2" size="lg">
+                <Link href="/sign-up">
                   Start for free
                   <ArrowRight className="h-4 w-4" />
-                </Button>
-              </SignUpButton>
+                </Link>
+              </Button>
               <Button size="lg" type="button" variant="outline">
                 Watch demo
               </Button>

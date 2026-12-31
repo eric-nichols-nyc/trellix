@@ -7,7 +7,7 @@ import {
   Patch,
   UseGuards,
 } from "@nestjs/common";
-import { ClerkAuthGuard } from "../auth/clerk-auth.guard";
+import { AuthGuard } from "../auth/auth.guard";
 import { CurrentUser } from "../auth/current-user.decorator";
 // biome-ignore lint/style/useImportType: Nest DI needs ChecklistsService as a runtime constructor token
 import { ChecklistsService } from "./checklists.service";
@@ -19,24 +19,24 @@ export class ChecklistsController {
   constructor(private readonly checklistsService: ChecklistsService) {}
 
   @Get(":id")
-  @UseGuards(ClerkAuthGuard)
-  findOne(@Param("id") id: string, @CurrentUser("sub") clerkUserId: string) {
-    return this.checklistsService.findOneForUser(id, clerkUserId);
+  @UseGuards(AuthGuard)
+  findOne(@Param("id") id: string, @CurrentUser() userId: string) {
+    return this.checklistsService.findOneForUser(id, userId);
   }
 
   @Patch(":id")
-  @UseGuards(ClerkAuthGuard)
+  @UseGuards(AuthGuard)
   update(
     @Param("id") id: string,
     @Body() body: UpdateChecklistDto,
-    @CurrentUser("sub") clerkUserId: string
+    @CurrentUser() userId: string
   ) {
-    return this.checklistsService.updateForUser(id, clerkUserId, body);
+    return this.checklistsService.updateForUser(id, userId, body);
   }
 
   @Delete(":id")
-  @UseGuards(ClerkAuthGuard)
-  remove(@Param("id") id: string, @CurrentUser("sub") clerkUserId: string) {
-    return this.checklistsService.removeForUser(id, clerkUserId);
+  @UseGuards(AuthGuard)
+  remove(@Param("id") id: string, @CurrentUser() userId: string) {
+    return this.checklistsService.removeForUser(id, userId);
   }
 }

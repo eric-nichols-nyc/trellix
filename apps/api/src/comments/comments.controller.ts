@@ -7,7 +7,7 @@ import {
   Patch,
   UseGuards,
 } from "@nestjs/common";
-import { ClerkAuthGuard } from "../auth/clerk-auth.guard";
+import { AuthGuard } from "../auth/auth.guard";
 import { CurrentUser } from "../auth/current-user.decorator";
 // biome-ignore lint/style/useImportType: Nest DI needs CommentsService as a runtime constructor token
 import { CommentsService } from "./comments.service";
@@ -19,24 +19,24 @@ export class CommentsController {
   constructor(private readonly commentsService: CommentsService) {}
 
   @Get(":id")
-  @UseGuards(ClerkAuthGuard)
-  findOne(@Param("id") id: string, @CurrentUser("sub") clerkUserId: string) {
-    return this.commentsService.findOneForUser(id, clerkUserId);
+  @UseGuards(AuthGuard)
+  findOne(@Param("id") id: string, @CurrentUser() userId: string) {
+    return this.commentsService.findOneForUser(id, userId);
   }
 
   @Patch(":id")
-  @UseGuards(ClerkAuthGuard)
+  @UseGuards(AuthGuard)
   update(
     @Param("id") id: string,
     @Body() body: UpdateCommentDto,
-    @CurrentUser("sub") clerkUserId: string
+    @CurrentUser() userId: string
   ) {
-    return this.commentsService.updateForUser(id, clerkUserId, body);
+    return this.commentsService.updateForUser(id, userId, body);
   }
 
   @Delete(":id")
-  @UseGuards(ClerkAuthGuard)
-  remove(@Param("id") id: string, @CurrentUser("sub") clerkUserId: string) {
-    return this.commentsService.removeForUser(id, clerkUserId);
+  @UseGuards(AuthGuard)
+  remove(@Param("id") id: string, @CurrentUser() userId: string) {
+    return this.commentsService.removeForUser(id, userId);
   }
 }

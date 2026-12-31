@@ -1,11 +1,10 @@
 "use client";
 
 import type { MoveCardPatchInput } from "@repo/schemas";
-import { useAuth } from "@repo/clerk/client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-
 import { patchCardClient } from "@/lib/api/cards/patch-card-client";
 import { reorderListCardsClient } from "@/lib/api/cards/reorder-list-cards-client";
+import { useAuth } from "@/lib/auth/client";
 import type { BoardDetail } from "@/types/board-detail";
 
 import { boardDetailQueryKey } from "./board-detail-query";

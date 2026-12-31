@@ -1,11 +1,11 @@
 {
   "info": {
     "name": "Trello API (Nest)",
-    "description": "Postman Collection v2.1 — import into **HTTPie Desktop** via File → Import (or drag JSON). Set `token` (Clerk JWT) and ids from responses.",
+    "description": "Postman Collection v2.1 — import into **HTTPie Desktop** via File → Import (or drag JSON). Set `token` (temporary Better Auth JWT) and ids from responses.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:3000/api" },
+    { "key": "baseUrl", "value": "http://localhost:3001/api" },
     { "key": "token", "value": "" },
     { "key": "workspaceId", "value": "" },
     { "key": "boardId", "value": "" },
@@ -90,7 +90,7 @@
           "name": "GET workspaces",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
             "url": "{{baseUrl}}/workspaces"
           }
         },
@@ -98,7 +98,7 @@
           "name": "GET workspace by id or shortLink",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
             "url": "{{baseUrl}}/workspaces/{{workspaceId}}"
           }
         },
@@ -149,7 +149,7 @@
           "name": "GET boards",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
             "url": "{{baseUrl}}/boards"
           }
         },
@@ -157,7 +157,7 @@
           "name": "GET board by id",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
             "url": "{{baseUrl}}/boards/{{boardId}}"
           }
         },
@@ -481,21 +481,6 @@
             "method": "DELETE",
             "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
             "url": "{{baseUrl}}/checklist-items/{{checkItemId}}"
-          }
-        }
-      ]
-    },
-    {
-      "name": "Webhooks",
-      "item": [
-        {
-          "name": "POST webhooks/clerk (signed by Clerk — not Bearer)",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{}" },
-            "url": "{{baseUrl}}/webhooks/clerk",
-            "description": "Use real Svix/Clerk headers + body from dashboard tests; empty body will fail verification."
           }
         }
       ]

@@ -34,7 +34,7 @@ function parseUploadImageResult(raw: unknown): UploadImageResult {
   return { secureUrl, publicId, width, height, format };
 }
 
-/** POST multipart `file` to `/api/uploads/image`; requires Clerk bearer token. */
+/** POST multipart `file` to `/api/uploads/image`; requires a bearer token. */
 export async function postUploadImageClient(
   file: File,
   token: string,

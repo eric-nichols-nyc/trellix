@@ -18,7 +18,8 @@ enum BoardBackgroundBrightness {
 
 model User {
   id                  String       @id @default(uuid())
-  clerkUserId         String       @unique
+  clerkUserId         String?      @unique
+  authUserId          String?      @unique @db.Uuid
   email               String       @unique
   firstName           String?
   lastName            String?

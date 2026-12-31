@@ -1,4 +1,4 @@
-/** Browser-visible Nest origin; pair with `Authorization: Bearer` from Clerk `getToken()`. */
+/** Browser-visible Nest origin; pair with `Authorization: Bearer` from `getToken()`. */
 export function nestPublicBaseUrl(): string {
   const raw = process.env.NEXT_PUBLIC_API_URL;
   if (!raw?.trim()) {

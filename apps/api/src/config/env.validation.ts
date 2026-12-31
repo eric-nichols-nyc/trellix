@@ -1,5 +1,9 @@
 import { z } from "zod";
 
+const SECRET_PLACEHOLDER = /<your_|your_api_secret/i;
+const KEY_PLACEHOLDER = /<your_|your_api_key/i;
+const URL_PLACEHOLDER = /<your_|your_api_key|your_api_secret/i;
+
 /**
  * Validates env at boot so missing production variables fail fast with a clear message.
  * Keep keys in sync with `.env.example` when you add new configuration.
@@ -7,26 +11,42 @@ import { z } from "zod";
 const envSchema = z
   .object({
     NODE_ENV: z.string().optional(),
+    NEON_AUTH_BASE_URL: z
+      .url({ protocol: /^https$/ })
+      .refine((url) => url.endsWith("/auth")),
+    APP_ORIGIN: z
+      .url({ protocol: /^https?$/ })
+      .refine((url) => new URL(url).origin === url),
+    LEGACY_ISSUER: z
+      .url({ protocol: /^https$/ })
+      .refine((url) => new URL(url).origin === url)
+      .optional(),
+    LEGACY_ORIGIN: z
+      .url({ protocol: /^https?$/ })
+      .refine((url) => new URL(url).origin === url)
+      .optional(),
     DATABASE_URL: z.string().min(1, "required"),
-    CLERK_PUBLISHABLE_KEY: z.string().min(1, "required"),
-    CLERK_SECRET_KEY: z.string().min(1, "required"),
     CLOUDINARY_URL: z.string().optional(),
     CLOUDINARY_CLOUD_NAME: z.string().optional(),
     CLOUDINARY_API_KEY: z.string().optional(),
     CLOUDINARY_API_SECRET: z.string().optional(),
-    CLERK_WEBHOOK_SECRET: z.string().optional(),
-    CLERK_WEBHOOK_SIGNING_SECRET: z.string().optional(),
-    CLERK_AUTHORIZED_PARTIES: z.string().optional(),
     PORT: z.string().optional(),
     VERCEL: z.string().optional(),
   })
   .superRefine((data, ctx) => {
+    if (Boolean(data.LEGACY_ISSUER) !== Boolean(data.LEGACY_ORIGIN)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "set both LEGACY_ISSUER and LEGACY_ORIGIN or omit both",
+        path: ["LEGACY_ISSUER"],
+      });
+    }
     const url = data.CLOUDINARY_URL?.trim();
     const triple =
       Boolean(data.CLOUDINARY_CLOUD_NAME?.trim()) &&
       Boolean(data.CLOUDINARY_API_KEY?.trim()) &&
       Boolean(data.CLOUDINARY_API_SECRET?.trim());
-    if (!url && !triple) {
+    if (!(url || triple)) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         message:
@@ -39,8 +59,7 @@ const envSchema = z
       "Replace template text with values from Cloudinary Console → Dashboard (or Settings → API Keys).";
     if (
       url &&
-      (/<your_|your_api_key|your_api_secret/i.test(url) ||
-        (url.includes("<") && url.includes(">")))
+      (URL_PLACEHOLDER.test(url) || (url.includes("<") && url.includes(">")))
     ) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
@@ -50,14 +69,14 @@ const envSchema = z
     }
     const apiKey = data.CLOUDINARY_API_KEY?.trim();
     const apiSecret = data.CLOUDINARY_API_SECRET?.trim();
-    if (apiKey && /<your_|your_api_key/i.test(apiKey)) {
+    if (apiKey && KEY_PLACEHOLDER.test(apiKey)) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         message: `CLOUDINARY_API_KEY is a placeholder (${placeholderHint})`,
         path: ["CLOUDINARY_API_KEY"],
       });
     }
-    if (apiSecret && /<your_|your_api_secret/i.test(apiSecret)) {
+    if (apiSecret && SECRET_PLACEHOLDER.test(apiSecret)) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         message: `CLOUDINARY_API_SECRET is a placeholder (${placeholderHint})`,

@@ -1,13 +1,12 @@
 "use client";
 
-import { useAuth } from "@repo/clerk/client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-
 import { updateCardClient } from "@/lib/api/cards/update-card-client";
 import {
-  type UploadImageResult,
   postUploadImageClient,
+  type UploadImageResult,
 } from "@/lib/api/uploads/post-upload-image-client";
+import { useAuth } from "@/lib/auth/client";
 import { toast } from "@/lib/toast";
 
 import { boardDetailQueryKey } from "./board-detail-query";

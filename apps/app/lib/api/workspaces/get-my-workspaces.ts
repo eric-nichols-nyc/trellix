@@ -1,6 +1,5 @@
-import { auth } from "@repo/clerk/server";
-
 import { BoardApiError } from "@/lib/api/boards/board-api-error";
+import { getToken } from "@/lib/auth/server";
 
 function optionalStringOrNull(value: unknown): string | null {
   if (value === null || value === undefined) {
@@ -23,7 +22,6 @@ export type MyWorkspaceSummary = {
  * Server-only: list workspaces owned by the signed-in user (Nest `GET /workspaces/mine`).
  */
 export async function getMyWorkspaces(): Promise<MyWorkspaceSummary[]> {
-  const { getToken } = await auth();
   const token = await getToken();
 
   if (!token) {

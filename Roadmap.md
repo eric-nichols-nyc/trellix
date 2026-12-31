@@ -6,11 +6,11 @@ This file tracks progress. Each numbered feature keeps its ID even when prioriti
 
 ## Current Focus
 
-**Current focus — 1.1 Workspace ownership**
+**Current focus — 1.4 Switch from Clerk to Better Auth**
 
-Awaiting review of the audit and plan. The first proposed implementation is to protect workspace reads and deletion. Start by defining the expected access matrix. No implementation has begun under this audit.
+Verify both hosted previews, real email delivery, Google sign-in and a live two-session link before switching production accounts.
 
-After review, finish the baseline and owner protections, then strengthen ordinary boards. Validate the local file boundary early. Deliver phases 4, 5 and 6 before the full AI workflow in phase 3. Phase 3 keeps its existing ID and can proceed independently once shared prerequisites pass. Phase 7 verifies the combined release.
+Finish the remaining baseline checks and strengthen ordinary boards. Validate the local file boundary early. Deliver phases 4, 5 and 6 before the full AI workflow in phase 3. Phase 3 keeps its existing ID and can proceed independently once shared prerequisites pass. Phase 7 verifies the combined release.
 
 ## Phase 0 — Application modernization and audit
 
@@ -56,6 +56,8 @@ These checks cover the investigation. Approval, implementation and release verif
 - [ ] Agree on the signed-out landing page assertion and provide matching Playwright browsers in the test environment.
 - [ ] Run the smoke test against a known local origin, verify the sign-in entry and explain any differences between localhost and IPv4 loopback.
 
+Feature 1.4 updated the homepage assertion and verified sign-in navigation on localhost using installed browsers. Matching Playwright downloads and the IPv4 comparison remain open.
+
 ### 0.7 — Establish actionable lint checks
 
 - [ ] Reproduce the source snapshot results with the installed toolchain and identify why full scans take longer.
@@ -73,12 +75,12 @@ These checks cover the investigation. Approval, implementation and release verif
 
 ### 0.10 — Align visible branding and setup instructions
 
-- [ ] Review duplicate header rendering, old product labels, template setup text and environment examples against the current app.
+- [ ] Review old product labels and template setup text. Feature 1.4 removed the duplicate header and aligned the environment examples.
 - [ ] Verify the signed-out and workspace pages, keyboard navigation and a fresh local setup using documented variable names only.
 
 ## Phase 1 — Protect owner data and make setup reproducible
 
-Preserve the sign-in experience and prevent cross-account access under PRD §§6 and 13. Depends on 0.5 and isolated test fixtures. Exit when the HTTP access matrix, provisioning replay and clean database setup pass. A provider migration requires a separate decision.
+Preserve the sign-in experience and prevent cross-account access under PRD §§6 and 13. Depends on 0.5 and isolated test fixtures. Exit when the HTTP access matrix, provisioning replay and clean database setup pass. Keep the production cutover separate from the isolated migration rehearsal.
 
 ### 1.1 — Workspace ownership
 
@@ -86,32 +88,42 @@ A workspace deletion cascades into project data. Inspect the [controller](apps/a
 
 #### Implementation
 
-- [ ] Define the intended access for listing, individual reads, creation, updates, deletion and the owner’s workspace list. Identify unused operations.
-- [ ] Guard each retained private route and scope every query and mutation to the verified owner. Retire unused routes only after confirming consumers.
+- [x] Define the intended access for listing, individual reads, creation, updates, deletion and the owner’s workspace list. Retain the existing operations for compatibility.
+- [x] Guard each retained private route and scope every query and mutation to the verified owner. Retire unused routes only after confirming consumers.
 
 #### Verification
 
-- [ ] Exercise the actual HTTP handlers with missing credentials, the owner and a second account on disposable fixtures.
-- [ ] Confirm denied reads expose no private records and denied deletion leaves every dependent row intact.
-- [ ] Verify the owner can load the dashboard, edit the workspace and create a board. Exercise permitted deletion only with isolated test data.
+- [x] Exercise the actual HTTP handlers with missing credentials, the owner and a second account on disposable fixtures.
+- [x] Confirm denied reads expose no private records and denied deletion leaves every dependent row intact.
+- [x] Verify the owner can load the dashboard, edit the workspace and create a board. Exercise permitted deletion only with isolated test data.
+
+**Verification.** All six workspace operations returned 401 without a token. A second browser user received 404 on nine read, update and delete attempts against another owner’s workspace, board and card. The server-rendered board hid foreign data. The owner reloaded the dashboard, patched the profile, created a board, saved a list through the browser and deleted a disposable workspace. See [access rules](Architecture.md#identity-provisioning-and-access).
 
 ### 1.2 — Repeatable database setup
 
-- [ ] Reconcile the seven migrations with the [Prisma schema](apps/api/prisma/schema.prisma). Plan backward-compatible backfills, constraints and rollback.
+- [ ] Reconcile the migration history with the [Prisma schema](apps/api/prisma/schema.prisma). Plan backward-compatible backfills, constraints and rollback.
 - [ ] Rehearse both empty setup and an upgrade on representative fixtures. Compare ownership, relations, counts and sample board reads before and after.
 
 ### 1.3 — Account provisioning and recovery
 
-- [ ] Test initial setup, delayed delivery, retry and sign-out. Make concurrent provisioning safe if duplicate default workspaces are reproducible.
-- [ ] Verify replayed events create one default workspace and repeated deletion is safe. Exercise user lookup and recovery across both processes.
+- [x] Verify initial setup, retry after failed sign-in and sign-out. Feature 1.4 replaced delayed webhook setup with synchronous provisioning.
+- [x] Verify that concurrent first requests leave one default workspace and that replaying account deletion is safe.
+- [ ] Exercise recovery through a real inbox and confirm the restored session resolves the same owner in both processes. Track the hosted check with 1.4.
+
+**Verification.** Four simultaneous first requests returned 200 with one workspace. Vitest exercised failed sign-in and retry availability. Chrome restored the session after reload, then redirected to sign-in after logout. Reusing the deleted account’s bearer token returned 401 for reads and deletion.
 
 ### 1.4 — Switch from Clerk to Better Auth
 
-**Prior plan pending a release decision.** PRD §13 preserves authentication and signup. Confirm timing and compatibility before changing providers. This work depends on 1.1–1.3 and does not block the planning features.
+- [x] Configure Neon-managed Better Auth on an isolated branch, add the identity mapping without resetting data and build both apps using their Vercel preview settings.
+- [x] Verify account ownership before linking a new identity to an existing `User.id`. Rehearse migration and rollback with two disposable accounts.
+- [x] Retire Clerk webhooks, credentials and SDKs from the two product apps. Replay a test-signed `user.deleted` event and check all dependent records.
+- [x] Verify registration, sign-in, session restoration, sign-out, account deletion, concurrent provisioning and the owner checks in 1.1 locally.
+- [ ] Verify hosted Next.js and NestJS previews together, including email verification and recovery through an inbox, Google consent and the callback. Evaluate self-hosted Better Auth if the managed service cannot support these flows.
+- [ ] Rehearse the [two-session link](apps/api/docs/better-auth.md) with a real legacy session on a shared hostname before retiring any live Clerk account.
 
-- [ ] Evaluate Neon-managed Better Auth on Vercel with Next.js and NestJS. Compare self-hosting on Neon if the managed option cannot support the required sign-in experience.
-- [ ] Verify account ownership before linking to an existing User ID. Rehearse migration and rollback with two users and repeat the access matrix.
-- [ ] Prove signup, session restoration, recovery, sign-out, account deletion and exactly one default workspace without Clerk webhooks before retiring Clerk dependencies or credentials.
+**Verification.** Both app type checks, 20 API tests, 31 frontend tests, six browser tests and uncached production builds passed. Local Vercel CLI preview builds succeeded for both projects. A production Next.js instance used the locally packaged Nest function for a persisted list edit and account deletion. Hosted verification remains pending.
+
+**Identity checks.** Disposable fixtures used test-only verification in the isolated branch. The API refused email-only access with 409 and the browser blocked linking without prior proof. Signed test tokens covered both issuers. Two transactional link rehearsals preserved local IDs, workspaces and boards, rejected incorrect proofs and rolled back. Replaying a fixture-signed deletion twice returned 404 and left the user, workspace, board, list and card intact. Google authorization started successfully. Recovery used mocked responses and the service rejected invalid codes. Cleanup removed the test identities and preserved the original records.
 
 ## Phase 2 — Make the board reliable for daily planning
 

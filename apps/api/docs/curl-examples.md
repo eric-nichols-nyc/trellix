@@ -5,11 +5,11 @@ All routes live under the **`/api`** prefix (see `main.ts`). Replace placeholder
 | Placeholder | Meaning |
 |-------------|---------|
 | `API` | API origin, e.g. `http://localhost:3000` |
-| `TOKEN` | Clerk **session** JWT (`Authorization: Bearer …`) |
+| `TOKEN` | Short-lived Better Auth JWT for a disposable test user |
 | `WORKSPACE_ID` | UUID from `GET …/users/me` → `workspaces[].id` or create workspace |
 | `CARD_KEY` | Card `id` or `shortLink` |
 
-Obtain a test JWT from `apps/api`: `pnpm get-token` (see `scripts/get-clerk-token.ts` and `.env`). For a fuller request set, import `postman/Trello-API.postman_collection.json`.
+Obtain a JWT from the signed-in frontend session through `/api/auth/token`. Keep it in memory and out of logs and shell history. See [setup](better-auth.md).
 
 ---
 
@@ -28,6 +28,7 @@ curl -sS -H "Authorization: Bearer $TOKEN" "$API/api/users/me"
 ```
 
 ```bash
+# Permanently deletes the managed identity and project data. Disposable test accounts only.
 curl -sS -X DELETE -H "Authorization: Bearer $TOKEN" "$API/api/users/me"
 ```
 
@@ -121,7 +122,7 @@ curl -sS -X POST \
 
 ```bash
 export API=http://localhost:3000
-export TOKEN='eyJ...'   # paste JWT
+read -rs TOKEN  # enter the temporary token without echoing it
 export WORKSPACE_ID='xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx'
 export CARD_KEY='xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx'
 ```

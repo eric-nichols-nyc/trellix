@@ -1,9 +1,8 @@
 "use client";
 
-import { useAuth } from "@repo/clerk/client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-
 import { deleteCardClient } from "@/lib/api/cards/delete-card-client";
+import { useAuth } from "@/lib/auth/client";
 import type { BoardDetail } from "@/types/board-detail";
 
 import { boardDetailQueryKey } from "./board-detail-query";

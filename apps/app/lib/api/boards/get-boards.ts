@@ -1,7 +1,6 @@
-import { auth } from "@repo/clerk/server";
+import { getToken } from "@/lib/auth/server";
 
 export async function getMyBoards(): Promise<unknown> {
-  const { getToken } = await auth();
   const token = await getToken();
 
   if (!token) {

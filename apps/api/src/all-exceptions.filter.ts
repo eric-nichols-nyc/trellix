@@ -36,6 +36,12 @@ export class AllExceptionsFilter extends BaseExceptionFilter {
     if (exception instanceof HttpException) {
       myResponseObj.statusCode = exception.getStatus();
       myResponseObj.response = exception.getResponse();
+    } else if (
+      exception instanceof Prisma.PrismaClientKnownRequestError &&
+      exception.code === "P2025"
+    ) {
+      myResponseObj.statusCode = HttpStatus.NOT_FOUND;
+      myResponseObj.response = "Resource not found";
     } else if (exception instanceof Prisma.PrismaClientValidationError) {
       const validationError: Prisma.PrismaClientValidationError = exception;
       myResponseObj.statusCode = 422;

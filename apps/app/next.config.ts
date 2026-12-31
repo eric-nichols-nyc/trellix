@@ -13,12 +13,12 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: "https",
-        hostname: "img.clerk.com",
+        hostname: "lh3.googleusercontent.com",
         pathname: "/**",
       },
     ],
   },
-  transpilePackages: ["@repo/card-positioning", "@repo/clerk", "@repo/schemas"],
+  transpilePackages: ["@repo/card-positioning", "@repo/schemas"],
 };
 
 export default nextConfig;

@@ -1,6 +1,5 @@
 "use client";
 
-import { useAuth } from "@repo/clerk/client";
 import { Button } from "@repo/design-system/components/ui/button";
 import { Checkbox } from "@repo/design-system/components/ui/checkbox";
 import { Label } from "@repo/design-system/components/ui/label";
@@ -25,16 +24,16 @@ import {
   useRef,
   useState,
 } from "react";
-
 import { useClickOutside } from "@/hooks/use-click-outside";
-import {
-  fitFixedPanelInViewport,
-  type AnchorViewportRect,
-} from "@/lib/ui/portal-panel-viewport";
 import { BoardApiError } from "@/lib/api/boards/board-api-error";
-import { nestPublicBaseUrl } from "@/lib/api/nest-public-base-url";
 import { postCardClient } from "@/lib/api/cards/post-card-client";
+import { nestPublicBaseUrl } from "@/lib/api/nest-public-base-url";
+import { useAuth } from "@/lib/auth/client";
 import { toast } from "@/lib/toast";
+import {
+  type AnchorViewportRect,
+  fitFixedPanelInViewport,
+} from "@/lib/ui/portal-panel-viewport";
 import { boardDetailQueryKey } from "@/queries/board-detail-query";
 import {
   buildCopyInput,

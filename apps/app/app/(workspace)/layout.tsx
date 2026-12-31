@@ -6,8 +6,8 @@ import {
   getMyWorkspaces,
   type MyWorkspaceSummary,
 } from "@/lib/api/workspaces/get-my-workspaces";
-import { WorkspaceShellProvider } from "./_components/workspace-shell-context";
 import { WorkspaceProvisionWait } from "./_components/workspace-provision-wait";
+import { WorkspaceShellProvider } from "./_components/workspace-shell-context";
 import { GlobalHeader } from "./w/_components/global-header/global-header";
 
 type WorkspaceLayoutProps = {
@@ -25,20 +25,20 @@ type WorkspaceGateState =
   | { kind: "ready"; workspaces: MyWorkspaceSummary[] }
   | {
       kind: "wait";
-      /** `provisioning`: 404 or empty list (Clerk user exists, DB row/workspace not ready yet). */
-      variant: "provisioning" | "error";
+      /** `provisioning`: 404 or empty list (workspace not ready yet). */
+      variant: "provisioning" | "error" | "link";
       /** Optional message for `error` (network, 5xx, config). */
       detail?: string;
     };
 
 /**
- * Server-only: calls Nest with the current Clerk session token.
+ * Server-only: calls Nest with the current Better Auth token.
  * Maps API outcomes to {@link WorkspaceGateState} without throwing (layout always renders).
  */
 async function loadWorkspaceGateState(): Promise<WorkspaceGateState> {
   try {
     const workspaces = await getMyWorkspaces();
-    // Webhook should create a default workspace; [] still treated as “still syncing”.
+    // A first login provisions one workspace.
     if (workspaces.length === 0) {
       return {
         kind: "wait",
@@ -47,7 +47,16 @@ async function loadWorkspaceGateState(): Promise<WorkspaceGateState> {
     }
     return { kind: "ready", workspaces };
   } catch (e) {
-    // Nest `GET /workspaces/mine` → 404 when `User` row missing for this `clerkUserId`.
+    if (e instanceof BoardApiError && e.status === 409) {
+      return { kind: "wait", variant: "link" };
+    }
+    if (e instanceof BoardApiError && e.status === 403) {
+      return {
+        kind: "wait",
+        variant: "error",
+        detail: "Sign out and verify your email to access your workspace.",
+      };
+    }
     if (e instanceof BoardApiError && e.status === 404) {
       return { kind: "wait", variant: "provisioning" };
     }
@@ -58,7 +67,7 @@ async function loadWorkspaceGateState(): Promise<WorkspaceGateState> {
 
 /**
  * Shell for all routes under `(workspace)` (e.g. `/w`, boards).
- * Gates on Nest workspace list so users don’t see a broken header while the Clerk webhook
+ * Gates on Nest workspace list so users don’t see a broken header while the API
  * provisions `User` + default workspace.
  */
 export default async function WorkspaceLayout({
@@ -71,10 +80,7 @@ export default async function WorkspaceLayout({
   if (state.kind === "wait") {
     return (
       <>
-        <WorkspaceProvisionWait
-          detail={state.detail}
-          variant={state.variant}
-        />
+        <WorkspaceProvisionWait detail={state.detail} variant={state.variant} />
         {modal}
       </>
     );

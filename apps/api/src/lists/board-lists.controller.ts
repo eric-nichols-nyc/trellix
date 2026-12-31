@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Param, Post, UseGuards } from "@nestjs/common";
-import { ClerkAuthGuard } from "../auth/clerk-auth.guard";
+import { AuthGuard } from "../auth/auth.guard";
 import { CurrentUser } from "../auth/current-user.decorator";
 import { ZodValidationPipe } from "../common/pipes/zod-validation.pipe";
 // biome-ignore lint/style/useImportType: Nest DI needs ListsService as a runtime constructor token
@@ -12,21 +12,21 @@ export class BoardListsController {
   constructor(private readonly listsService: ListsService) {}
 
   @Get()
-  @UseGuards(ClerkAuthGuard)
+  @UseGuards(AuthGuard)
   findByBoard(
     @Param("boardId") boardId: string,
-    @CurrentUser("sub") clerkUserId: string
+    @CurrentUser() userId: string
   ) {
-    return this.listsService.findByBoardForUser(boardId, clerkUserId);
+    return this.listsService.findByBoardForUser(boardId, userId);
   }
 
   @Post()
-  @UseGuards(ClerkAuthGuard)
+  @UseGuards(AuthGuard)
   create(
     @Param("boardId") boardId: string,
     @Body(new ZodValidationPipe(createListSchema)) body: CreateListInput,
-    @CurrentUser("sub") clerkUserId: string
+    @CurrentUser() userId: string
   ) {
-    return this.listsService.createForUser(boardId, clerkUserId, body);
+    return this.listsService.createForUser(boardId, userId, body);
   }
 }

@@ -1,14 +1,13 @@
 "use client";
 
-import { useAuth } from "@repo/clerk/client";
 import { Button } from "@repo/design-system/components/ui/button";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { AlignLeft, Pencil } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { AlignLeft, Pencil } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
-
 import { updateCardClient } from "@/lib/api/cards/update-card-client";
+import { useAuth } from "@/lib/auth/client";
 import { toast } from "@/lib/toast";
 import { boardDetailQueryKey } from "@/queries/board-detail-query";
 
@@ -103,11 +102,11 @@ export function CardBackDescription({
         </div>
         {showView && (
           <Button
-            type="button"
-            variant="ghost"
-            size="sm"
             className="h-auto shrink-0 py-0.5 text-xs text-zinc-400 hover:text-zinc-100"
             onClick={startEditing}
+            size="sm"
+            type="button"
+            variant="ghost"
           >
             <Pencil className="mr-1 inline size-3" />
             Edit
@@ -119,8 +118,6 @@ export function CardBackDescription({
         <div className="w-full space-y-2">
           <TinyMCEEditor
             apiKey={tinymceApiKey}
-            value={draft}
-            onEditorChange={setDraft}
             init={{
               height: 200,
               menubar: false,
@@ -134,23 +131,25 @@ export function CardBackDescription({
               placeholder: "Add a description...",
               entity_encoding: "raw",
             }}
+            onEditorChange={setDraft}
+            value={draft}
           />
           <div className="flex flex-wrap gap-2">
             <Button
-              type="button"
-              size="sm"
-              onClick={handleSave}
               disabled={saveMutation.isPending}
+              onClick={handleSave}
+              size="sm"
+              type="button"
             >
               {saveMutation.isPending ? "Saving…" : "Save"}
             </Button>
             <Button
+              className="border-zinc-600 bg-zinc-800 text-zinc-200 hover:bg-zinc-700"
+              disabled={saveMutation.isPending}
+              onClick={handleCancel}
+              size="sm"
               type="button"
               variant="outline"
-              size="sm"
-              className="border-zinc-600 bg-zinc-800 text-zinc-200 hover:bg-zinc-700"
-              onClick={handleCancel}
-              disabled={saveMutation.isPending}
             >
               Cancel
             </Button>
@@ -158,11 +157,11 @@ export function CardBackDescription({
         </div>
       ) : showAddButton ? (
         <Button
-          type="button"
-          variant="outline"
-          size="sm"
           className="flex h-auto min-h-24 w-full items-start justify-start border-zinc-700 bg-zinc-800 py-3 text-left text-zinc-400 hover:bg-zinc-700/80 hover:text-zinc-200"
           onClick={startEditing}
+          size="sm"
+          type="button"
+          variant="outline"
         >
           <Pencil className="mr-2 mt-0.5 size-4 shrink-0" />
           Add a Description

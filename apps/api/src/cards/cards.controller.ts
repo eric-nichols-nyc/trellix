@@ -14,7 +14,7 @@ import {
 import { FileInterceptor } from "@nestjs/platform-express";
 import type { Express } from "express";
 import { memoryStorage } from "multer";
-import { ClerkAuthGuard } from "../auth/clerk-auth.guard";
+import { AuthGuard } from "../auth/auth.guard";
 import { CurrentUser } from "../auth/current-user.decorator";
 // biome-ignore lint/style/useImportType: Nest DI needs CardsService as a runtime constructor token
 import { CardsService } from "./cards.service";
@@ -29,22 +29,22 @@ export class CardsController {
   constructor(private readonly cardsService: CardsService) {}
 
   @Post(":id/attachments/link")
-  @UseGuards(ClerkAuthGuard)
+  @UseGuards(AuthGuard)
   createAttachmentLink(
     @Param("id") cardKey: string,
     @Body() body: CreateAttachmentLinkDto,
-    @CurrentUser("sub") clerkUserId: string
+    @CurrentUser() userId: string
   ) {
     return this.cardsService.addAttachmentLinkForUser(
       cardKey,
-      clerkUserId,
+      userId,
       body.url,
       body.name
     );
   }
 
   @Post(":id/attachments")
-  @UseGuards(ClerkAuthGuard)
+  @UseGuards(AuthGuard)
   @UseInterceptors(
     FileInterceptor("file", {
       storage: memoryStorage(),
@@ -55,7 +55,7 @@ export class CardsController {
     @Param("id") cardKey: string,
     @UploadedFile() file: Express.Multer.File | undefined,
     @Body("name") name: string | undefined,
-    @CurrentUser("sub") clerkUserId: string
+    @CurrentUser() userId: string
   ) {
     if (!file?.buffer) {
       throw new BadRequestException(
@@ -64,31 +64,31 @@ export class CardsController {
     }
     return this.cardsService.addAttachmentFromUploadForUser(
       cardKey,
-      clerkUserId,
+      userId,
       file,
       name
     );
   }
 
   @Get(":id")
-  @UseGuards(ClerkAuthGuard)
-  findOne(@Param("id") id: string, @CurrentUser("sub") clerkUserId: string) {
-    return this.cardsService.findOneForUser(id, clerkUserId);
+  @UseGuards(AuthGuard)
+  findOne(@Param("id") id: string, @CurrentUser() userId: string) {
+    return this.cardsService.findOneForUser(id, userId);
   }
 
   @Patch(":id")
-  @UseGuards(ClerkAuthGuard)
+  @UseGuards(AuthGuard)
   update(
     @Param("id") id: string,
     @Body() body: UpdateCardDto,
-    @CurrentUser("sub") clerkUserId: string
+    @CurrentUser() userId: string
   ) {
-    return this.cardsService.updateForUser(id, clerkUserId, body);
+    return this.cardsService.updateForUser(id, userId, body);
   }
 
   @Delete(":id")
-  @UseGuards(ClerkAuthGuard)
-  remove(@Param("id") id: string, @CurrentUser("sub") clerkUserId: string) {
-    return this.cardsService.removeForUser(id, clerkUserId);
+  @UseGuards(AuthGuard)
+  remove(@Param("id") id: string, @CurrentUser() userId: string) {
+    return this.cardsService.removeForUser(id, userId);
   }
 }

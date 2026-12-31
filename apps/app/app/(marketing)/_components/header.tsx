@@ -1,12 +1,5 @@
 "use client";
 
-import {
-  SignedIn,
-  SignedOut,
-  SignInButton,
-  SignUpButton,
-  UserButton,
-} from "@repo/clerk/client";
 import { ModeToggle } from "@repo/design-system/components/mode-toggle";
 import { Button } from "@repo/design-system/components/ui/button";
 import { Menu, X } from "lucide-react";
@@ -39,31 +32,22 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
 function AuthActions({ className }: { className?: string }) {
   return (
     <div className={className}>
-      <SignedOut>
-        <SignInButton mode="redirect">
-          <Button
-            className="text-muted-foreground hover:text-foreground"
-            variant="ghost"
-          >
-            Log in
-          </Button>
-        </SignInButton>
-        <SignUpButton mode="redirect">
-          <Button>Get started free</Button>
-        </SignUpButton>
-      </SignedOut>
-      <SignedIn>
-        <UserButton />
-        <Button asChild variant="outline">
-          <Link href="/w">Workspace</Link>
-        </Button>
-      </SignedIn>
+      <Button
+        asChild
+        className="text-muted-foreground hover:text-foreground"
+        variant="ghost"
+      >
+        <Link href="/sign-in">Log in</Link>
+      </Button>
+      <Button asChild>
+        <Link href="/sign-up">Get started free</Link>
+      </Button>
     </div>
   );
 }
 
 /**
- * Fixed marketing header: brand, in-page nav, Clerk auth, theme toggle, mobile menu.
+ * Fixed marketing header: brand, in-page nav, authentication, theme toggle, mobile menu.
  */
 export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
