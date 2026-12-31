@@ -18,7 +18,7 @@ Check off each task when you can demonstrate its outcome. Keep feature numbers s
 | [6.2](#62--focus-and-filtering) | Verified keyboard navigation to the current feature and its first unchecked task on a saved board. |
 | [7.1](#71--integrated-regression-suite) | Verified ordinary and connected boards with disposable data. [Release review and personal use](#72--deployment-and-release-review) remain open. |
 
-**AI boards.** The [3.8](#38--agent-selected-unsplash-card-covers) live preview passed. For [3.6](#36--temporary-refinement), open a saved Paris board, review the booking and packing checklists, confirm the background, then use Board chat to add a Saturday museum. Review the preview, apply and reload. Live requests use OpenAI credits. The [clarification](#33--prompt-and-clarification), [creation](#35--validated-generation-and-feedback) and [background](#37--unsplash-integration-for-board-backgrounds) checks remain open.
+**AI boards.** Live [creation](#35--validated-generation-and-feedback) and [background selection](#37--unsplash-integration-for-board-backgrounds) passed on the personal local account. The [clarification](#33--prompt-and-clarification) and [Board chat](#36--temporary-refinement) trials remain open. Run the museum edit during a new Paris board’s initial session. Further live requests use OpenAI credits.
 
 Earlier phases preserve evidence and stable feature numbers. Deferred features retain short references. Their open tasks live in [To Do Later](#to-do-later), outside active progress. Test on isolated data. Before changing the existing Neon schema, review the migration and rehearse recovery.
 
@@ -506,7 +506,9 @@ Software projects follow the selected methodology. [Optional research](PRD.md#96
 - [x] Open the editable board and reload it on narrow and wide screens using a simulated provider.
 - [x] Collect the brief and any follow-up answers in a full-screen overlay with editable examples and keyboard submission.
 - [x] Stream actual progress into a waiting overlay. Show the current stage and completed steps, and allow cancellation.
-- [ ] Verify one real prompt on the configured account, then edit a card and reload.
+- [x] Verify one real prompt on the configured account, then edit a card and reload.
+
+**Live check on `e85b75e`.** One Rome weekend brief submitted through **Plan with AI** created exactly one editable board in the signed-in owner’s private workspace. The planner showed progress and opened the board with Board chat available. The saved board had five lists, ten cards and nine items across two checklists. The Pantheon card stayed complete after reload and stayed unchecked after restoring its original state and reloading again.
 
 **Evidence.** [UI tests](apps/app/__tests__/ai-board-creation.test.tsx) cover the destination workspace, split stream events, keyboard submission, retry, navigation and cancellation. [PostgreSQL tests](apps/api/src/planning/planning.integration.spec.ts) cover ownership, ordering, editing, replay and rollback. Chromium at 390 and 1366 pixels verified Escape, focus return, one submission, board navigation and reload with a disposable user, simulated sign-in and provider, Nest and local PostgreSQL. No paid call or shared database write was part of these checks.
 
@@ -529,9 +531,11 @@ Personal **Plan with AI** boards get an automatic photo when the API has `UNSPLA
 - [x] Send only the validated phrase to Unsplash. Skip searches while waiting for answers, when reopening a saved request or when the phrase is unusable.
 - [x] Save the photo with the board and notify Unsplash after the transaction commits. Keep the blue background if the key is missing or search fails.
 - [x] Link the photographer and Unsplash on the board and its dashboard tile. Preserve the credit on reload.
-- [ ] Confirm a real agent choice and Unsplash photo together on the configured account.
+- [x] Confirm a real agent choice and Unsplash photo together on the configured account.
 
-**Evidence.** A [scripted agent](apps/api/src/agents/board-planner/agent.spec.ts) returned “mars red planet surface” in one turn. The compiled API used that phrase in a live Unsplash search and received a landscape with photographer credit. A previous live search for “gym equipment” also returned a valid image URL, credit and tracking endpoint. [Search tests](apps/api/src/unsplash/background.spec.ts) cover validation, timeout and cancellation. [PostgreSQL tests](apps/api/src/planning/planning.integration.spec.ts) cover clarification, replay and fallback. Chromium at 390 and 1366 pixels verified persistence and [attribution](apps/app/app/%28workspace%29/_components/unsplash-credit.tsx) with simulated providers. Those checks used a scripted agent. The [live preview](#38--agent-selected-unsplash-card-covers) also returned a Paris background. Verification on a saved account board remains open.
+**Live check.** The [Rome board](#35--validated-generation-and-feedback) retained its Unsplash background after reopening. Both photo covers loaded, and the board and cards showed photographer credits.
+
+**Evidence.** A [scripted agent](apps/api/src/agents/board-planner/agent.spec.ts) returned “mars red planet surface” in one turn. The compiled API used that phrase in a live Unsplash search and received a landscape with photographer credit. A previous live search for “gym equipment” also returned a valid image URL, credit and tracking endpoint. [Search tests](apps/api/src/unsplash/background.spec.ts) cover validation, timeout and cancellation. [PostgreSQL tests](apps/api/src/planning/planning.integration.spec.ts) cover clarification, replay and fallback. Chromium at 390 and 1366 pixels verified persistence and [attribution](apps/app/app/%28workspace%29/_components/unsplash-credit.tsx) with simulated providers. Those checks used a scripted agent. The [live preview](#38--agent-selected-unsplash-card-covers) also returned a Paris background.
 
 ### 3.8 — Agent-selected Unsplash card covers
 
@@ -900,6 +904,8 @@ Deferred with 5.3. Database rollback and safe retries remain required for 4.3 an
 **Personal setup.** A separate Neon development branch matched the existing schema before the upgrade and the current schema after both roadmap migrations. Board ownership and card counts were unchanged. Both health checks and the signed-out redirect to sign-in passed. Starting a second instance with either loopback port occupied stopped before launching any watchers. Owner sign-in and the native picker still need a personal trial.
 
 **Build and regression checks.** Both type checks, scoped Biome, 125 frontend tests, 44 API tests, all six Chromium scenarios and four Firefox and WebKit smoke checks passed. An uncached Turbo build compiled schemas, API and app with fresh output. Next repeated the 7.1 browser-data and OpenTelemetry warnings. The nested test copy also triggered a multiple-lockfile warning. Four preview tests initially inherited the trial flag. They now set their own starting mode. An initial cold navigation timed out and an immediate repeat hit the API rate limit. The full suite passed on fresh services without changing limits.
+
+**Combined local check on `e85b75e`.** Both type checks, 139 app tests, 96 API tests and six Chromium scenarios passed. A temporary extension of the [connected board test](apps/app/e2e/roadmap.spec.ts) used one workspace on disposable PostgreSQL with the MVP 1 schema and a configured personal owner. With a mocked model response, the owner created a board, edited a card, synced a separate read-only roadmap from 2/7 to 4/8 and reopened both with changes intact. A second owner could not read either board. Without an owner or budget, **Plan with AI** stayed disabled. The [live creation check](#35--validated-generation-and-feedback) subsequently passed. The personal Markdown trial remains open.
 
 **[Migration and recovery](Architecture.md#migration-and-recovery-rehearsal-72).** Applied only 4.3 and 5.1 to two existing test boards. A separate restore matched all 20 original rows. Both owners retained access and cross-owner reads and edits failed before migration, after migration and after recovery.
 
