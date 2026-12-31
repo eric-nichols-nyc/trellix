@@ -6,15 +6,17 @@ Check off each task when you can demonstrate its outcome. Keep feature numbers s
 
 ## Current Focus
 
-**Current focus — 1.2 Repeatable database setup**
+**Current focus — 2.4 Show named checklists in the card dialog**
 
-**Next in [1.2](#12--repeatable-database-setup).** Plan how to populate missing data without breaking existing installations. Then verify that running all migrations on an empty, isolated database creates every table and foreign key in the [Prisma schema](apps/api/prisma/schema.prisma). Keep 4.3 pending until its ownership, database and board prerequisites pass.
+**Next in [2.4](#24--card-context-and-recovery).** Open a card with two named checklists that share an item label. Verify that each group keeps its name, order and checked states after reload. The current dialog combines all items into one list.
+
+**Personal learning project.** Optimize for one owner using the existing Neon database. Test the workflow on a sample board and check that existing boards still open. For schema changes, review the specific migration and have a recovery path before changing stored records. Rebuilding the database from scratch can wait.
 
 **Completed.** [1.4 — Switch from Clerk to Better Auth](#14--switch-from-clerk-to-better-auth) is live. The owner signed in with Google twice and reopened both original boards. Features 4.1 and 4.2 remain complete.
 
 **First milestone.** Select a Markdown file and view it as a Kanban board. Edit tasks in Obsidian, Codex or another editor. Choose **Sync Roadmap** in Trellix to refresh the board and progress. Trellix only reads the file during this milestone.
 
-**Work order.** Complete the owner protections and ordinary board prerequisites before persisting connected boards. Deliver read-only visualization in phase 4, manual sync in phase 5 and progress views in phase 6 before the full AI workflow in phase 3. Phase 7 revisits [checkbox write-back](#53--safe-completion-write-back) before final Version 1 verification.
+**Work order.** Start with checklist display in 2.4. Build the ordered save from 2.6 as part of the first import in 4.3. Protect mapped content in 4.4 before using real roadmaps. The full creation menu in 2.7 can follow. Manual sync in phase 5 and progress views in phase 6 come before AI planning and [checkbox write-back](#53--safe-completion-write-back).
 
 ## Phase 0 — Application modernization and audit
 
@@ -155,7 +157,7 @@ Start after the demo workspace review in 0.8 and the SDK decision in 3.1.
 
 ## Phase 1 — Protect owner data and make setup reproducible
 
-Preserve the sign-in experience and prevent cross-account access under PRD §§6 and 13. Depends on 0.5 and isolated test fixtures. Exit when the HTTP access matrix, provisioning replay and clean database setup pass.
+Preserve sign-in and prevent cross-account access under PRD §§6 and 13. Verify owner access, repeat sign-in and data integrity on the existing installation.
 
 ### 1.1 — Workspace ownership
 
@@ -197,11 +199,12 @@ A workspace deletion cascades into project data. Inspect the [controller](apps/a
 
 ### 1.2 — Repeatable database setup
 
+**Existing installation verified for checklist work.** A read-only check of the database configured for local development found the required fields and all eight relationships checked from workspace ownership through checklist items. Every board matched its workspace owner and every card matched its list’s board. The missing tables below affect fresh installs. The two remaining setup tasks are in [To Do Later](#to-do-later).
+
 - [x] Compare the seven earlier migrations and the identity migration with the [Prisma schema](apps/api/prisma/schema.prisma).
-- [ ] Plan backward-compatible backfills.
+- [x] Verify the existing database has the fields and relationships needed to load named checklists and their items.
 - [x] Identify missing database constraints.
 - [x] Document how to roll back the upgrade.
-- [ ] Establish a complete setup on an empty database.
 - [x] Rehearse an upgrade on representative fixtures.
 - [x] Compare ownership before and after migration.
 - [x] Check that parent-child relationships survive migration.
@@ -297,7 +300,7 @@ A workspace deletion cascades into project data. Inspect the [controller](apps/a
 
 ## Phase 2 — Make the board reliable for daily planning
 
-Preserve ordinary boards while establishing primitives for both new creation flows. Depends on owner controls for private operations and 1.2 for schema changes. Exit when ordinary creation, editing, ordering, multiple checklists and failure recovery pass in API and browser tests under PRD §§5, 7, 12 and 14.
+Preserve ordinary boards while adding connected and AI-assisted creation. Keep private operations scoped to the owner. Verify creation, editing, ordering, multiple checklists and failure recovery in API and browser tests under PRD §§5, 7, 12 and 14.
 
 ### 2.1 — Consistent card edits
 
@@ -353,16 +356,22 @@ Preserve ordinary boards while establishing primitives for both new creation flo
 
 #### Checklists
 
+For 4.3, verify display and reload first. Ordinary checklist editing can proceed independently. Mapped items stay read-only.
+
 - [ ] Render each checklist under its own name.
 - [ ] Preserve checklist order after reload.
+- [ ] Preserve item order within each group after reload.
+- [ ] Show the saved completion state of each item after reload.
+- [ ] Test identical task text in two groups.
+- [ ] Render an empty checklist.
+- [ ] Compare the card badge with the item totals.
+
+**Ordinary card edits**
+
 - [ ] Add an item through the scoped API and retain its assigned ID.
 - [ ] Toggle the intended item by ID.
 - [ ] Delete one item without changing sibling IDs.
 - [ ] Refresh and verify retained IDs.
-- [ ] Test identical task text in two groups.
-- [ ] Render an empty checklist.
-- [ ] Verify the checklists survive a page reload.
-- [ ] Compare the card badge with the item totals.
 - [ ] Roll back a rejected toggle.
 - [ ] Verify manual card completion remains independent.
 
@@ -391,7 +400,7 @@ Preserve ordinary boards while establishing primitives for both new creation flo
 
 ### 2.6 — Ordered board creation and safe content
 
-- [ ] Verify the 2.4 checklist fixtures work with the database setup from 1.2.
+- [ ] Load the 2.4 checklist fixtures from the existing database on a disposable board.
 - [ ] Create ordered checklists in the board transaction.
 - [ ] Create items in their original order.
 - [ ] Assign all new record IDs on the server.
@@ -514,7 +523,7 @@ This acceptance feature follows 3.3–3.6 and preserves its original number.
 
 ## Phase 4 — Visualize a Markdown roadmap in read-only mode
 
-Map existing documents without AI under PRD §§10.1–10.7 and 10.12. Begin after 0.5. Persist only after 1.1, 1.2, 2.4, 2.6 and 2.7. The owner can review the board without granting write permission. Local file access stays unavailable on hosted deployments.
+Map existing documents without AI under PRD §§10.1–10.7 and 10.12. After verifying named checklist display in 2.4, start 4.3 from the local preview. Require explicit confirmation, enforce workspace ownership and save the board and mappings together using 2.6. Keep file access read-only and local. Verify the restrictions in 4.4 before using the feature on personal boards.
 
 ### 4.1 — Read-only access to one Markdown roadmap
 
@@ -845,6 +854,9 @@ These ideas remain outside Version 1. Exclude this section from active progress 
 - [ ] Export a board as a Markdown roadmap.
 
 ### Earlier ideas that need a separate scope decision
+
+- [ ] 1.2 — Plan backward-compatible backfills if a future upgrade needs to populate existing rows.
+- [ ] 1.2 — Verify a fresh installation creates all tables and foreign keys from the checked-in migrations.
 
 - [ ] Compare self-hosting on Neon if managed sign-in falls short.
 - [ ] Invite users to a workspace.
