@@ -6,9 +6,9 @@ Check off each task when you can demonstrate its outcome. Keep feature numbers s
 
 ## Current Focus
 
-**Current focus — 7.1 Integrated regression suite**
+**Current focus — 7.2 Deployment and release review**
 
-**Next in [7.1](#71--integrated-regression-suite).** Verify manual and template creation, editing, drag and drop and reload on an ordinary board using isolated data.
+**Next in [7.2](#72--deployment-and-release-review).** Provide and document one local startup command for Next and Nest from the same checkout. Release work has not started.
 
 **MVP 1.** Connect one roadmap, work in Codex or Cursor, then click **Sync Roadmap** to see current focus and progress on the same board. Keep the file read-only in Trellix. Ordinary boards and one-time copies stay editable.
 
@@ -16,7 +16,7 @@ Check off each task when you can demonstrate its outcome. Keep feature numbers s
 | --- | --- |
 | Already verified | 1.4 is live. The owner signed in and reopened both original boards. Local checks passed for 4.1–4.4, [manual sync](#51--manual-synchronization) and [saved progress](#61--progress-calculations) on disposable data. |
 | [6.2](#62--focus-and-filtering) | Verified keyboard navigation to the current feature and its first unchecked task on a saved board. |
-| [7.1](#71--integrated-regression-suite) and [7.2](#72--deployment-and-release-review) | Verify the [personal workflow](PRD.md#15-version-1-success-criteria), then use it before adding more features. |
+| [7.1](#71--integrated-regression-suite) | Verified ordinary and connected boards with disposable data. [Release review and personal use](#72--deployment-and-release-review) remain open. |
 
 Earlier phases preserve evidence and stable feature numbers. Deferred features retain short references. Their open tasks live in [To Do Later](#to-do-later), outside active progress. Test on isolated data. Before changing the existing Neon schema, review the migration and rehearse recovery.
 
@@ -748,22 +748,34 @@ Deferred with 5.3. Database rollback and safe retries remain required for 4.3 an
 
 #### Ordinary boards
 
-- [ ] Verify manual and template creation, editing, drag and drop and reload on an ordinary board.
-- [ ] Verify paste and file import both produce an independent editable copy.
+- [x] Verify manual and template creation, editing, drag and drop and reload on an ordinary board.
+- [x] Verify paste and file import both produce an independent editable copy.
 
 #### Connected workflow
 
-- [ ] Run the personal trial in Playwright with isolated data. Connect, open a card, edit the source externally, sync and reload with read access alone.
-- [ ] Verify progress, focus, comments and attachments survive sync, and that repeating the same sync changes nothing.
+- [x] Run the personal trial in Playwright with isolated data. Connect, open a card, edit the source externally, sync and reload with read access alone.
+- [x] Verify progress, focus, comments and attachments survive sync, and that repeating the same sync changes nothing.
 
 #### Recovery and ownership
 
-- [ ] Run the Vitest suites and two-owner integration checks. Verify access denial, safe retries, rollback and recovery after lost file access.
-- [ ] Verify a failed sync, including a removal, preserves the last good board and the source bytes.
+- [x] Run the Vitest suites and two-owner integration checks. Verify access denial, safe retries, rollback and recovery after lost file access.
+- [x] Verify a failed sync, including a removal, preserves the last good board and the source bytes.
 
 #### Accessibility and layout
 
-- [ ] Check keyboard use, dialog focus, accessible names, status announcements, contrast, reduced motion and responsive layouts.
+- [x] Check keyboard use, dialog focus, accessible names, status announcements, contrast, reduced motion and responsive layouts.
+
+**7.1 verification.** [Run the isolated suite](Architecture.md#running-the-local-regression-suite-71) with `bash apps/app/e2e/roadmap-trial.sh`. The [Playwright tests](apps/app/e2e/roadmap.spec.ts) passed in Chromium with local Next and Nest, a temporary PostgreSQL cluster and two signed-in test owners. On a blank board, a card stayed checked after a drag into an empty list and reload. The Kanban template reopened with its starter cards. Paste and one-time file copies both retained independent edits.
+
+**Connected trial.** An editor tab changed the PRD sample. The board stayed at 2/7 until sync, then showed 3/8 and focus 1.2. The added task, comment and link attachment survived. A repeat sync preserved every list and child record. Invalid Markdown and a rejected removal (409) left the saved board and source bytes intact. Simulated permission loss required selecting and confirming the original file. Restoring access left the board unchanged. The next explicit sync applied the corrected file at 4/8.
+
+**Full roadmap.** A separate Chromium run used a browser-private copy of this file before the 7.1 checklist update. Changing one checkbox, adding a task and moving focus to 7.2 took it from 332/352 to 333/353 after sync and reload. Trellix never wrote to the copy.
+
+**Accessibility.** At 320, 390, 768 and 1366 pixels, keyboard navigation reached the focused card and Escape returned to its title. After fixing the 6.2 Radix mismatch, the file and profile buttons referenced their open panels across reloads. Closing a failed sync returned focus to Sync Roadmap. Checked dialog names, focus, live sync and recovery messages and reduced motion. Measured contrast ratios of 9.71:1 on Sync Roadmap, 8.99:1 on the focus label and 3.81:1 for the checklist progress fill against its track.
+
+**Checks.** Both workspace type checks, the Playwright spec type check, 125 frontend tests and 44 API tests passed. The [database cases](apps/api/src/boards/roadmap-connection.spec.ts) exercised concurrent confirmations, safe retries, stale revisions and rollback. HTTP checks returned 401 without authentication and 404 for another owner's board, card, comment write and sync. All six Chromium tests and the four existing Firefox and WebKit smoke checks passed. Next warned about browser data age and OpenTelemetry dependencies. Scoped Biome found only the two formatting issues already present in `profile-popup.tsx` and `styles.css` at `e208532`.
+
+**Limits.** The picker, permission changes and identity provider were simulated. These checks used browser accessibility assertions and a link attachment. Native permission prompts, screen reader speech, hosted services and a personal project remain unverified in this run.
 
 ### 7.2 — Deployment and release review
 

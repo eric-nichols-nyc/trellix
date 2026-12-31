@@ -336,6 +336,14 @@ The separate Phase 3 experiment used one planner to read a development methodolo
 - **Playwright.** Exercise ordinary creation, editing and dragging, paste, file preview, editable import, connection, external edits, explicit sync, progress and reload. Verify keyboard use, focus, status announcements and small screens.
 - **Release.** Follow [PRD §15](PRD.md#15-version-1-success-criteria). Verify local startup, both builds, types, tests and lint. Rehearse migration and rollback on disposable data. Record hosted access and local-operation denials separately. Preserve existing sign-in and recovery checks.
 
+### Running the local regression suite (7.1)
+
+From the repository root, run `pnpm --filter app test:run` and `bash apps/app/e2e/roadmap-trial.sh`. Use Node 24, the pinned pnpm, installed dependencies, compiled schemas, Playwright Chromium, curl, OpenSSL 3 and PostgreSQL tools on PATH. Run as a regular user so `initdb` can create a temporary cluster.
+
+The [trial script](apps/app/e2e/roadmap-trial.sh) creates a fresh loopback database from the current Prisma schema and enables the [database cases](apps/api/src/boards/roadmap-connection.spec.ts) in the API suite. It starts Nest and Next on separate ports with temporary output under `out/`. A [local test issuer](apps/api/scripts/roadmap-test-auth.mjs) supplies signed tokens for two disposable identities. Nest still verifies tokens and resolves ownership. The script stops its services and removes the temporary directories on exit.
+
+The [Chromium scenarios](apps/app/e2e/roadmap.spec.ts) use the PRD §10.3 sample. A second tab edits a browser-private copy. The picker and permission responses are simulated so the test can revoke access without OS prompts. IndexedDB stores a real handle. The suite uses link attachments and makes no hosted identity or upload requests. Run the script to include these cases. The normal Playwright command skips them without the isolated fixtures.
+
 ## Next milestone
 
-The first source is the active worktree’s `trellix-phase-3/Roadmap.md`. Local checks covered [creation](Roadmap.md#43--create-a-connected-board) and [editing protections](Roadmap.md#44--enforce-connected-editing-rules) on disposable data. Local [manual sync](Roadmap.md#51--manual-synchronization) checks also passed. With [saved progress](Roadmap.md#61--progress-calculations) and [current focus](Roadmap.md#62--focus-and-filtering) verified locally, the next step is the [integrated regression suite](Roadmap.md#71--integrated-regression-suite). Future planning, file writes and cleanup require a separate scope decision.
+The [integrated regression suite](Roadmap.md#71--integrated-regression-suite) passed on disposable data, including a separate check with a copy of this worktree’s roadmap. [Release review](Roadmap.md#72--deployment-and-release-review) is next. Verify migration recovery before using a personal database. File writes and future planning remain deferred.

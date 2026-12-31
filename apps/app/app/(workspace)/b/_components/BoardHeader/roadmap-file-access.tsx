@@ -13,7 +13,7 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 import { LockKeyhole, RefreshCw } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { type MouseEvent, useRef, useState } from "react";
 import { chooseLocalRoadmap } from "@/lib/roadmaps/local-roadmap";
 import { parseRoadmap } from "@/lib/roadmaps/parse-roadmap";
 import { restoreAccess, revision } from "@/lib/roadmaps/roadmap-access";
@@ -41,6 +41,7 @@ export function RoadmapFileAccess({
   const origin = useRoadmapOrigin();
   const trial = useRoadmapTrial();
   const [open, setOpen] = useState(false);
+  const syncTrigger = useRef<HTMLButtonElement | null>(null);
   const [syncing, setSyncing] = useState(false);
   const router = useRouter();
   const client = useQueryClient();
@@ -53,10 +54,11 @@ export function RoadmapFileAccess({
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
 
-  async function sync() {
+  async function sync(event: MouseEvent<HTMLButtonElement>) {
     if (!(trial && origin) || syncing) {
       return;
     }
+    syncTrigger.current = event.currentTarget;
     const id = `roadmap-sync-${boardId}`;
     toast.dismiss(id);
     setSyncing(true);
@@ -167,12 +169,17 @@ export function RoadmapFileAccess({
   }
 
   const restore = choice ? confirm : select;
+  // Keep the trigger and its portalled dialog linked across streamed renders.
+  const dialogId = open ? `roadmap-access-${boardId}` : undefined;
   return (
     <>
       <Dialog
         onOpenChange={(next) => {
           if (busy) {
             return;
+          }
+          if (next) {
+            syncTrigger.current = null;
           }
           setOpen(next);
           setProblem("");
@@ -183,6 +190,7 @@ export function RoadmapFileAccess({
       >
         <DialogTrigger asChild>
           <Button
+            aria-controls={dialogId}
             className="min-w-0 max-w-[60%] text-white sm:max-w-[38%] hover:bg-white/15 hover:text-white"
             disabled={syncing}
             size="sm"
@@ -196,6 +204,14 @@ export function RoadmapFileAccess({
         </DialogTrigger>
         <DialogContent
           className="dark bg-card text-card-foreground"
+          id={dialogId}
+          onCloseAutoFocus={(event) => {
+            // Sync errors share the file dialog but have a different opener.
+            if (syncTrigger.current) {
+              event.preventDefault();
+              syncTrigger.current.focus();
+            }
+          }}
           showCloseButton={false}
         >
           <DialogTitle className="wrap-anywhere">

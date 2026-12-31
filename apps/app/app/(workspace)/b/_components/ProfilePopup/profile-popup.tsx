@@ -22,6 +22,7 @@ type ProfilePopupProps = {
 
 export function ProfilePopup({ initials, trigger, className }: ProfilePopupProps) {
   const [open, setOpen] = useState(false);
+  const contentId = open ? "board-profile" : undefined;
   const { isLoaded, user } = useUser();
 
   const displayName = useMemo(() => {
@@ -48,6 +49,7 @@ export function ProfilePopup({ initials, trigger, className }: ProfilePopupProps
     <Popover modal={false} onOpenChange={setOpen} open={open}>
       <PopoverTrigger asChild>
         <button
+          aria-controls={contentId}
           aria-expanded={open}
           aria-haspopup="dialog"
           aria-label={isLoaded ? `Open profile for ${displayName}` : "Open profile"}
@@ -63,7 +65,9 @@ export function ProfilePopup({ initials, trigger, className }: ProfilePopupProps
 
       <PopoverContent
         align="end"
+        aria-label="Member profile"
         className="w-[300px] rounded-xl border border-white/10 bg-[#282a33] p-0 text-white shadow-2xl"
+        id={contentId}
         sideOffset={8}
       >
         <div className="relative flex items-center gap-4 border-b border-white/10 bg-[#6ea4f5] px-6 py-5">

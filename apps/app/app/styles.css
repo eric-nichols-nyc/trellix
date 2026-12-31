@@ -52,6 +52,14 @@ body {
   color: var(--foreground);
 }
 
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="dialog-overlay"],
+  [data-slot="dialog-content"],
+  [data-slot="popover-content"] {
+    animation: none;
+  }
+}
+
 /* CardBackActionsMenu — explicit !important so surfaces win over Button / Popover / Select. */
 .card-back-actions-menu__trigger {
   background-color: var(--card-back-actions-menu-bg) !important;

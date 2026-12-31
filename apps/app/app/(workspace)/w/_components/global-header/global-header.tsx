@@ -53,7 +53,7 @@ export const GlobalHeader = ({
       );
   return (
     <header
-      className="flex min-h-12 min-w-0 w-full items-center justify-between gap-2 overflow-x-auto border-chrome-divider border-b bg-background px-2 sm:gap-3 sm:px-4 md:px-8"
+      className="flex min-h-12 min-w-0 w-full items-center justify-between gap-1 overflow-x-auto border-chrome-divider border-b bg-background px-2 min-[360px]:gap-2 sm:gap-3 sm:px-4 md:px-8"
       data-testid="global-header"
     >
       <div className="shrink-0">
@@ -66,7 +66,7 @@ export const GlobalHeader = ({
           title={title}
         />
       </div>
-      <div className="mx-2 flex min-w-0 max-w-2xl flex-1 items-center gap-2 sm:mx-4">
+      <div className="mx-0 flex min-w-0 max-w-2xl flex-1 items-center gap-2 min-[360px]:mx-2 sm:mx-4">
         <div className="min-w-0 flex-1">
           <HeaderSearchBoardsPopover
             initialBoards={initialBoards}

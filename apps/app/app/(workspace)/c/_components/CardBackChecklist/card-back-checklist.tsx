@@ -145,7 +145,7 @@ function ChecklistGroup({
             aria-label={`${checklist.name} progress`}
             aria-valuenow={progress}
             aria-valuetext={`${completed} of ${items.length} complete`}
-            className="h-2 flex-1 bg-zinc-700"
+            className="h-2 flex-1 bg-zinc-700 [&_[data-slot=progress-indicator]]:bg-[var(--app-blue-accent)]"
             value={progress}
           />
         </div>

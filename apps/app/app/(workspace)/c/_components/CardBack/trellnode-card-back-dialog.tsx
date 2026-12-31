@@ -6,7 +6,7 @@ import {
 } from "@repo/design-system/components/ui/dialog";
 import { cn } from "@repo/design-system/lib/utils";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { CardRouteBoardList } from "@/lib/api/cards/load-card-route";
 import type { BoardCard } from "@/types/board-detail";
@@ -31,6 +31,7 @@ export function TrellnodeCardBackDialog({
   mode,
 }: CardRouteDetailProps) {
   const router = useRouter();
+  const opener = useRef<HTMLElement | null>(null);
   const [commentsPanelOpen, setCommentsPanelOpen] = useState(false);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: close comments when switching cards.
@@ -57,11 +58,23 @@ export function TrellnodeCardBackDialog({
         open
       >
         <DialogContent
+          aria-describedby={undefined}
           className={cn(
             // Keep fixed attachment and cover panels positioned relative to the viewport.
             "top-[50px] max-h-[calc(100vh-50px-1rem)] left-0 right-0 mx-auto translate-none! gap-0 overflow-y-auto border-zinc-800 bg-transparent p-0 text-zinc-100 shadow-none transition-none duration-0 data-[state=open]:animate-none data-[state=closed]:animate-none",
             cardShellWidthClass
           )}
+          onCloseAutoFocus={(event) => {
+            if (opener.current?.isConnected) {
+              event.preventDefault();
+              opener.current.focus({ preventScroll: true });
+            }
+          }}
+          onOpenAutoFocus={() => {
+            // A route opens this dialog, so Radix has no DialogTrigger to restore.
+            const active = document.activeElement;
+            opener.current = active instanceof HTMLElement ? active : null;
+          }}
           showCloseButton={false}
         >
           <CardBackPanel
