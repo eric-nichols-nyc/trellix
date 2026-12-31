@@ -14,6 +14,7 @@ export type WorkspaceShellValue = {
    */
   readonly currentUserInitials: string;
   readonly roadmapOrigin?: string;
+  readonly roadmapTrial?: boolean;
 };
 
 const WorkspaceShellContext = createContext<WorkspaceShellValue>({
@@ -26,6 +27,7 @@ export function WorkspaceShellProvider({
   workspaces,
   boards = [],
   roadmapOrigin,
+  roadmapTrial,
   currentUserInitials,
   children,
 }: {
@@ -33,11 +35,18 @@ export function WorkspaceShellProvider({
   readonly boards?: readonly unknown[];
   readonly currentUserInitials: string;
   readonly roadmapOrigin?: string;
+  readonly roadmapTrial?: boolean;
   readonly children: ReactNode;
 }) {
   const value = useMemo<WorkspaceShellValue>(
-    () => ({ workspaces, boards, currentUserInitials, roadmapOrigin }),
-    [workspaces, boards, currentUserInitials, roadmapOrigin]
+    () => ({
+      workspaces,
+      boards,
+      currentUserInitials,
+      roadmapOrigin,
+      roadmapTrial,
+    }),
+    [workspaces, boards, currentUserInitials, roadmapOrigin, roadmapTrial]
   );
 
   return (
@@ -61,4 +70,8 @@ export function useWorkspaceShellCurrentUserInitials(): string {
 
 export function useRoadmapOrigin() {
   return useContext(WorkspaceShellContext).roadmapOrigin;
+}
+
+export function useRoadmapTrial() {
+  return useContext(WorkspaceShellContext).roadmapTrial;
 }

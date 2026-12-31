@@ -16,15 +16,20 @@ const saved = z.object({
   shortLink: z.string().min(1).nullable(),
 });
 
-async function request(path: string, body?: string) {
+async function request(
+  path: string,
+  body?: string,
+  beforeSend?: () => Promise<void>
+) {
   const origin = nestPublicBaseUrl();
   if (!isLocalRoadmapOrigin(origin)) {
-    throw new Error("Markdown import requires a local Trellix API.");
+    throw new Error("Markdown requires a local Trellix API.");
   }
   const token = await getToken();
   if (!token) {
-    throw new Error("Sign in again to import this board.");
+    throw new Error("Sign in again and retry.");
   }
+  await beforeSend?.();
   const response = await fetch(`${origin}/api/${path}`, {
     body,
     method: body ? "POST" : "GET",
@@ -35,8 +40,12 @@ async function request(path: string, body?: string) {
     cache: "no-store",
     redirect: "error",
   });
+  return readResponse(response, path);
+}
+
+async function readResponse(response: Response, path: string) {
   if (response.status === 401) {
-    throw new Error("Sign in again to import this board.");
+    throw new Error("Sign in again and retry.");
   }
   if (response.status === 403) {
     throw new Error("Choose a workspace you own.");
@@ -48,10 +57,20 @@ async function request(path: string, body?: string) {
   }
   if (response.status === 400 || response.status === 413) {
     throw new Error(
-      "The board exceeds import limits or contains invalid items. Check the roadmap and try again."
+      "The roadmap exceeds size limits or has invalid items. Check the file and try again."
     );
   }
   if (response.status === 409) {
+    if (path.endsWith("/sync")) {
+      const problem = z
+        .object({ response: z.object({ message: z.string() }) })
+        .safeParse(await response.json());
+      throw new Error(
+        problem.success
+          ? problem.data.response.message
+          : "Reload the board and try syncing again."
+      );
+    }
     throw new Error("This request was already used. Preview the file again.");
   }
   if (!response.ok) {
@@ -94,4 +113,33 @@ export async function connectRoadmap(
   return saved
     .extend({ existing: z.boolean() })
     .parse(await request("roadmaps/connect", body));
+}
+
+const syncResult = z.object({
+  added: z.int().nonnegative(),
+  updated: z.int().nonnegative(),
+  focusChanged: z.boolean(),
+  syncedAt: z.iso.datetime(),
+});
+
+export async function syncRoadmap(
+  boardId: string,
+  roadmap: Roadmap,
+  source: {
+    filename: string;
+    revision: string;
+    baseRevision: string;
+    baseSyncedAt: string | null;
+  },
+  checkFile: () => Promise<void>
+) {
+  const { lists, focus } = connectedBoard(roadmap);
+  const body = JSON.stringify({ lists, focus, ...source });
+  return syncResult.parse(
+    await request(
+      `roadmaps/${encodeURIComponent(boardId)}/sync`,
+      body,
+      checkFile
+    )
+  );
 }

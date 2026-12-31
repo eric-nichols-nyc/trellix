@@ -79,7 +79,12 @@ export type BoardList = ListOrderingRow & {
 };
 
 export type BoardDetail = {
-  roadmap?: { filename: string; revision: string };
+  roadmap?: {
+    filename: string;
+    revision: string;
+    syncedAt?: string | null;
+    focus?: string;
+  };
   id: string;
   name: string;
   shortLink: string;
@@ -238,6 +243,31 @@ function normalizeBoardList(raw: unknown): BoardList {
   };
 }
 
+function normalizeRoadmap(value: unknown): BoardDetail["roadmap"] {
+  if (
+    !value ||
+    typeof value !== "object" ||
+    !("filename" in value) ||
+    typeof value.filename !== "string" ||
+    !("revision" in value) ||
+    typeof value.revision !== "string"
+  ) {
+    return;
+  }
+  return {
+    filename: value.filename,
+    revision: value.revision,
+    syncedAt:
+      "syncedAt" in value && typeof value.syncedAt === "string"
+        ? value.syncedAt
+        : null,
+    focus:
+      "focus" in value && typeof value.focus === "string"
+        ? value.focus
+        : undefined,
+  };
+}
+
 /** Maps a Nest/Prisma board JSON payload into the shape the board UI expects. */
 export function normalizeBoardDetailPayload(raw: unknown): BoardDetail {
   if (raw === null || typeof raw !== "object") {
@@ -246,19 +276,7 @@ export function normalizeBoardDetailPayload(raw: unknown): BoardDetail {
   const b = raw as Record<string, unknown>;
   const lists = Array.isArray(b.lists) ? b.lists : [];
   return {
-    ...(b.roadmap &&
-    typeof b.roadmap === "object" &&
-    "filename" in b.roadmap &&
-    typeof b.roadmap.filename === "string" &&
-    "revision" in b.roadmap &&
-    typeof b.roadmap.revision === "string"
-      ? {
-          roadmap: {
-            filename: b.roadmap.filename,
-            revision: b.roadmap.revision,
-          },
-        }
-      : {}),
+    roadmap: normalizeRoadmap(b.roadmap),
     id: String(b.id),
     name: String(b.name),
     shortLink: typeof b.shortLink === "string" ? b.shortLink : "",

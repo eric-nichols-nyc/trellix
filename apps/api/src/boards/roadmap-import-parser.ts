@@ -5,7 +5,7 @@ import express, { type Express } from "express";
 // JSON parser on unrelated routes because it detects middleware by name.
 export function registerImportParser(app: Express) {
   app.post(
-    ["/api/roadmaps/import", "/api/roadmaps/connect"],
+    ["/api/roadmaps/import", "/api/roadmaps/connect", "/api/roadmaps/:id/sync"],
     express.json({ limit: "2mb" })
   );
 }

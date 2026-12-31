@@ -79,6 +79,16 @@ export async function readMarkdownFile(file: File): Promise<ReadResult> {
   }
 }
 
+export function readConnectedFile(
+  origin: string,
+  handle: FileSystemFileHandle
+): Promise<ReadResult> {
+  if (!localBrowser(origin)) {
+    return Promise.resolve({ status: "unavailable" });
+  }
+  return read(handle);
+}
+
 async function read(selection: Selection): Promise<ReadResult> {
   try {
     if (

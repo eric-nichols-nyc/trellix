@@ -105,6 +105,9 @@ export default async function WorkspaceLayout({
         boards={initialBoards}
         currentUserInitials={currentUserInitials}
         roadmapOrigin={roadmapOrigin}
+        roadmapTrial={
+          !!roadmapOrigin && process.env.TRELLIX_ROADMAP_TRIAL === "1"
+        }
         workspaces={state.workspaces}
       >
         <GlobalHeader

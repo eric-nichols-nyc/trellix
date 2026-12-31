@@ -209,6 +209,7 @@ model RoadmapConnection {
   revision    String
   requestHash String
   focus       String?
+  syncedAt    DateTime?
   createdAt   DateTime         @default(now())
   mappings    RoadmapMapping[]
 
