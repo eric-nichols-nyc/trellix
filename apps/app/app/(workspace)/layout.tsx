@@ -50,13 +50,6 @@ async function loadWorkspaceGateState(): Promise<WorkspaceGateState> {
     if (e instanceof BoardApiError && e.status === 409) {
       return { kind: "wait", variant: "link" };
     }
-    if (e instanceof BoardApiError && e.status === 403) {
-      return {
-        kind: "wait",
-        variant: "error",
-        detail: "Sign out and verify your email to access your workspace.",
-      };
-    }
     if (e instanceof BoardApiError && e.status === 404) {
       return { kind: "wait", variant: "provisioning" };
     }

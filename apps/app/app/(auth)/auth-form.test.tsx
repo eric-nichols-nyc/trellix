@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { AuthForm } from "./auth-form";
 
@@ -6,14 +6,15 @@ const api = vi.hoisted(() => ({
   signIn: { email: vi.fn() },
   signUp: { email: vi.fn() },
   emailOtp: {
-    sendVerificationOtp: vi.fn(),
-    verifyEmail: vi.fn(),
     requestPasswordReset: vi.fn(),
     resetPassword: vi.fn(),
   },
 }));
 vi.mock("@/lib/auth/client", () => ({ authClient: api }));
-afterEach(() => vi.resetAllMocks());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.resetAllMocks();
+});
 
 function fill(label: string, value: string) {
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
@@ -34,27 +35,30 @@ it("keeps invalid passwords out of the workspace and supports retry", async () =
   expect(screen.getByRole("button", { name: "Sign in" })).toBeEnabled();
 });
 
-it("requires a valid email code on registration", async () => {
+it("opens a new workspace without a signup email challenge", async () => {
+  const replace = vi.fn();
+  vi.stubGlobal("location", { replace });
   api.signUp.email.mockResolvedValue({
-    data: { user: { emailVerified: false } },
-  });
-  api.emailOtp.sendVerificationOtp.mockResolvedValue({ error: null });
-  api.emailOtp.verifyEmail.mockResolvedValue({
-    error: { message: "Invalid code" },
+    data: { token: "test-session", user: { emailVerified: false } },
   });
   render(<AuthForm initial="register" />);
   fill("Full name", "Test Owner");
   fill("Email", "owner@example.test");
   fill("Password", "test input");
   click("Create account");
-  await screen.findByLabelText("Verification code");
-  expect(api.emailOtp.sendVerificationOtp).toHaveBeenCalledWith({
-    email: "owner@example.test",
-    type: "email-verification",
-  });
-  fill("Verification code", "123456");
-  click("Verify email");
-  expect(await screen.findByRole("alert")).toHaveTextContent("Invalid code");
+  await waitFor(() => expect(replace).toHaveBeenCalledWith("/w"));
+  expect(screen.queryByLabelText("Verification code")).toBeNull();
+  expect(api.emailOtp.requestPasswordReset).not.toHaveBeenCalled();
+});
+
+it("stays on the form when signup returns no session", async () => {
+  api.signUp.email.mockResolvedValue({ data: { token: null } });
+  render(<AuthForm initial="register" />);
+  fill("Full name", "Test Owner");
+  fill("Email", "owner@example.test");
+  fill("Password", "test input");
+  click("Create account");
+  expect(await screen.findByRole("alert")).toHaveTextContent("sign in");
 });
 
 it("requests a reset code and returns to sign-in after recovery", async () => {

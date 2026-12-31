@@ -1,8 +1,4 @@
-import {
-  ConflictException,
-  ForbiddenException,
-  UnauthorizedException,
-} from "@nestjs/common";
+import { ConflictException, UnauthorizedException } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import { describe, expect, it, vi } from "vitest";
 import { PrismaService } from "../prisma/prisma.service";
@@ -11,7 +7,7 @@ import { UsersService } from "./users.service";
 const subject = "5b05851d-65b6-49af-be9e-29a50b65a08a";
 const identity = {
   email: "Owner@example.test",
-  emailVerified: true,
+  emailVerified: false,
   name: "Test Owner",
   image: null,
   ownerId: null,
@@ -50,19 +46,19 @@ async function setup() {
 }
 
 describe("Trellix account ownership", () => {
-  it("refuses inactive or unverified accounts before touching local data", async () => {
+  it("refuses inactive identities before touching local data", async () => {
     const { users, db } = await setup();
-    db.$queryRaw
-      .mockResolvedValueOnce([])
-      .mockResolvedValueOnce([
-        { ...identity, emailVerified: false, ownerId: "owner" },
-      ]);
+    db.$queryRaw.mockResolvedValueOnce([]);
     await expect(users.resolveOwner(subject)).rejects.toThrow(
       UnauthorizedException
     );
-    await expect(users.resolveOwner(subject)).rejects.toThrow(
-      ForbiddenException
-    );
+    expect(db.$transaction).not.toHaveBeenCalled();
+  });
+
+  it("resolves an active owner without a verified email", async () => {
+    const { users, db } = await setup();
+    db.$queryRaw.mockResolvedValueOnce([{ ...identity, ownerId: "owner" }]);
+    await expect(users.resolveOwner(subject)).resolves.toBe("owner");
     expect(db.$transaction).not.toHaveBeenCalled();
   });
 

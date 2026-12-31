@@ -1,6 +1,5 @@
 import {
   ConflictException,
-  ForbiddenException,
   Injectable,
   UnauthorizedException,
 } from "@nestjs/common";
@@ -12,7 +11,6 @@ const WHITESPACE = /\s+/;
 
 type Identity = {
   email: string;
-  emailVerified: boolean;
   name: string;
   image: string | null;
   ownerId: string | null;
@@ -25,14 +23,11 @@ export class UsersService {
   async resolveOwner(subject: string) {
     // Check live membership even for a correctly signed token issued before deletion.
     const [identity] = await this.prisma.$queryRaw<Identity[]>`
-      SELECT a.email, a."emailVerified", a.name, a.image, u.id AS "ownerId"
+      SELECT a.email, a.name, a.image, u.id AS "ownerId"
       FROM neon_auth."user" a LEFT JOIN "User" u ON u."authUserId" = a.id
       WHERE a.id = ${subject}::uuid AND a.banned IS NOT TRUE`;
     if (!identity) {
       throw new UnauthorizedException("Inactive account");
-    }
-    if (!identity.emailVerified) {
-      throw new ForbiddenException("Verify your email before continuing");
     }
     if (identity.ownerId) {
       return identity.ownerId;
@@ -45,7 +40,7 @@ export class UsersService {
       // Concurrent loaders for one new identity serialize on its row.
       const locked = await tx.$queryRaw<{ id: string }[]>`
         SELECT id FROM neon_auth."user" WHERE id = ${subject}::uuid
-          AND email = ${identity.email} AND "emailVerified" AND banned IS NOT TRUE FOR UPDATE`;
+          AND email = ${identity.email} AND banned IS NOT TRUE FOR UPDATE`;
       if (!locked.length) {
         throw new UnauthorizedException();
       }
@@ -90,7 +85,7 @@ export class UsersService {
     const count = await this.prisma.$executeRaw`
       UPDATE "User" AS u SET "authUserId"=a.id, "updatedAt"=CURRENT_TIMESTAMP
       FROM neon_auth."user" AS a
-      WHERE a.id=${subject}::uuid AND a."emailVerified" AND a.banned IS NOT TRUE
+      WHERE a.id=${subject}::uuid AND a.banned IS NOT TRUE
         AND u."clerkUserId"=${legacyId} AND u."authUserId" IS NULL
         AND lower(u.email)=lower(a.email)
         AND NOT EXISTS (SELECT 1 FROM "User" WHERE "authUserId"=a.id)`;

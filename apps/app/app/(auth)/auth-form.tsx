@@ -8,18 +8,13 @@ import Link from "next/link";
 import { type FormEvent, useState } from "react";
 import { authClient } from "@/lib/auth/client";
 
-type Mode = "login" | "register" | "verify" | "forgot" | "reset";
+type Mode = "login" | "register" | "forgot" | "reset";
 const copy = {
   login: ["Welcome back", "Sign in to your Trellix workspace.", "Sign in"],
   register: [
     "Create your account",
     "Start organizing your work with Trellix.",
     "Create account",
-  ],
-  verify: [
-    "Check your email",
-    "Enter the verification code sent to",
-    "Verify email",
   ],
   forgot: [
     "Forgot your password?",
@@ -40,7 +35,7 @@ export function AuthForm({ initial }: { initial: "login" | "register" }) {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [title, hint, action] = copy[mode];
-  const code = mode === "verify" || mode === "reset";
+  const code = mode === "reset";
   const entry = mode === "login" || mode === "register";
   const change = (next: Mode) => {
     setError("");
@@ -61,22 +56,16 @@ export function AuthForm({ initial }: { initial: "login" | "register" }) {
     }
   }
 
-  async function sendCode(type: "verify" | "reset") {
-    const result =
-      type === "verify"
-        ? await authClient.emailOtp.sendVerificationOtp({
-            email,
-            type: "email-verification",
-          })
-        : await authClient.emailOtp.requestPasswordReset({ email });
+  async function sendResetCode() {
+    const result = await authClient.emailOtp.requestPasswordReset({ email });
     if (result.error) {
       setError(
         result.error.message || "Couldn’t send the code. Please try again."
       );
       return;
     }
-    change(type);
-    if (mode === type) {
+    change("reset");
+    if (mode === "reset") {
       setNotice("A new code has been requested.");
     }
   }
@@ -87,36 +76,33 @@ export function AuthForm({ initial }: { initial: "login" | "register" }) {
         ? await authClient.signIn.email({ email, password })
         : await authClient.signUp.email({ email, password, name });
     if (result.error) {
-      if (result.error.code === "EMAIL_NOT_VERIFIED") {
-        return sendCode("verify");
-      }
       return setError(
         mode === "login"
           ? "Check your email and password and try again."
           : result.error.message || "Couldn’t create your account."
       );
     }
-    if (!result.data?.user.emailVerified) {
-      return sendCode("verify");
+    if (!result.data?.token) {
+      setError(
+        "No session was created. Please sign in or reset your password."
+      );
+      return;
     }
     window.location.replace("/w");
   }
 
-  async function finishChallenge(otp: string, password: string) {
-    const { error: failure } =
-      mode === "reset"
-        ? await authClient.emailOtp.resetPassword({ email, otp, password })
-        : await authClient.emailOtp.verifyEmail({ email, otp });
+  async function resetPassword(otp: string, password: string) {
+    const { error: failure } = await authClient.emailOtp.resetPassword({
+      email,
+      otp,
+      password,
+    });
     if (failure) {
       setError(failure.message || "Check the code and try again.");
       return;
     }
-    if (mode === "reset") {
-      change("login");
-      setNotice("Password updated. Sign in with your new password.");
-      return;
-    }
-    window.location.replace("/w");
+    change("login");
+    setNotice("Password updated. Sign in with your new password.");
   }
 
   async function submit(e: FormEvent<HTMLFormElement>) {
@@ -126,10 +112,10 @@ export function AuthForm({ initial }: { initial: "login" | "register" }) {
     const otp = String(fields.get("otp") ?? "").trim();
     await run(async () => {
       if (mode === "forgot") {
-        return sendCode("reset");
+        return sendResetCode();
       }
       if (code) {
-        return finishChallenge(otp, password);
+        return resetPassword(otp, password);
       }
       await enterAccount(String(fields.get("name") ?? "").trim(), password);
     });
@@ -247,9 +233,7 @@ export function AuthForm({ initial }: { initial: "login" | "register" }) {
           back={() => change("login")}
           busy={busy}
           mode={mode}
-          resend={() =>
-            run(() => sendCode(mode === "verify" ? "verify" : "reset"))
-          }
+          resend={() => run(sendResetCode)}
         />
       </section>
     </main>
@@ -265,7 +249,7 @@ function PasswordField({
   change: (next: Mode) => void;
   busy: boolean;
 }) {
-  if (mode === "forgot" || mode === "verify") {
+  if (mode === "forgot") {
     return null;
   }
   return (
@@ -314,7 +298,7 @@ function AuthNavigation({
   resend: () => Promise<void>;
 }) {
   const entry = mode === "login" || mode === "register";
-  const code = mode === "verify" || mode === "reset";
+  const code = mode === "reset";
   return (
     <div className="mt-5 flex justify-center gap-2 text-muted-foreground text-sm">
       {entry ? (
