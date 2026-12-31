@@ -18,6 +18,15 @@ export async function DELETE(request: Request) {
       method: "DELETE",
       headers: { Authorization: `Bearer ${token}` },
     });
+    if (response.status === 409) {
+      return NextResponse.json(
+        {
+          error:
+            "Account deletion blocked. Check for connected roadmap boards.",
+        },
+        { status: 409 }
+      );
+    }
     if (response.ok) {
       return NextResponse.json({ ok: true });
     }

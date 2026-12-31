@@ -47,6 +47,7 @@ export type BoardAttachment = {
 
 /** Card row from the API; ordering fields match Prisma `Card` and {@link CardOrderingRow}. */
 export type BoardCard = CardOrderingRow & {
+  roadmapReadOnly?: boolean;
   name: string;
   description: string | null;
   /** Archived card (off-board); not the checkbox “done” state. */

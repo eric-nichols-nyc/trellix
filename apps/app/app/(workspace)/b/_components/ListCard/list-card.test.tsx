@@ -5,13 +5,17 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ListCard } from "./list-card";
 
+const sortable = vi.hoisted(() => vi.fn());
 vi.mock("@dnd-kit/react/sortable", () => ({
-  useSortable: () => ({
-    ref: vi.fn(),
-    targetRef: vi.fn(),
-    handleRef: vi.fn(),
-    isDragging: false,
-  }),
+  useSortable: (options: unknown) => {
+    sortable(options);
+    return {
+      ref: vi.fn(),
+      targetRef: vi.fn(),
+      handleRef: vi.fn(),
+      isDragging: false,
+    };
+  },
 }));
 
 vi.mock("@/lib/auth/client", () => ({
@@ -35,7 +39,9 @@ function renderWithQuery(ui: ReactNode) {
       mutations: { retry: false },
     },
   });
-  return render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>);
+  return render(
+    <QueryClientProvider client={client}>{ui}</QueryClientProvider>
+  );
 }
 
 function listCardProps(onOpenCard?: () => void) {
@@ -64,6 +70,20 @@ describe("ListCard", () => {
     vi.clearAllMocks();
   });
 
+  it("opens a connected card without dragging, editing or toggling completion", () => {
+    const open = vi.fn();
+    const props = listCardProps(open);
+    renderWithQuery(<ListCard {...props} readOnly />);
+    expect(sortable).toHaveBeenCalledWith(
+      expect.objectContaining({ disabled: true })
+    );
+    expect(screen.queryByRole("checkbox")).toBeNull();
+    expect(screen.getAllByRole("button")).toHaveLength(1);
+    fireEvent.click(screen.getByRole("button", { name: "My task" }));
+    expect(open).toHaveBeenCalledTimes(1);
+    expect(props.onCardCompletedChange).not.toHaveBeenCalled();
+  });
+
   it("calls onOpenCard when the card surface is clicked (title area)", () => {
     const onOpenCard = vi.fn();
     renderWithQuery(<ListCard {...listCardProps(onOpenCard)} />);
@@ -78,7 +98,7 @@ describe("ListCard", () => {
     renderWithQuery(<ListCard {...listCardProps(onOpenCard)} />);
 
     fireEvent.click(
-      screen.getByRole("button", { name: /More options for card: My task/i })
+      screen.getByRole("button", { name: "More options for card: My task" })
     );
 
     expect(onOpenCard).not.toHaveBeenCalled();

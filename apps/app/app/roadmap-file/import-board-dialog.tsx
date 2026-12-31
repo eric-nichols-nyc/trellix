@@ -307,7 +307,7 @@ function SaveSummary({
         Trellix saves the lists, cards, descriptions and checklists to your
         workspace’s database. The Markdown file stays on this device.
         {connecting
-          ? " Trellix remembers read access in this browser. This trial has no sync or editing protections yet. Use test data only."
+          ? " Trellix remembers read access in this browser. Edit lists, cards and tasks in the file. Sync isn’t available yet. Use test data only."
           : " This copy won’t sync."}
       </DialogDescription>
       <div className="rounded-lg bg-muted p-3">

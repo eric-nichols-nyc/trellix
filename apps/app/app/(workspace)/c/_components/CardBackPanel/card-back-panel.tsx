@@ -1,11 +1,13 @@
 "use client";
 
 import { Card, CardHeader } from "@repo/design-system/components/ui/card";
+import { DialogTitle } from "@repo/design-system/components/ui/dialog";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 
 import type { CardRouteBoardList } from "@/lib/api/cards/load-card-route";
 import type { BoardCard } from "@/types/board-detail";
 
+import { CardCoverPickerTrigger } from "../../../b/_components/CardCoverPickerPopover/card-cover-picker-trigger";
 import { CardBackAttachments } from "../CardBackAttachments/card-back-attachments";
 import { CardBackChecklist } from "../CardBackChecklist/card-back-checklist";
 import { CardBackCover } from "../CardBackCover/card-back-cover";
@@ -14,6 +16,8 @@ import { CardBackDueDate } from "../CardBackDueDate/card-back-due-date";
 import { CardBackFooter } from "../CardBackFooter/card-back-footer";
 import { CardBackQuickAdd } from "../CardBackQuickAdd/card-back-quickadd";
 import { CardBackTitle } from "../CardBackTitle/card-back-title";
+import { CardRichText } from "../card-rich-text";
+import { UploadAttachmentsPopover } from "../UploadAttachmentsPopover/upload-attachments-popover";
 
 const CardBackCommentsLazy = lazy(async () => {
   const m = await import("../Comments/card-back-comments");
@@ -75,7 +79,7 @@ export function CardBackPanel({
 
   return (
     <Card
-      className="w-full overflow-hidden rounded-xl bg-zinc-900 p-0 shadow-2xl"
+      className="w-full overflow-hidden rounded-xl bg-zinc-900 p-0 text-zinc-100 shadow-2xl"
       ref={panelRef}
     >
       <CardHeader className="gap-0">
@@ -89,30 +93,41 @@ export function CardBackPanel({
           listName={listName}
           mode={mode}
           onRequestClose={onRequestClose}
+          readOnly={card.roadmapReadOnly}
         />
       </CardHeader>
 
       <div className="flex max-h-[min(70vh,720px)] min-h-0 flex-col lg:flex-row">
         <div className="min-h-0 flex-1 overflow-y-auto p-6 lg:min-w-0">
-          <CardBackTitle
-            cardId={card.id}
-            completed={completed}
-            key={card.id}
-            mode={mode}
-            onCompletedChange={setCompleted}
-            title={card.name}
-          />
-
-          <CardBackQuickAdd boardRouteKey={boardRouteKey} cardId={card.id} />
-
-          <CardBackDueDate dueDate={card.dueDate} />
-
-          <CardBackDescription
-            boardRouteKey={boardRouteKey}
-            cardId={card.id}
-            onChange={setDescription}
-            value={description}
-          />
+          {card.roadmapReadOnly ? (
+            <RoadmapCardDetails
+              boardRouteKey={boardRouteKey}
+              card={card}
+              mode={mode}
+            />
+          ) : (
+            <>
+              <CardBackTitle
+                cardId={card.id}
+                completed={completed}
+                key={card.id}
+                mode={mode}
+                onCompletedChange={setCompleted}
+                title={card.name}
+              />
+              <CardBackQuickAdd
+                boardRouteKey={boardRouteKey}
+                cardId={card.id}
+              />
+              <CardBackDueDate dueDate={card.dueDate} />
+              <CardBackDescription
+                boardRouteKey={boardRouteKey}
+                cardId={card.id}
+                onChange={setDescription}
+                value={description}
+              />
+            </>
+          )}
 
           <CardBackAttachments attachments={card.attachments} />
 
@@ -146,5 +161,42 @@ export function CardBackPanel({
         }
       />
     </Card>
+  );
+}
+
+function RoadmapCardDetails({
+  card,
+  boardRouteKey,
+  mode,
+}: Pick<CardBackPanelProps, "card" | "boardRouteKey" | "mode">) {
+  const Title = mode === "modal" ? DialogTitle : "h1";
+  return (
+    <div className="mb-5 space-y-3">
+      <Title className="wrap-anywhere text-xl font-semibold text-zinc-100">
+        {card.name}
+      </Title>
+      <p className="text-sm text-zinc-300">
+        Read-only · Edit this card in the Markdown roadmap.
+      </p>
+      <div className="flex gap-2 items-center">
+        <UploadAttachmentsPopover
+          boardRouteKey={boardRouteKey}
+          cardId={card.id}
+        />
+        <CardCoverPickerTrigger
+          boardKey={boardRouteKey}
+          cardId={card.id}
+          coverColor={card.coverColor}
+          coverImage={card.coverImage}
+          hasCover={!!(card.coverColor || card.coverImage)}
+        />
+      </div>
+      {!!card.description && (
+        <CardRichText
+          className="whitespace-pre-wrap wrap-anywhere text-sm text-zinc-200"
+          html={card.description}
+        />
+      )}
+    </div>
   );
 }

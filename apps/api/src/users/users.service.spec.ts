@@ -26,6 +26,7 @@ async function setup() {
     workspace: { findUnique: vi.fn().mockResolvedValue(null) },
   };
   const db = {
+    hasRoadmaps: async () => false,
     $queryRaw: vi.fn().mockResolvedValue([identity]),
     $executeRaw: vi.fn(),
     $transaction: vi.fn((run: (client: typeof tx) => Promise<unknown>) =>

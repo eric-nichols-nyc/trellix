@@ -2,7 +2,7 @@
 
 import { Button } from "@repo/design-system/components/ui/button";
 import { cn } from "@repo/design-system/lib/utils";
-import { ArrowLeft, Image as ImageIcon, MoreHorizontal, X } from "lucide-react";
+import { Image as ImageIcon, MoreHorizontal, X } from "lucide-react";
 import NextImage from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
@@ -15,6 +15,7 @@ const chromeIconButtonClass =
   "h-10 w-10 shrink-0 rounded-lg bg-[#2a2d35] text-white/70 hover:bg-[#3a3d45] hover:text-white";
 
 export type CardBackCoverProps = {
+  readOnly?: boolean;
   boardLists: CardRouteBoardList[];
   boardName: string;
   coverColor: string | null;
@@ -27,6 +28,7 @@ export type CardBackCoverProps = {
 };
 
 export function CardBackCover({
+  readOnly,
   boardLists,
   boardName,
   coverColor,
@@ -51,31 +53,41 @@ export function CardBackCover({
   return (
     <div className="rounded-t-xl border-zinc-800 border-b bg-[#1a1d24] p-4 text-white">
       <div className="flex items-center justify-between gap-4">
-        <MoveCardPopover
-          boardLists={boardLists}
-          boardName={boardName}
-          currentListId={currentListId}
-          listName={listName}
-          variant="cover"
-        />
+        {readOnly ? (
+          <span className="truncate text-sm" title={listName}>
+            {listName}
+          </span>
+        ) : (
+          <MoveCardPopover
+            boardLists={boardLists}
+            boardName={boardName}
+            currentListId={currentListId}
+            listName={listName}
+            variant="cover"
+          />
+        )}
 
         <div className="flex shrink-0 items-center gap-4">
-          <Button
-            className={`${chromeIconButtonClass} size-4`}
-            size="icon"
-            type="button"
-            variant="ghost"
-          >
-            <ImageIcon className="size-4" />
-          </Button>
-          <Button
+          {!readOnly && (
+            <>
+              <Button
                 className={`${chromeIconButtonClass} size-4`}
                 size="icon"
-            type="button"
-            variant="ghost"
-          >
-            <MoreHorizontal className="size-5" />
-          </Button>
+                type="button"
+                variant="ghost"
+              >
+                <ImageIcon className="size-4" />
+              </Button>
+              <Button
+                className={`${chromeIconButtonClass} size-4`}
+                size="icon"
+                type="button"
+                variant="ghost"
+              >
+                <MoreHorizontal className="size-5" />
+              </Button>
+            </>
+          )}
           {mode === "modal" ? (
             <Button
               aria-label="Close card"
@@ -90,7 +102,7 @@ export function CardBackCover({
           ) : (
             <Button
               asChild
-                className={`${chromeIconButtonClass} size-4`}
+              className={`${chromeIconButtonClass} size-4`}
               size="icon"
               variant="ghost"
             >

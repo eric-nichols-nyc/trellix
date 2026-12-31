@@ -13,6 +13,7 @@ function setup(secondBoard = "board") {
     card: { update },
   };
   const prisma = {
+    hasRoadmaps: async () => true,
     $transaction: (fn: (db: typeof tx) => Promise<void>) => fn(tx),
     card: { findMany: vi.fn() },
   };

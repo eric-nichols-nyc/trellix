@@ -85,6 +85,7 @@ export function ListCardDragPreview({
 }
 
 export type ListCardProps = {
+  readOnly?: boolean;
   boardKey: string;
   cardId: string;
   columnId: string;
@@ -119,6 +120,7 @@ export type ListCardProps = {
  * `ListCardDragPreview` in `board-lists.tsx`, not a pixel clone of this tree.
  */
 export const ListCard = memo(function ListCardFrame({
+  readOnly = false,
   boardKey,
   cardId,
   columnId,
@@ -242,6 +244,7 @@ export const ListCard = memo(function ListCardFrame({
   // Card is a sortable "item" scoped to this list; reorder vs other items,
   // or move to another list when the column sortable accepts "item".
   const { ref, targetRef, handleRef, isDragging } = useSortable({
+    disabled: readOnly,
     id: cardId,
     index,
     group: columnId,
@@ -251,12 +254,13 @@ export const ListCard = memo(function ListCardFrame({
   });
 
   // Single callback: dnd-kit wants both refs on the measured list row.
+  const dragHandle = readOnly ? undefined : handleRef;
   const setLiRef = useCallback(
     (node: HTMLLIElement | null) => {
-      ref(node);
-      targetRef(node);
+      ref(readOnly ? null : node);
+      targetRef(readOnly ? null : node);
     },
-    [ref, targetRef]
+    [ref, targetRef, readOnly]
   );
 
   // Leaving the card while the completion checkbox is focused avoids a stuck
@@ -310,48 +314,62 @@ export const ListCard = memo(function ListCardFrame({
       <div
         className={cn(
           LIST_CARD_SURFACE_CLASSNAME,
-          "cursor-grab touch-none active:cursor-grabbing"
+          readOnly
+            ? "cursor-pointer hover:ring-2 hover:ring-sky-400"
+            : "cursor-grab touch-none active:cursor-grabbing"
         )}
         onClick={handleSurfaceClick}
         onMouseLeave={handleMouseLeave}
-        ref={handleRef}
+        ref={dragHandle}
       >
         <CardFrontCover coverColor={coverColor} coverImage={coverImage} />
-        <CardEditorPopover
-          boardKey={boardKey}
-          cardId={cardId}
-          cardTitle={title}
-          coverColor={coverColor ?? null}
-          coverImage={coverImage ?? null}
-          dueDate={dueDate}
-          hasCover={
-            String(coverImage ?? "").trim() !== "" ||
-            String(coverColor ?? "").trim() !== ""
-          }
-          onArchive={onArchive}
-          onEditTitle={toggleTitleEdit}
-          onOpenCard={onOpenCard}
-        />
+        {!readOnly && (
+          <CardEditorPopover
+            boardKey={boardKey}
+            cardId={cardId}
+            cardTitle={title}
+            coverColor={coverColor ?? null}
+            coverImage={coverImage ?? null}
+            dueDate={dueDate}
+            hasCover={
+              String(coverImage ?? "").trim() !== "" ||
+              String(coverColor ?? "").trim() !== ""
+            }
+            onArchive={onArchive}
+            onEditTitle={toggleTitleEdit}
+            onOpenCard={onOpenCard}
+          />
+        )}
         <div className={LIST_CARD_CONTENT_ROW_CLASSNAME}>
           <div className="relative z-2 flex min-w-0 flex-1 flex-col">
-            <ListCardTitle
-              className={titleEditing ? "translate-x-0" : ""}
-              completed={completed}
-              completion={{
-                checked: completed,
-                disabled:
-                  saveMutation.isPending === true ||
-                  titleMutation.isPending === true,
-                onCheckedChange: handleCheckedChange,
-              }}
-              draftTitle={draftTitle}
-              editMode={titleEditing}
-              onDraftTitleChange={setDraftTitle}
-              onTitleEditCancel={cancelTitleEdit}
-              onTitleFormSubmit={commitTitle}
-              title={title}
-              titleSavePending={titleMutation.isPending}
-            />
+            {readOnly ? (
+              <button
+                className="wrap-anywhere rounded text-left text-sm text-zinc-100 focus-visible:outline-2 focus-visible:outline-sky-300"
+                onClick={onOpenCard}
+                type="button"
+              >
+                {title}
+              </button>
+            ) : (
+              <ListCardTitle
+                className={titleEditing ? "translate-x-0" : ""}
+                completed={completed}
+                completion={{
+                  checked: completed,
+                  disabled:
+                    saveMutation.isPending === true ||
+                    titleMutation.isPending === true,
+                  onCheckedChange: handleCheckedChange,
+                }}
+                draftTitle={draftTitle}
+                editMode={titleEditing}
+                onDraftTitleChange={setDraftTitle}
+                onTitleEditCancel={cancelTitleEdit}
+                onTitleFormSubmit={commitTitle}
+                title={title}
+                titleSavePending={titleMutation.isPending}
+              />
+            )}
             <div>
               <CardBadges
                 attachmentCount={attachmentCount}

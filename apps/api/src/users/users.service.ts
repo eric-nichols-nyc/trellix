@@ -3,6 +3,7 @@ import {
   Injectable,
   UnauthorizedException,
 } from "@nestjs/common";
+import { guardConnectedCascade } from "../boards/roadmap-connection";
 // biome-ignore lint/style/useImportType: Nest DI
 import { PrismaService } from "../prisma/prisma.service";
 import { allocateUniqueWorkspaceShortLink } from "../workspaces/allocate-workspace-short-link";
@@ -94,9 +95,17 @@ export class UsersService {
     });
   }
 
-  deleteAccount(id: string) {
+  async deleteAccount(id: string) {
+    const installed = await this.prisma.hasRoadmaps();
     // Both records share this database. Roll back project removal if the identity cannot be removed.
     return this.prisma.$transaction(async (tx) => {
+      if (installed) {
+        // Block concurrent child inserts until the cascade check and delete finish.
+        await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${id} FOR UPDATE`;
+        await guardConnectedCascade(tx, {
+          OR: [{ userId: id }, { workspace: { ownerId: id } }],
+        });
+      }
       const owner = await tx.user.findUnique({
         where: { id },
         select: { authUserId: true },

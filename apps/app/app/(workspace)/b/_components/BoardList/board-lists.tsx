@@ -3,8 +3,8 @@
 import { DragDropProvider, DragOverlay } from "@dnd-kit/react";
 
 import type { BoardDetail } from "@/types/board-detail";
-import { ListCardDragPreview } from "../ListCard/list-card";
 import { AddListColumn } from "../AddListColumn/add-list-column";
+import { ListCardDragPreview } from "../ListCard/list-card";
 import { BoardColumn } from "./board-column";
 import { ListColumnDragPreview } from "./list-column-drag-preview";
 import { useBoardListsCardData } from "./use-board-lists-card-data";
@@ -67,13 +67,13 @@ export const BoardLists = ({ board, boardKey }: BoardListsProps) => {
             {listIds.map((id, columnIndex) => (
               <BoardColumn
                 boardKey={boardKey}
-                cardCompleted={cardCompleted}
                 cardAttachmentCounts={cardAttachmentCounts}
-                cardCovers={cardCovers}
                 cardChecklists={cardChecklists}
-                cardDueDates={cardDueDates}
                 cardCommentCounts={cardCommentCounts}
+                cardCompleted={cardCompleted}
+                cardCovers={cardCovers}
                 cardDescriptions={cardDescriptions}
+                cardDueDates={cardDueDates}
                 cardIds={cardsByList[id] ?? []}
                 cardTitles={cardTitles}
                 columnIndex={columnIndex}
@@ -86,11 +86,14 @@ export const BoardLists = ({ board, boardKey }: BoardListsProps) => {
                 onCardCompletedChange={setCardCompletedForId}
                 onCardTitleChange={setCardTitleForId}
                 onOpenCard={handleOpenCard}
+                readOnly={!!board.roadmap}
                 title={listTitles[id] ?? "List"}
               />
             ))}
           </ul>
-          <AddListColumn boardId={board.id} boardKey={boardKey} />
+          {!board.roadmap && (
+            <AddListColumn boardId={board.id} boardKey={boardKey} />
+          )}
         </div>
         {/* Portal’d layer under the pointer; not hit-tested. `source` matches the
             active sortable (column vs card). Width matches column inner track. */}

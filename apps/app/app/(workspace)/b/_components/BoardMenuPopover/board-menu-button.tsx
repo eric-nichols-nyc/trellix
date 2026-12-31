@@ -13,6 +13,7 @@ import { BoardMenuPopover } from "./board-menu-popover";
 const BOARD_MENU_PANEL_Z = 200;
 
 type BoardMenuButtonProps = {
+  connected?: boolean;
   boardBackground: BoardBackgroundStyleSource;
   boardId: string;
   starred: boolean;
@@ -47,6 +48,7 @@ function placePanelNearTrigger(
 }
 
 export function BoardMenuButton({
+  connected,
   boardBackground,
   boardId,
   boardKey,
@@ -116,6 +118,7 @@ export function BoardMenuButton({
                 boardId={boardId}
                 boardKey={boardKey}
                 boardName={boardName}
+                connected={connected}
                 onDismiss={() => setOpen(false)}
                 starred={starred}
               />

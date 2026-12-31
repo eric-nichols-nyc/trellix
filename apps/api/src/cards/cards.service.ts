@@ -8,6 +8,7 @@ import {
 import type { CreateCardInput } from "@repo/schemas";
 import type { Express } from "express";
 import {
+  editableBoard,
   roadmapBoardRead,
   roadmapItemRead,
 } from "../boards/roadmap-connection";
@@ -170,7 +171,11 @@ export class CardsService {
 
   async createForUser(listId: string, userId: string, data: CreateCardInput) {
     const list = await this.prisma.list.findFirst({
-      where: { id: listId, closed: false, board: { userId } },
+      where: {
+        id: listId,
+        closed: false,
+        board: await editableBoard(this.prisma, userId),
+      },
       select: { boardId: true },
     });
     if (!list) {
@@ -206,7 +211,8 @@ export class CardsService {
     });
   }
 
-  findOneForUser(cardKey: string, userId: string) {
+  async findOneForUser(cardKey: string, userId: string) {
+    const installed = await this.prisma.hasRoadmaps();
     return this.prisma.card.findFirstOrThrow({
       where: {
         board: { userId },
@@ -216,7 +222,7 @@ export class CardsService {
         list: true,
         board: {
           include: {
-            ...roadmapBoardRead(),
+            ...roadmapBoardRead(installed),
             lists: { where: { closed: false }, orderBy: { pos: "asc" } },
           },
         },
@@ -236,7 +242,9 @@ export class CardsService {
         },
         checklists: {
           orderBy: { pos: "asc" },
-          include: { items: { ...roadmapItemRead(), orderBy: { pos: "asc" } } },
+          include: {
+            items: { ...roadmapItemRead(installed), orderBy: { pos: "asc" } },
+          },
         },
         attachments: { orderBy: { pos: "asc" } },
         labels: true,
@@ -254,9 +262,18 @@ export class CardsService {
   }
 
   async updateForUser(cardKey: string, userId: string, data: UpdateCardDto) {
+    // Cover changes are independent of the Markdown. A mixed patch must
+    // pass the same ownership and edit checks as a structural edit.
+    const coverOnly = Object.entries(data).every(
+      ([key, value]) =>
+        value === undefined || key === "coverImage" || key === "coverColor"
+    );
+    const board = coverOnly
+      ? { userId }
+      : await editableBoard(this.prisma, userId);
     const card = await this.prisma.card.findFirst({
       where: {
-        board: { userId },
+        board,
         OR: [{ id: cardKey }, { shortLink: cardKey }],
       },
       select: { id: true, boardId: true },
@@ -266,7 +283,7 @@ export class CardsService {
     }
     if (data.listId) {
       const targetList = await this.prisma.list.findUnique({
-        where: { id: data.listId, closed: false, board: { userId } },
+        where: { id: data.listId, closed: false, board },
         select: { boardId: true },
       });
       if (!targetList) {
@@ -294,6 +311,7 @@ export class CardsService {
     cardIds: string[],
     source?: CardOrder
   ) {
+    const board = await editableBoard(this.prisma, userId);
     const orders = [{ listId, cardIds }, ...(source ? [source] : [])];
     await this.prisma.$transaction(
       async (tx) => {
@@ -301,7 +319,7 @@ export class CardsService {
           where: {
             id: { in: orders.map((o) => o.listId) },
             closed: false,
-            board: { userId },
+            board,
           },
           select: {
             id: true,
@@ -345,7 +363,7 @@ export class CardsService {
   async removeForUser(cardKey: string, userId: string) {
     const card = await this.prisma.card.findFirst({
       where: {
-        board: { userId },
+        board: await editableBoard(this.prisma, userId),
         OR: [{ id: cardKey }, { shortLink: cardKey }],
       },
       select: { id: true },
