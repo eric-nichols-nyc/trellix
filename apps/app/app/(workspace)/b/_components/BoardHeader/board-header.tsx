@@ -1,3 +1,4 @@
+import { cn } from "@repo/design-system/lib/utils";
 import type { BoardBackgroundStyleSource } from "@/lib/board/get-board-background-style";
 import type { BoardDetail } from "@/types/board-detail";
 import { BoardHeaderOptions } from "../BoardHeaderOptions/board-header-options";
@@ -29,10 +30,18 @@ export const BoardHeader = ({
   <header className="relative p-[12px] js-board-header">
     <div
       aria-hidden
-      className="pointer-events-none absolute inset-0 bg-black/40"
+      className={cn(
+        "pointer-events-none absolute inset-0",
+        boardBackground.backgroundImage ? "bg-black/55" : "bg-black/40"
+      )}
     />
     <div className="relative z-10 flex min-w-0 items-center justify-between gap-2 max-sm:flex-wrap sm:gap-3">
-      <div className="min-w-0 flex-1">
+      <div
+        className={cn(
+          "min-w-0 flex-1",
+          Boolean(boardBackground.backgroundImage) && "[--foreground:white]"
+        )}
+      >
         <BoardName boardId={boardId} boardKey={boardKey} name={boardName} />
       </div>
       {roadmap !== undefined && ownerId !== undefined && (

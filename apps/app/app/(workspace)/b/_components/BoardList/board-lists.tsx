@@ -3,8 +3,8 @@
 import { DragDropProvider, DragOverlay } from "@dnd-kit/react";
 
 import type { BoardDetail } from "@/types/board-detail";
-import { ListCardDragPreview } from "../ListCard/list-card";
 import { AddListColumn } from "../AddListColumn/add-list-column";
+import { ListCardDragPreview } from "../ListCard/list-card";
 import { BoardColumn } from "./board-column";
 import { ListColumnDragPreview } from "./list-column-drag-preview";
 import { useBoardListsCardData } from "./use-board-lists-card-data";
@@ -67,13 +67,13 @@ export const BoardLists = ({ board, boardKey }: BoardListsProps) => {
             {listIds.map((id, columnIndex) => (
               <BoardColumn
                 boardKey={boardKey}
-                cardCompleted={cardCompleted}
                 cardAttachmentCounts={cardAttachmentCounts}
-                cardCovers={cardCovers}
                 cardChecklists={cardChecklists}
-                cardDueDates={cardDueDates}
                 cardCommentCounts={cardCommentCounts}
+                cardCompleted={cardCompleted}
+                cardCovers={cardCovers}
                 cardDescriptions={cardDescriptions}
+                cardDueDates={cardDueDates}
                 cardIds={cardsByList[id] ?? []}
                 cardTitles={cardTitles}
                 columnIndex={columnIndex}
@@ -105,6 +105,7 @@ export const BoardLists = ({ board, boardKey }: BoardListsProps) => {
                 <ListColumnDragPreview
                   cardIds={cardsByList[id] ?? []}
                   cardTitles={cardTitles}
+                  collapsed={source.data.collapsed === true}
                   title={listTitles[id] ?? "List"}
                 />
               );

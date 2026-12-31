@@ -16,7 +16,10 @@ export function getBoardBackgroundStyle(
 ): CSSProperties {
   const imageUrl = board.backgroundImage?.trim();
   if (imageUrl) {
-    return { backgroundImage: `url(${JSON.stringify(imageUrl)})` };
+    return {
+      backgroundColor: board.backgroundColor ?? undefined,
+      backgroundImage: `url(${JSON.stringify(imageUrl)})`,
+    };
   }
 
   const colorHex = board.backgroundColor?.trim();

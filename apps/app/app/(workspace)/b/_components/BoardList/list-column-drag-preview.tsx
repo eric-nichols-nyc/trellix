@@ -4,6 +4,7 @@ import { ListHeader } from "../ListHeader/list-header";
 
 type ListColumnDragPreviewProps = {
   title: string;
+  collapsed: boolean;
   /** Renders the same card stack as the column being dragged (read-only chrome). */
   cardIds?: string[];
   cardTitles?: Record<string, string>;
@@ -15,13 +16,28 @@ type ListColumnDragPreviewProps = {
  */
 export function ListColumnDragPreview({
   title,
+  collapsed,
   cardIds = [],
   cardTitles = {},
 }: ListColumnDragPreviewProps) {
+  if (collapsed) {
+    return (
+      <div
+        aria-hidden
+        className="pointer-events-none w-10 rounded-lg bg-[rgb(16,18,4)] shadow-lg"
+      >
+        <ListHeader cardCount={cardIds.length} collapsed title={title} />
+      </div>
+    );
+  }
   return (
     <div className="pointer-events-none w-[270px] shrink-0 cursor-grabbing">
       <div className="flex flex-col gap-2 rounded-lg bg-[rgb(16,18,4)] shadow-lg ring-2 ring-white/25">
-        <ListHeader title={title} />
+        <ListHeader
+          cardCount={cardIds.length}
+          collapsed={false}
+          title={title}
+        />
         <ol className="mx-[4px] my-0 flex min-h-0 list-none flex-col gap-2 p-0">
           {cardIds.map((cardId) => (
             <li className="relative flex list-none" key={cardId}>

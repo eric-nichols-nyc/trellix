@@ -30,11 +30,11 @@ type BoardCreatePayload = Omit<CreateBoardInput, "templateId"> & {
 
 // Retries share an owner-scoped, server-derived UUID. No client can choose a board ID.
 // The existing primary key also serializes simultaneous submissions.
-function boardRequestId({
+export function boardRequestId({
   userId,
   workspaceId,
   requestId,
-}: BoardCreatePayload) {
+}: Pick<BoardCreatePayload, "userId" | "workspaceId" | "requestId">) {
   if (!requestId) {
     return;
   }
@@ -93,6 +93,25 @@ function escapeText(text: string) {
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
+}
+
+function cardDescription(
+  description?: string,
+  research?: { text: string; urls: string[] }
+) {
+  const body = description === undefined ? null : escapeText(description);
+  if (!research) {
+    return body;
+  }
+  const links = research.urls.map(
+    (url) =>
+      `<a href="${escapeText(url)}">${escapeText(new URL(url).hostname)}</a>`
+  );
+  const html = `${body ?? ""}<p>${escapeText(research.text)}</p><p>${links.join(" · ")}</p>`;
+  if (html.length > 16_384) {
+    throw new BadRequestException("Research note too long");
+  }
+  return html;
 }
 
 @Injectable()
@@ -212,10 +231,11 @@ export class BoardsService {
     );
   }
 
-  private async insertOrderedBoard(
+  async insertOrderedBoard(
     tx: Prisma.TransactionClient,
     boardRow: Prisma.BoardUncheckedCreateInput,
-    lists: BoardTemplateDefinition["lists"]
+    lists: BoardTemplateDefinition["lists"],
+    research?: { text: string; urls: string[] }
   ) {
     const board = await tx.board.create({ data: boardRow });
     let listPos = 1000;
@@ -235,10 +255,10 @@ export class BoardsService {
         await tx.card.create({
           data: {
             name: cardDef.name,
-            description:
-              cardDef.description === undefined
-                ? null
-                : escapeText(cardDef.description),
+            description: cardDescription(
+              cardDef.description,
+              cardDef === lists[0]?.cards[0] ? research : undefined
+            ),
             checklists: {
               create: cardDef.checklists.map((group, index) => ({
                 name: group.name,

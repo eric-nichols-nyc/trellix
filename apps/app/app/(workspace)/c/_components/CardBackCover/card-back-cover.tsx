@@ -2,11 +2,12 @@
 
 import { Button } from "@repo/design-system/components/ui/button";
 import { cn } from "@repo/design-system/lib/utils";
-import { ArrowLeft, Image as ImageIcon, MoreHorizontal, X } from "lucide-react";
+import { Image as ImageIcon, MoreHorizontal, X } from "lucide-react";
 import NextImage from "next/image";
 import Link from "next/link";
-import type { CSSProperties } from "react";
 
+import { UnsplashCardCover } from "@/app/(workspace)/_components/unsplash-card-cover";
+import { isUnsplashPhoto } from "@/app/(workspace)/_components/unsplash-credit";
 import type { CardRouteBoardList } from "@/lib/api/cards/load-card-route";
 
 import { MoveCardPopover } from "../MoveCardPopover/move-card-popover";
@@ -37,17 +38,6 @@ export function CardBackCover({
   backHref,
   onRequestClose,
 }: CardBackCoverProps) {
-  const hasImage = coverImage !== null && String(coverImage).trim().length > 0;
-  const hasColor = coverColor !== null && String(coverColor).trim().length > 0;
-  const resolvedCoverImage = hasImage ? String(coverImage).trim() : null;
-
-  let fillStyle: CSSProperties | undefined;
-  if (!hasImage && hasColor) {
-    fillStyle = { backgroundColor: String(coverColor) };
-  }
-
-  const showCoverMedia = hasImage || hasColor;
-
   return (
     <div className="rounded-t-xl border-zinc-800 border-b bg-[#1a1d24] p-4 text-white">
       <div className="flex items-center justify-between gap-4">
@@ -69,8 +59,8 @@ export function CardBackCover({
             <ImageIcon className="size-4" />
           </Button>
           <Button
-                className={`${chromeIconButtonClass} size-4`}
-                size="icon"
+            className={`${chromeIconButtonClass} size-4`}
+            size="icon"
             type="button"
             variant="ghost"
           >
@@ -90,7 +80,7 @@ export function CardBackCover({
           ) : (
             <Button
               asChild
-                className={`${chromeIconButtonClass} size-4`}
+              className={`${chromeIconButtonClass} size-4`}
               size="icon"
               variant="ghost"
             >
@@ -102,28 +92,37 @@ export function CardBackCover({
         </div>
       </div>
 
-      {showCoverMedia ? (
-        <div className="mt-4 flex justify-center">
-          <div
-            className={cn(
-              "h-[160px] w-full max-w-[400px] overflow-hidden rounded-lg",
-              hasImage ? "relative" : "bg-zinc-800/50"
-            )}
-          >
-            {resolvedCoverImage ? (
-              // eslint-disable-next-line @next/next/no-img-element -- remote card cover URLs from API
-              <NextImage
-                alt=""
-                className="size-full object-cover object-bottom"
-                fill
-                src={resolvedCoverImage}
-              />
-            ) : (
-              <div aria-hidden className="size-full" style={fillStyle} />
-            )}
-          </div>
-        </div>
-      ) : null}
+      <CoverMedia color={coverColor?.trim()} image={coverImage?.trim()} />
     </div>
+  );
+}
+
+function CoverMedia({ image, color }: { image?: string; color?: string }) {
+  const frame =
+    "relative mx-auto mt-4 h-40 w-full max-w-[400px] overflow-hidden rounded-lg";
+  if (isUnsplashPhoto(image)) {
+    return <UnsplashCardCover className={frame} image={image} />;
+  }
+  if (image) {
+    return (
+      <div className={frame}>
+        <NextImage
+          alt=""
+          className="size-full object-cover object-bottom"
+          fill
+          src={image}
+        />
+      </div>
+    );
+  }
+  if (!color) {
+    return null;
+  }
+  return (
+    <div
+      aria-hidden
+      className={cn(frame, "bg-zinc-800/50")}
+      style={{ backgroundColor: color }}
+    />
   );
 }
