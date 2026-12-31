@@ -35,7 +35,7 @@ flowchart LR
 | Persistence | The API's [Prisma schema](apps/api/prisma/schema.prisma) defines the product data. [PrismaService](apps/api/src/prisma/prisma.service.ts) uses the PostgreSQL adapter and a connection pool. The local API points to Neon. |
 | Shared code | [UI primitives](packages/design-system), [shared request schemas](packages/schemas/src) and [card positioning](packages/card-positioning/src) are pnpm workspace packages. The [Turbo configuration](turbo.json) defines task dependencies. |
 
-Server loaders use `API_URL`. Browser helpers use `NEXT_PUBLIC_API_URL`. Each points at the Nest origin. The Next.js [backend health route](apps/app/app/api/backend-health/route.ts) calls Nest's `GET /api/health`. A successful probe confirms server reachability. It does not exercise browser connectivity, authenticated operations or a database query.
+Server loaders use `API_URL`. Browser helpers use `NEXT_PUBLIC_API_URL`. By default both point at the Nest origin. Protected Vercel previews can opt into a [same-origin rewrite](apps/api/docs/better-auth.md#vercel-rollout-and-rollback) by setting `NEXT_PUBLIC_API_URL=/backend`. [Server calls](apps/app/lib/api/fetch-nest.ts) restrict the deployment cookie to the configured frontend hosts and reject redirects. The Next.js [backend health route](apps/app/app/api/backend-health/route.ts) calls Nest's `GET /api/health`. A successful probe confirms server reachability. It does not exercise browser connectivity, authenticated operations or a database query.
 
 ## Identity, provisioning and access
 

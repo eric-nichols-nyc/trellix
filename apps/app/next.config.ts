@@ -1,8 +1,18 @@
-import "./env";
-
 import type { NextConfig } from "next";
+import { env } from "./env";
 
 const nextConfig: NextConfig = {
+  rewrites() {
+    if (env.NEXT_PUBLIC_API_URL !== "/backend") {
+      return Promise.resolve([]);
+    }
+    return Promise.resolve([
+      {
+        source: "/backend/api/:path*",
+        destination: `${env.API_URL}/api/:path*`,
+      },
+    ]);
+  },
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns: [

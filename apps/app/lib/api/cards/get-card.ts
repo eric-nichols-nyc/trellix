@@ -1,3 +1,4 @@
+import { fetchNest } from "@/lib/api/fetch-nest";
 import { getToken } from "@/lib/auth/server";
 
 import { BoardApiError } from "../boards/board-api-error";
@@ -9,16 +10,10 @@ export async function getCard(cardKey: string): Promise<unknown> {
     throw new Error("Not authenticated");
   }
 
-  const baseUrl = process.env.API_URL;
-  if (!baseUrl) {
-    throw new Error("API_URL is not set");
-  }
-
-  const response = await fetch(
-    `${baseUrl}/api/cards/${encodeURIComponent(cardKey)}`,
+  const response = await fetchNest(
+    `/api/cards/${encodeURIComponent(cardKey)}`,
     {
       headers: { Authorization: `Bearer ${token}` },
-      cache: "no-store",
     }
   );
 

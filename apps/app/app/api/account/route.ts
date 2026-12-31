@@ -1,5 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { env } from "@/env";
+import { fetchNest } from "@/lib/api/fetch-nest";
 import { getToken } from "@/lib/auth/server";
 
 export async function DELETE(request: Request) {
@@ -14,10 +14,9 @@ export async function DELETE(request: Request) {
     if (!token) {
       return NextResponse.json({ error: "Sign in again." }, { status: 401 });
     }
-    const response = await fetch(`${env.API_URL}/api/users/me`, {
+    const response = await fetchNest("/api/users/me", {
       method: "DELETE",
       headers: { Authorization: `Bearer ${token}` },
-      cache: "no-store",
     });
     if (response.ok) {
       return NextResponse.json({ ok: true });
@@ -56,10 +55,8 @@ export async function POST(request: NextRequest) {
       { status: 401 }
     );
   }
-  const response = await fetch(`${env.API_URL}/api/users/link`, {
+  const response = await fetchNest("/api/users/link", {
     method: "POST",
-    cache: "no-store",
-    redirect: "error",
     headers: { Authorization: `Bearer ${token}`, "X-Legacy-Session": previous },
   });
   if (!response.ok) {

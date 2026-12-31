@@ -1,4 +1,5 @@
 import { BoardApiError } from "@/lib/api/boards/board-api-error";
+import { fetchNest } from "@/lib/api/fetch-nest";
 import { getToken } from "@/lib/auth/server";
 
 function optionalStringOrNull(value: unknown): string | null {
@@ -28,21 +29,14 @@ export async function getMyWorkspaces(): Promise<MyWorkspaceSummary[]> {
     throw new Error("Not authenticated");
   }
 
-  const baseUrl = process.env.API_URL;
-  if (!baseUrl) {
-    throw new Error("API_URL is not set");
-  }
-
-  const url = `${baseUrl}/api/workspaces/mine`;
+  const url = "/api/workspaces/mine";
   let response: Response;
   try {
-    response = await fetch(url, {
+    response = await fetchNest(url, {
       headers: { Authorization: `Bearer ${token}` },
-      cache: "no-store",
     });
   } catch (cause) {
-    const msg =
-      cause instanceof Error ? cause.message : String(cause);
+    const msg = cause instanceof Error ? cause.message : String(cause);
     throw new Error(`getMyWorkspaces: fetch failed (${url}): ${msg}`, {
       cause,
     });
@@ -52,7 +46,7 @@ export async function getMyWorkspaces(): Promise<MyWorkspaceSummary[]> {
     const body = await response.text();
     throw new BoardApiError(
       response.status,
-      `${response.status} ${body}`.trim(),
+      `${response.status} ${body}`.trim()
     );
   }
 
@@ -64,7 +58,7 @@ export async function getMyWorkspaces(): Promise<MyWorkspaceSummary[]> {
   const rows = data
     .filter(
       (row): row is Record<string, unknown> =>
-        typeof row === "object" && row !== null,
+        typeof row === "object" && row !== null
     )
     .map((row): MyWorkspaceSummary | null => {
       const id = row.id;
@@ -83,7 +77,7 @@ export async function getMyWorkspaces(): Promise<MyWorkspaceSummary[]> {
       "[getMyWorkspaces] API returned",
       data.length,
       "row(s) but none matched expected shape. First item:",
-      JSON.stringify(data[0]),
+      JSON.stringify(data[0])
     );
   }
 

@@ -346,7 +346,7 @@ These paths are on the **Nest API origin**. Protected requests carry `Authorizat
 
 Most request helpers are under `lib/api/`. Checklist-copy requests currently live inside `CopyCardPopover`. Server loaders read `API_URL`; browser helpers use `nestPublicBaseUrl()`. `BoardApiError` preserves HTTP status for callers that distinguish missing resources from other failures.
 
-Next.js hosts `/api/backend-health`, `/api/auth/*` and `/api/account`. Browser board requests go directly to Nest.
+Next.js hosts `/api/backend-health`, `/api/auth/*` and `/api/account`. Browser board requests normally go directly to Nest. For [protected Vercel previews](../api/docs/better-auth.md#vercel-rollout-and-rollback), set `NEXT_PUBLIC_API_URL=/backend` to use the same-origin rewrite.
 
 ## Styling and shared UI
 

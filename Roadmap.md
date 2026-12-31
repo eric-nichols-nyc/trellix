@@ -123,6 +123,8 @@ A workspace deletion cascades into project data. Inspect the [controller](apps/a
 
 **Verification.** Both app type checks, 20 API tests, 31 frontend tests, six browser tests and uncached production builds passed. Local Vercel CLI preview builds succeeded for both projects. A production Next.js instance used the locally packaged Nest function for a persisted list edit and account deletion. Hosted verification remains pending.
 
+**Preview checks.** Both projects built with branch-specific settings. The first hosted API invocation exposed a CommonJS failure loading `jose`. After switching to native import, the hosted health endpoint returned 200 and the private workspace endpoint returned 401 without an app token. Frontend tests cover malformed health responses, credential forwarding and rejection of untrusted hosts. Cross-project access still requires a signed-in team check.
+
 **Identity checks.** Disposable fixtures used test-only verification in the isolated branch. The API refused email-only access with 409 and the browser blocked linking without prior proof. Signed test tokens covered both issuers. Two transactional link rehearsals preserved local IDs, workspaces and boards, rejected incorrect proofs and rolled back. Replaying a fixture-signed deletion twice returned 404 and left the user, workspace, board, list and card intact. Google authorization started successfully. Recovery used mocked responses and the service rejected invalid codes. Cleanup removed the test identities and preserved the original records.
 
 ## Phase 2 — Make the board reliable for daily planning
