@@ -6,9 +6,11 @@ Check off each task when you can demonstrate its outcome. Keep feature numbers s
 
 ## Current Focus
 
-**Current focus — 1.4 Switch from Clerk to Better Auth**
+**Current focus — 1.4 Verify the Better Auth production rollout**
 
-**Next in [1.4](#14--switch-from-clerk-to-better-auth).** Verify the production Google client and recovery sender. Both Vercel projects build from main with automatic domain assignment paused. Keep PR #5 open until the [cutover gates](apps/api/docs/better-auth.md#production-cutover) pass. Features 4.1 and 4.2 remain complete. Keep 4.3 pending.
+**Implementation complete.** [PR #5](https://github.com/eric-nichols-nyc/trellix/pull/5) merged into `main` at `c394aa8`. Both production domains serve that revision. Features 4.1 and 4.2 remain complete.
+
+**Next in [1.4](#14--switch-from-clerk-to-better-auth).** Confirm the production owner can sign in with Google and reopen the original boards. Reconcile the remaining [release checks](apps/api/docs/better-auth.md#production-cutover) with the operator's records before making any changes to production. Then address the incomplete migration baseline in [1.2](#12--repeatable-database-setup). Keep 4.3 pending until its ownership, database and board prerequisites pass.
 
 **First milestone.** Select a Markdown file and view it as a Kanban board. Edit tasks in Obsidian, Codex or another editor. Choose **Sync Roadmap** in Trellix to refresh the board and progress. Trellix only reads the file during this milestone.
 
@@ -153,7 +155,7 @@ Start after the demo workspace review in 0.8 and the SDK decision in 3.1.
 
 ## Phase 1 — Protect owner data and make setup reproducible
 
-Preserve the sign-in experience and prevent cross-account access under PRD §§6 and 13. Depends on 0.5 and isolated test fixtures. Exit when the HTTP access matrix, provisioning replay and clean database setup pass. A provider migration requires a separate decision.
+Preserve the sign-in experience and prevent cross-account access under PRD §§6 and 13. Depends on 0.5 and isolated test fixtures. Exit when the HTTP access matrix, provisioning replay and clean database setup pass.
 
 ### 1.1 — Workspace ownership
 
@@ -225,17 +227,16 @@ A workspace deletion cascades into project data. Inspect the [controller](apps/a
 
 ### 1.4 — Switch from Clerk to Better Auth
 
-**Release gate.** Preserve signup and sign-in under PRD §13. Registration starts a session without an email challenge. Password reset still requires a delivered code. An email match alone never transfers data. Review 1.1–1.3 and the [production checklist](apps/api/docs/better-auth.md#production-cutover) before cutover.
+**Implemented and deployed.** Next.js uses Neon-managed Better Auth. Nest verifies the token and resolves the active identity to a Trellix owner. Registration starts a session without an email challenge. Password reset requires a delivered code. An email match alone never transfers data.
 
 - [x] Evaluate Neon-managed Better Auth on Vercel with Next.js.
 - [x] Verify NestJS can validate the resulting session.
-- [ ] Compare self-hosting on Neon if managed sign-in falls short.
 - [x] Verify account ownership before linking an existing user ID.
 - [x] Rehearse linking two disposable owners in isolated transactions.
 - [x] Roll back the two test links and verify their original mappings.
 - [x] Repeat the access matrix from 1.1.
 
-#### Before retiring Clerk
+#### Authentication and release verification
 
 - [x] Complete signup without a Clerk webhook or email challenge.
 - [x] Restore a session after reload.
@@ -249,17 +250,33 @@ A workspace deletion cascades into project data. Inspect the [controller](apps/a
 - [ ] Complete Google consent and the callback with a disposable Google account.
 - [x] Remove the old provider SDK, sign-in, transfer prompt, session verifier and public transfer route.
 - [x] Rehearse the one-time owner mapping on a temporary table and reject wrong or repeated subjects.
-- [ ] Confirm the original boards after the approved production owner mapping.
 - [x] Confirm that two replays of a test-signed Clerk deletion cannot delete data.
 - [x] Restore an isolated branch at a fresh recovery point and reconcile later fixture writes.
-- [ ] Verify a production recovery point and reconcile any live writes during the approved cutover.
 - [x] Stage the approved Better Auth variables for the frontend and API.
-- [ ] Verify the production Google client and password recovery sender.
-- [ ] Disable every legacy Clerk webhook receiver before switching traffic.
+- [x] Merge Better Auth with the read-only roadmap features on `main`.
+- [x] Verify the local frontend and API use the same Neon Auth endpoint.
+- [x] Verify the local database identity migration and unique owner mapping constraint.
+- [x] Confirm both production domains serve the merged revision.
+- [x] Check API health through the production frontend.
+- [x] Confirm the production API denies anonymous workspace access.
 
-**Better Auth only.** The [account route tests](apps/app/__tests__/account-route.test.ts) check that no transfer action is exported and deletion requires a same-origin authenticated request. Nest returned 404 for the removed transfer and webhook routes. The owner confirmed Google login and repeat access in preview. A read-only check found the same local owner and two boards in both environments. The [one-time mapping](apps/api/docs/better-auth.md#keep-an-existing-workspace) succeeded once on a temporary table in the isolated branch and the transaction rolled back. No production data was migrated.
+**Production follow-up.** Record evidence for each item. Check existing mappings and migration history before considering any database operation.
 
-**Removal checks.** The frozen install, both builds, app and API type checks, four package type checks, 88 frontend tests, 18 API tests and six browser tests passed. Scoped Biome checked 15 files. The production recovery rehearsal matched all eleven product tables and migration history on a separate restore. Take a fresh recovery point at cutover.
+- [ ] Confirm Google sign-in on the production domain.
+- [ ] Confirm the mapped owner can reopen the original boards after a second sign-in.
+- [ ] Verify production password recovery email delivery.
+- [ ] Confirm the production identity migration is recorded.
+- [ ] Verify the recovery point used for the release.
+- [ ] Reconcile any writes made during the switch.
+- [ ] Confirm every legacy Clerk webhook receiver is disabled.
+
+**Deployment evidence.** Vercel reported both production domains ready at [`c394aa8`](https://github.com/eric-nichols-nyc/trellix/commit/c394aa84640c6d6dfa42d0babbf01de25678d2d1). The frontend's `/api/backend-health` returned 200 and the API's `/api/workspaces/mine` returned 401 without credentials. These probes did not exercise a signed-in account.
+
+**Local verification.** Both environment validators passed. The configured Neon endpoint returned a signing key. A read-only database check confirmed the recorded migration, nullable legacy ID and unique UUID mapping. The API on port 3001 and frontend on port 3005 passed their health checks.
+
+**Preview verification.** The [account route tests](apps/app/__tests__/account-route.test.ts) check that no transfer action is exported and deletion requires a same-origin authenticated request. Nest returned 404 for the removed transfer and webhook routes. The owner confirmed Google login and repeat access in preview. A read-only check found the same local owner and two boards in both environments. The [one-time mapping](apps/api/docs/better-auth.md#keep-an-existing-workspace) succeeded once on a temporary table in the isolated branch and the transaction rolled back. That rehearsal left production data unchanged.
+
+**Removal checks.** The frozen install, both builds, app and API type checks, four package type checks, 88 frontend tests, 18 API tests and six browser tests passed. Scoped Biome checked 15 files. The production recovery rehearsal matched all eleven product tables and migration history on a separate restore.
 
 **Earlier identity checks.** Before the transfer UI was retired, the API refused email-only linking and the UI blocked a missing legacy proof. Two transactional tests retained the local owner, workspaces, boards, lists, cards, assignments, labels, checklists, items, comments and attachments. Wrong and repeated proofs failed. A read-only join confirmed an existing dual-mapped owner still had one workspace, two boards, fourteen lists and 25 cards. Both deletion webhook requests returned 404 and the test chain remained intact.
 
@@ -824,6 +841,7 @@ These ideas remain outside Version 1. Exclude this section from active progress 
 
 ### Earlier ideas that need a separate scope decision
 
+- [ ] Compare self-hosting on Neon if managed sign-in falls short.
 - [ ] Invite users to a workspace.
 - [ ] Assign workspace roles.
 - [ ] Assign cards to users.
