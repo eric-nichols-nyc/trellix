@@ -6,7 +6,7 @@ import { postCardCommentClient } from "@/lib/api/comments/post-card-comment-clie
 import { useAuth } from "@/lib/auth/client";
 import { toast } from "@/lib/toast";
 
-import { boardDetailQueryKey } from "./board-detail-query";
+import { syncBoardCard } from "./board-detail-query";
 
 export type CreateCardCommentVariables = {
   cardId: string;
@@ -28,13 +28,11 @@ export function useCreateCardComment() {
       return postCardCommentClient(
         variables.cardId,
         { text: variables.text },
-        token,
+        token
       );
     },
     onSuccess: (_data, variables) => {
-      void queryClient.invalidateQueries({
-        queryKey: boardDetailQueryKey(variables.boardRouteKey),
-      });
+      syncBoardCard(queryClient, variables.cardId);
       router.refresh();
     },
     onError: () => {

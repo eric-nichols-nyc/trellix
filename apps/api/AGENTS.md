@@ -28,9 +28,9 @@ Collection operations generally live with the child resource. The controller for
 
 ## Preserve multi-record behavior
 
-- `BoardsService.createForUser` checks the workspace owner before resolving a template. Unknown templates return 400. Explicit background fields override corresponding template defaults. Keep board, list and card inserts together in `createBoardFromTemplate` and use its transaction client for card short-link lookups. Test creating the same template twice and rolling back a failed child insert.
-- Compare `templateCardCoverRow`, `src/cards/schemas/create-card.schema.ts` and `applyCardCoverExclusivity` when changing covers. Ordinary creation rejects two cover types. PATCH clears the opposite type and prefers an image if both values are active. Test switching both ways and clearing a cover.
-- `setListCardOrderForUser` writes positions in steps of 1,000 in one transaction. Test a repeated ID replacing another ID while retaining the correct array length. Length and membership checks alone cannot prove every card occurs once.
+- `BoardsService.createForUser` checks the workspace owner before resolving a template. Unknown templates return 400. Explicit background fields override corresponding template defaults. Keep board, list, card, checklist and item inserts together in `createBoardFromTemplate` and use its transaction client for card short-link lookups. Test creating the same template twice and rolling back a failed child insert.
+- Compare `templateCardCoverRow`, `../../packages/schemas/src/card/create-card.schema.ts` and `applyCardCoverExclusivity` when changing covers. Ordinary creation rejects two cover types. PATCH clears the opposite type and prefers an image if both values are active. Test switching both ways and clearing a cover.
+- `setListCardOrderForUser` writes active card positions in steps of 1,000. Require each active ID exactly once. A cross-list rebalance also includes the remaining source order. Verify both lists are open, owned and on the same board before moving one card in the transaction.
 
 ## External services and process lifecycle
 

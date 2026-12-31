@@ -1,5 +1,4 @@
 import { notFound } from "next/navigation";
-import { BoardApiError } from "@/lib/api/boards/board-api-error";
 import { getMyBoards } from "@/lib/api/boards/get-boards";
 import { getMyWorkspaces } from "@/lib/api/workspaces/get-my-workspaces";
 import { resolveWorkspaceFromSegment } from "@/lib/workspaces/workspace-routing";
@@ -9,21 +8,21 @@ type WorkspaceIdPageProps = {
   params: Promise<{ id: string }>;
 };
 
-export default async function WorkspaceIdPage({ params }: WorkspaceIdPageProps) {
+export default async function WorkspaceIdPage({
+  params,
+}: WorkspaceIdPageProps) {
   const { id: segment } = await params;
 
   let workspaces: Awaited<ReturnType<typeof getMyWorkspaces>> = [];
   try {
     workspaces = await getMyWorkspaces();
   } catch (error) {
-    const detail =
-      error instanceof BoardApiError
-        ? `HTTP ${error.status} ${error.message}`
-        : error instanceof Error
-          ? error.message
-          : String(error);
-    console.error(`[w/[id]] getMyWorkspaces failed — ${detail}`);
-    notFound();
+    console.error("Could not load workspaces", error);
+    return (
+      <p className="p-6" role="alert">
+        Could not load workspaces. Refresh to try again.
+      </p>
+    );
   }
 
   const workspace = resolveWorkspaceFromSegment(workspaces, segment);
@@ -38,7 +37,11 @@ export default async function WorkspaceIdPage({ params }: WorkspaceIdPageProps) 
       boards = userBoards;
     }
   } catch {
-    boards = [];
+    return (
+      <p className="p-6" role="alert">
+        Could not load boards. Refresh to try again.
+      </p>
+    );
   }
 
   return (

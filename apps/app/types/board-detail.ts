@@ -177,8 +177,7 @@ export function normalizeBoardCard(raw: unknown): BoardCard {
       if (
         rawCount !== null &&
         typeof rawCount === "object" &&
-        typeof (rawCount as { attachments?: unknown }).attachments ===
-          "number"
+        typeof (rawCount as { attachments?: unknown }).attachments === "number"
       ) {
         return (rawCount as { attachments: number }).attachments;
       }
@@ -226,7 +225,7 @@ function normalizeBoardList(raw: unknown): BoardList {
     boardId: String(l.boardId),
     createdAt: String(l.createdAt),
     updatedAt: String(l.updatedAt),
-    cards: cards.map(normalizeBoardCard),
+    cards: cards.map(normalizeBoardCard).filter((card) => !card.closed),
   };
 }
 
@@ -255,7 +254,7 @@ export function normalizeBoardDetailPayload(raw: unknown): BoardDetail {
     workspaceId: String(b.workspaceId),
     createdAt: String(b.createdAt),
     updatedAt: String(b.updatedAt),
-    lists: lists.map(normalizeBoardList),
+    lists: lists.map(normalizeBoardList).filter((list) => !list.closed),
   };
 }
 
@@ -266,7 +265,7 @@ export function normalizeBoardDetailPayload(raw: unknown): BoardDetail {
  */
 export function mergeBoardPatchResponseIntoDetail(
   previous: BoardDetail,
-  patch: unknown,
+  patch: unknown
 ): BoardDetail {
   if (patch === null || typeof patch !== "object") {
     return previous;
@@ -280,30 +279,20 @@ export function mergeBoardPatchResponseIntoDetail(
   if (typeof p.shortLink === "string") {
     next.shortLink = p.shortLink;
   }
-  if (p.background !== undefined) {
-    next.background =
-      p.background === null ? null : String(p.background);
-  }
-  if (p.backgroundImage !== undefined) {
-    next.backgroundImage =
-      p.backgroundImage === null ? null : String(p.backgroundImage);
+  for (const field of [
+    "background",
+    "backgroundImage",
+    "backgroundBottomColor",
+    "backgroundTopColor",
+    "backgroundColor",
+  ] as const) {
+    const value = p[field];
+    if (value !== undefined) {
+      next[field] = value === null ? null : String(value);
+    }
   }
   if (typeof p.backgroundBrightness === "string") {
     next.backgroundBrightness = p.backgroundBrightness;
-  }
-  if (p.backgroundBottomColor !== undefined) {
-    next.backgroundBottomColor =
-      p.backgroundBottomColor === null
-        ? null
-        : String(p.backgroundBottomColor);
-  }
-  if (p.backgroundTopColor !== undefined) {
-    next.backgroundTopColor =
-      p.backgroundTopColor === null ? null : String(p.backgroundTopColor);
-  }
-  if (p.backgroundColor !== undefined) {
-    next.backgroundColor =
-      p.backgroundColor === null ? null : String(p.backgroundColor);
   }
   if (typeof p.starred === "boolean") {
     next.starred = p.starred;

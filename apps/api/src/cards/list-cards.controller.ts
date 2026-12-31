@@ -8,6 +8,8 @@ import {
   UseGuards,
 } from "@nestjs/common";
 import {
+  type CreateCardInput,
+  createCardSchema,
   type ReorderListCardsInput,
   reorderListCardsSchema,
 } from "@repo/schemas";
@@ -16,8 +18,6 @@ import { CurrentUser } from "../auth/current-user.decorator";
 import { ZodValidationPipe } from "../common/pipes/zod-validation.pipe";
 // biome-ignore lint/style/useImportType: Nest DI needs CardsService as a runtime constructor token
 import { CardsService } from "./cards.service";
-import type { CreateCardInput } from "./schemas/create-card.schema";
-import { createCardSchema } from "./schemas/create-card.schema";
 
 @Controller("lists/:listId/cards")
 export class ListCardsController {
@@ -50,7 +50,8 @@ export class ListCardsController {
     return this.cardsService.setListCardOrderForUser(
       listId,
       userId,
-      body.cardIds
+      body.cardIds,
+      body.source
     );
   }
 }

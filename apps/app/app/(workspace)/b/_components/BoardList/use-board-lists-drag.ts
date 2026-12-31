@@ -97,7 +97,9 @@ function boardToListState(board: BoardDetail) {
   const cardTitles: Record<string, string> = {};
   const cardCompleted: Record<string, boolean> = {};
   for (const list of sortedLists) {
-    const cards = [...list.cards].sort((a, b) => a.pos - b.pos);
+    const cards = list.cards
+      .filter((c) => !c.closed)
+      .sort((a, b) => a.pos - b.pos);
     cardsByList[list.id] = cards.map((c) => c.id);
     listTitles[list.id] = list.name;
     for (const c of cards) {
@@ -154,10 +156,14 @@ function cardsByListChanged(
 }
 
 function boardStructureFingerprint(board: BoardDetail): string {
-  const lists = [...board.lists].sort((a, b) => a.pos - b.pos);
+  const lists = board.lists
+    .filter((l) => !l.closed)
+    .sort((a, b) => a.pos - b.pos);
   return lists
     .map((l) => {
-      const cards = [...l.cards].sort((a, b) => a.pos - b.pos);
+      const cards = l.cards
+        .filter((c) => !c.closed)
+        .sort((a, b) => a.pos - b.pos);
       const cardPart = cards
         .map((c) => `${c.id}\t${c.name}\t${c.completed}`)
         .join("\n");
@@ -179,14 +185,14 @@ export function useBoardListsDrag(board: BoardDetail, boardKey: string) {
   const [listTitles, setListTitles] = useState<Record<string, string>>({});
   const [cardTitles, setCardTitles] = useState<Record<string, string>>({});
   const [cardCompleted, setCardCompleted] = useState<Record<string, boolean>>(
-    {},
+    {}
   );
 
   const setCardCompletedForId = useCallback(
     (cardId: string, completed: boolean) => {
       setCardCompleted((prev) => ({ ...prev, [cardId]: completed }));
     },
-    [],
+    []
   );
 
   const setCardTitleForId = useCallback((cardId: string, nextTitle: string) => {

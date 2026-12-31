@@ -42,6 +42,7 @@ export const BoardHeader = ({
           boardId={boardId}
           boardKey={boardKey}
           boardName={boardName}
+          starred={starred}
         />
       </div>
     </div>

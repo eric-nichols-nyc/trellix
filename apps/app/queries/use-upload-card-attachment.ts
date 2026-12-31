@@ -9,7 +9,7 @@ import {
 import { useAuth } from "@/lib/auth/client";
 import { toast } from "@/lib/toast";
 
-import { boardDetailQueryKey } from "./board-detail-query";
+import { syncBoardCard } from "./board-detail-query";
 
 export type UseUploadCardAttachmentOptions = {
   readonly boardRouteKey: string;
@@ -23,7 +23,6 @@ export type UseUploadCardAttachmentOptions = {
  * then refreshes board detail cache and the Next.js router so list badges stay in sync.
  */
 export function useUploadCardAttachment({
-  boardRouteKey,
   cardId,
   onSuccess,
 }: UseUploadCardAttachmentOptions) {
@@ -45,15 +44,17 @@ export function useUploadCardAttachment({
       });
     },
     onSuccess: () => {
-      void queryClient.invalidateQueries({
-        queryKey: boardDetailQueryKey(boardRouteKey),
-      });
+      syncBoardCard(queryClient, cardId);
       router.refresh();
       toast.success("Attachment uploaded");
       onSuccess?.();
     },
     onError: () => {
-      toast.error("Could not upload attachment");
+      syncBoardCard(queryClient, cardId);
+      router.refresh();
+      toast.error(
+        "Upload interrupted. Check attachments before retrying the selected file."
+      );
     },
   });
 }

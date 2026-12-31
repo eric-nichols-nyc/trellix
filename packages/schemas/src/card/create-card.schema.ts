@@ -3,9 +3,6 @@ import { z } from "zod";
 /**
  * Body for `POST /api/lists/:listId/cards` (Nest `ListCardsController#create`).
  *
- * Keep this file aligned with `apps/api/src/cards/schemas/create-card.schema.ts`
- * until the API imports `@repo/schemas` directly (then delete the duplicate).
- *
  * **Quick add UI** usually only sends `{ name }`; other fields are optional for
  * richer clients or future forms.
  */
@@ -19,6 +16,24 @@ export const createCardSchema = z
     /** Midpoint / ordering; server defaults to `Date.now()` when omitted. */
     pos: z.number().finite().optional(),
 
+    checklists: z
+      .array(
+        z.object({
+          name: z.string().trim().min(1).max(512),
+          pos: z.number().finite(),
+          items: z
+            .array(
+              z.object({
+                name: z.string().trim().min(1).max(4096),
+                pos: z.number().finite(),
+                completed: z.boolean(),
+              })
+            )
+            .max(1000),
+        })
+      )
+      .max(100)
+      .optional(),
     closed: z.boolean().optional(),
 
     completed: z.boolean().optional(),

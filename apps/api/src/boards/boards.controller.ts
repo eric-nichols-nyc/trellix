@@ -35,6 +35,12 @@ export class BoardsController {
     return this.boardsService.findOneForUser(id, userId);
   }
 
+  @Get(":id/archive")
+  @UseGuards(AuthGuard)
+  archive(@Param("id") id: string, @CurrentUser() userId: string) {
+    return this.boardsService.archivedItems(id, userId);
+  }
+
   @Post()
   @UseGuards(AuthGuard)
   create(

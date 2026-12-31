@@ -2,7 +2,7 @@
 
 import { Badge } from "@repo/design-system/components/ui/badge";
 import { Button } from "@repo/design-system/components/ui/button";
-import { CheckSquare, Plus, Tag, Users } from "lucide-react";
+import { Plus, Tag, Users } from "lucide-react";
 
 import { UploadAttachmentsPopover } from "../UploadAttachmentsPopover/upload-attachments-popover";
 
@@ -50,15 +50,6 @@ export function CardBackQuickAdd({
           boardRouteKey={boardRouteKey}
           cardId={cardId}
         />
-        <Button
-          className={outlineChipClass}
-          size="sm"
-          type="button"
-          variant="outline"
-        >
-          <CheckSquare className="size-4" />
-          Checklist
-        </Button>
         <Button
           className={outlineChipClass}
           size="sm"

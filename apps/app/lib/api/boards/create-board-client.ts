@@ -37,7 +37,8 @@ const responseSchema = z.object({
 /** POST `/api/boards` on Nest; pass `await useAuth().getToken()`. */
 export async function createBoardClient(
   input: CreateBoardClientInput,
-  token: string
+  token: string,
+  requestId: string
 ): Promise<{ boardKey: string }> {
   const parsed = requestSchema.safeParse(input);
   if (!parsed.success) {
@@ -50,7 +51,7 @@ export async function createBoardClient(
       Authorization: `Bearer ${token}`,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify(parsed.data),
+    body: JSON.stringify({ ...parsed.data, requestId }),
     cache: "no-store",
   });
 

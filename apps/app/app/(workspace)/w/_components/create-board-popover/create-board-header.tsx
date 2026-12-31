@@ -20,8 +20,7 @@ export type CreateBoardHeaderProps =
     };
 
 export function CreateBoardHeader(props: CreateBoardHeaderProps) {
-  const stackChild =
-    "hideToolbar" in props && props.hideToolbar === true;
+  const stackChild = "hideToolbar" in props && props.hideToolbar === true;
   return (
     <CardHeader className="flex flex-col gap-0 space-y-0 border-b p-0">
       {stackChild ? null : (
@@ -38,8 +37,12 @@ export function CreateBoardHeader(props: CreateBoardHeaderProps) {
               aria-label="Close"
               className="size-8 shrink-0"
               onClick={
-                (props as Extract<CreateBoardHeaderProps, { onClose: () => void }>)
-                  .onClose
+                (
+                  props as Extract<
+                    CreateBoardHeaderProps,
+                    { onClose: () => void }
+                  >
+                ).onClose
               }
               size="icon"
               type="button"
@@ -71,10 +74,7 @@ export function CreateBoardHeader(props: CreateBoardHeaderProps) {
           </div>
         </div>
       </div>
-      <p className="px-4 pb-3 text-left text-muted-foreground text-xs leading-snug">
-        Header area for the create-board flow; wire title actions and context
-        here later.
-      </p>
+      <p className="px-4 pb-3 text-left text-muted-foreground text-xs leading-snug" />
     </CardHeader>
   );
 }

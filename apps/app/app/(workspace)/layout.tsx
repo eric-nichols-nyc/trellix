@@ -6,6 +6,7 @@ import {
   getMyWorkspaces,
   type MyWorkspaceSummary,
 } from "@/lib/api/workspaces/get-my-workspaces";
+import { isLocalRoadmapOrigin } from "@/lib/roadmaps/local-origin";
 import { WorkspaceProvisionWait } from "./_components/workspace-provision-wait";
 import { WorkspaceShellProvider } from "./_components/workspace-shell-context";
 import { GlobalHeader } from "./w/_components/global-header/global-header";
@@ -90,20 +91,27 @@ export default async function WorkspaceLayout({
   }
 
   // Same Nest session as workspaces; avoids a client-side `me` query for header facepile initials.
+  const roadmapOrigin =
+    process.env.NODE_ENV === "development" &&
+    !process.env.VERCEL &&
+    isLocalRoadmapOrigin(process.env.TRELLIX_LOCAL_ROADMAP_ORIGIN)
+      ? process.env.TRELLIX_LOCAL_ROADMAP_ORIGIN
+      : undefined;
   const currentUserInitials = await getCurrentUserInitialsFromApi();
 
   return (
     <div className="flex h-dvh min-h-0 flex-col overflow-hidden bg-background">
-      <GlobalHeader
-        initialBoards={initialBoards}
-        workspaceId={defaultWorkspaceId}
-        workspaceSummaries={state.workspaces}
-      />
       <WorkspaceShellProvider
         boards={initialBoards}
         currentUserInitials={currentUserInitials}
+        roadmapOrigin={roadmapOrigin}
         workspaces={state.workspaces}
       >
+        <GlobalHeader
+          initialBoards={initialBoards}
+          workspaceId={defaultWorkspaceId}
+          workspaceSummaries={state.workspaces}
+        />
         <div className="relative flex min-h-0 min-w-0 flex-1 overflow-hidden">
           {children}
           {modal}

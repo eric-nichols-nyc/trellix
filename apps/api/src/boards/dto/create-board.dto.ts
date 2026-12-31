@@ -4,6 +4,7 @@ import {
   IsNotEmpty,
   IsOptional,
   IsString,
+  IsUUID,
   MaxLength,
   MinLength,
   ValidateIf,
@@ -11,6 +12,10 @@ import {
 import { BoardBackgroundBrightness } from "../../../generated/prisma/client";
 
 export class CreateBoardDto {
+  @IsOptional()
+  @IsUUID()
+  requestId?: string;
+
   @ValidateIf((_o, v) => v !== undefined && v !== null)
   @IsString()
   @IsNotEmpty()

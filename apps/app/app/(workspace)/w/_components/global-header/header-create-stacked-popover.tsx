@@ -14,7 +14,7 @@ import {
   PopoverTrigger,
 } from "@repo/design-system/components/ui/popover";
 import { cn } from "@repo/design-system/lib/utils";
-import { Kanban, LayoutTemplate } from "lucide-react";
+import { FileText, Kanban, LayoutTemplate, Sparkles } from "lucide-react";
 import { type ComponentProps, useCallback, useState } from "react";
 import {
   StackedPopoverHeader,
@@ -23,6 +23,10 @@ import {
   StackedPopoverScreen,
   useStackedPopover,
 } from "@/components/stacked-popover/stacked-popover";
+import {
+  useRoadmapOrigin,
+  useWorkspaceShellWorkspaces,
+} from "../../../_components/workspace-shell-context";
 import { CreateNewBoard } from "../create-board-popover/create-new-board";
 import { TemplateGallery } from "../TemplateGallery/template-gallery";
 
@@ -34,7 +38,7 @@ type HeaderCreateStackedPopoverProps = {
   /** When true, the “Start with a template” row is non-interactive. */
   templateDisabled?: boolean;
   /** Extra props for the trigger; must not set `children`, `type`, or `variant`. */
-  triggerProps?: Omit<
+  triggerProps?: { "data-testid"?: string } & Omit<
     ComponentProps<typeof Button>,
     "children" | "type" | "variant"
   >;
@@ -68,10 +72,7 @@ function HeaderCreateBoardScreen({
         onClose={onClosePopover}
         title="Create Board"
       />
-      <CreateNewBoard
-        onCreated={onBoardCreated}
-        workspaceId={workspaceId}
-      />
+      <CreateNewBoard onCreated={onBoardCreated} workspaceId={workspaceId} />
     </>
   );
 }
@@ -80,12 +81,19 @@ function HeaderCreateBoardScreen({
  * Root menu: pushes `create-board` or `template` onto the stacked popover.
  * @param templateDisabled - Disables the template row (see {@link HeaderCreateStackedPopoverProps.templateDisabled}).
  */
-function ExampleCreateMenuItems({
+function CreationMethods({
   templateDisabled = false,
 }: {
   templateDisabled?: boolean;
 }) {
   const { push } = useStackedPopover();
+  const origin = useRoadmapOrigin();
+  const available = Boolean(
+    origin &&
+      typeof window !== "undefined" &&
+      window.location.origin === origin &&
+      "showOpenFilePicker" in window
+  );
 
   return (
     <div className="flex flex-col gap-0.5 bg-(--card-back-actions-menu-bg) p-1.5">
@@ -105,8 +113,7 @@ function ExampleCreateMenuItems({
             Create board
           </span>
           <span className="mt-1 block wrap-break-word text-muted-foreground text-xs leading-snug">
-            A board is made up of cards ordered on lists. Use it to manage
-            projects, track information, or organize anything.
+            Start with a blank board and add lists and cards.
           </span>
         </span>
       </Button>
@@ -128,6 +135,37 @@ function ExampleCreateMenuItems({
           </span>
           <span className="mt-1 block wrap-break-word text-muted-foreground text-xs leading-snug">
             Get started faster with a board template.
+          </span>
+        </span>
+      </Button>
+      <Button
+        className="h-auto w-full items-start justify-start gap-3 whitespace-normal p-3 text-left"
+        disabled={!available}
+        onClick={() => window.location.assign("/roadmap-file")}
+        type="button"
+        variant="ghost"
+      >
+        <FileText aria-hidden className="size-6 shrink-0" />
+        <span className="min-w-0 flex-1">
+          Connect Markdown roadmap
+          <span className="mt-1 block font-normal text-muted-foreground text-xs">
+            {available
+              ? "Preview a local file. Saving a connected board is coming later."
+              : "Preview requires a configured local app and a supported browser."}
+          </span>
+        </span>
+      </Button>
+      <Button
+        className="h-auto w-full items-start justify-start gap-3 whitespace-normal p-3 text-left"
+        disabled
+        type="button"
+        variant="ghost"
+      >
+        <Sparkles aria-hidden className="size-6 shrink-0" />
+        <span className="min-w-0 flex-1">
+          Plan with AI
+          <span className="mt-1 block font-normal text-muted-foreground text-xs">
+            Generate a board from a prompt. Not available yet.
           </span>
         </span>
       </Button>
@@ -158,11 +196,15 @@ export function HeaderCreateStackedPopover({
 
   const isDisabled = disabled ?? triggerDisabled;
 
+  const workspaces = useWorkspaceShellWorkspaces();
+  const [selected, setSelected] = useState<string | null>(null);
+  const target = selected ?? workspaceId;
   const [open, setOpen] = useState(false);
   const [menuGeneration, setMenuGeneration] = useState(0);
 
   const handleOpenChange = useCallback((next: boolean) => {
     setOpen(next);
+    setSelected(null);
     if (next) {
       setMenuGeneration((g) => g + 1);
     }
@@ -177,7 +219,6 @@ export function HeaderCreateStackedPopover({
       <PopoverTrigger asChild>
         <Button
           className={cn(className, triggerClassName)}
-          data-testid="header-create-button"
           disabled={isDisabled}
           type="button"
           variant="default"
@@ -188,11 +229,32 @@ export function HeaderCreateStackedPopover({
       </PopoverTrigger>
       <PopoverContent
         align={popoverContentProps?.align ?? "end"}
-        className="max-h-[min(90dvh,720px)] w-[min(calc(100vw-2rem),22rem)] overflow-y-auto p-0 shadow-2xl ring-1 ring-black/25"
         alignOffset={popoverContentProps?.alignOffset}
+        className="max-h-[min(90dvh,720px)] w-[min(calc(100vw-2rem),22rem)] overflow-y-auto p-0 shadow-2xl ring-1 ring-black/25"
         side={popoverContentProps?.side}
         sideOffset={popoverContentProps?.sideOffset}
       >
+        {workspaces.length > 0 && (
+          <label className="block bg-(--card-back-actions-menu-bg) px-4 pt-3 text-muted-foreground text-xs">
+            Destination workspace
+            <select
+              className="mt-1 block w-full rounded-md border bg-background p-2 text-foreground text-sm"
+              onChange={(e) => setSelected(e.target.value)}
+              value={target ?? ""}
+            >
+              {!target && (
+                <option disabled value="">
+                  Select a workspace
+                </option>
+              )}
+              {workspaces.map((ws) => (
+                <option key={ws.id} value={ws.id}>
+                  {ws.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <StackedPopoverProvider
           initialStack={initialScreen === undefined ? [] : [initialScreen]}
           key={menuGeneration}
@@ -202,7 +264,15 @@ export function HeaderCreateStackedPopover({
               className="bg-(--card-back-actions-menu-bg)"
               title="New Board"
             />
-            <ExampleCreateMenuItems templateDisabled={templateDisabled} />
+            <CreationMethods templateDisabled={templateDisabled} />
+            <Button
+              className="w-full"
+              onClick={() => setOpen(false)}
+              type="button"
+              variant="ghost"
+            >
+              Cancel
+            </Button>
           </StackedPopoverRoot>
           <StackedPopoverScreen id="create-board">
             <HeaderCreateBoardScreen
@@ -210,7 +280,7 @@ export function HeaderCreateStackedPopover({
               onClosePopover={() => {
                 setOpen(false);
               }}
-              workspaceId={workspaceId}
+              workspaceId={target}
             />
           </StackedPopoverScreen>
           <StackedPopoverScreen id="template">
@@ -224,7 +294,7 @@ export function HeaderCreateStackedPopover({
             <div className="bg-(--card-back-actions-menu-bg)">
               <TemplateGallery
                 onBoardCreated={handleBoardCreated}
-                workspaceId={workspaceId}
+                workspaceId={target}
               />
             </div>
           </StackedPopoverScreen>

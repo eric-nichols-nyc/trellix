@@ -1,7 +1,7 @@
 "use client";
 
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Card, CardHeader } from "@repo/design-system/components/ui/card";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 
 import type { CardRouteBoardList } from "@/lib/api/cards/load-card-route";
 import type { BoardCard } from "@/types/board-detail";
@@ -54,11 +54,11 @@ export function CardBackPanel({
 
   useEffect(() => {
     setDescription(card.description ?? "");
-  }, [card.id, card.updatedAt]);
+  }, [card.description]);
 
   useEffect(() => {
     setCompleted(card.completed);
-  }, [card.id, card.updatedAt, card.completed]);
+  }, [card.completed]);
 
   useEffect(() => {
     if (!commentsPanelOpen) {
@@ -95,18 +95,15 @@ export function CardBackPanel({
       <div className="flex max-h-[min(70vh,720px)] min-h-0 flex-col lg:flex-row">
         <div className="min-h-0 flex-1 overflow-y-auto p-6 lg:min-w-0">
           <CardBackTitle
-            boardRouteKey={boardRouteKey}
             cardId={card.id}
             completed={completed}
+            key={card.id}
             mode={mode}
             onCompletedChange={setCompleted}
             title={card.name}
           />
 
-          <CardBackQuickAdd
-            boardRouteKey={boardRouteKey}
-            cardId={card.id}
-          />
+          <CardBackQuickAdd boardRouteKey={boardRouteKey} cardId={card.id} />
 
           <CardBackDueDate dueDate={card.dueDate} />
 
@@ -119,9 +116,7 @@ export function CardBackPanel({
 
           <CardBackAttachments attachments={card.attachments} />
 
-          {card.checklists && card.checklists.length > 0 && (
-            <CardBackChecklist card={card} />
-          )}
+          <CardBackChecklist card={card} key={card.id} />
         </div>
 
         <Suspense

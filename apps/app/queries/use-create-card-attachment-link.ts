@@ -9,7 +9,7 @@ import {
 import { useAuth } from "@/lib/auth/client";
 import { toast } from "@/lib/toast";
 
-import { boardDetailQueryKey } from "./board-detail-query";
+import { syncBoardCard } from "./board-detail-query";
 
 export type UseCreateCardAttachmentLinkOptions = {
   readonly boardRouteKey: string;
@@ -18,7 +18,6 @@ export type UseCreateCardAttachmentLinkOptions = {
 };
 
 export function useCreateCardAttachmentLink({
-  boardRouteKey,
   cardId,
   onSuccess,
 }: UseCreateCardAttachmentLinkOptions) {
@@ -38,9 +37,7 @@ export function useCreateCardAttachmentLink({
       return postCardAttachmentLinkClient(cardId, variables, token);
     },
     onSuccess: () => {
-      void queryClient.invalidateQueries({
-        queryKey: boardDetailQueryKey(boardRouteKey),
-      });
+      syncBoardCard(queryClient, cardId);
       router.refresh();
       toast.success("Link attached");
       onSuccess?.();

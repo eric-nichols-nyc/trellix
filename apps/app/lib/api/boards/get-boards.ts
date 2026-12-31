@@ -16,5 +16,9 @@ export async function getMyBoards(): Promise<unknown> {
     throw new Error(`Failed: ${response.status} ${await response.text()}`);
   }
 
-  return response.json();
+  const boards: unknown = await response.json();
+  if (!Array.isArray(boards)) {
+    throw new Error("Invalid boards response");
+  }
+  return boards;
 }

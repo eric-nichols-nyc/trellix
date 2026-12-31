@@ -1,10 +1,11 @@
-import * as path from "node:path";
+import { basename } from "node:path";
 import {
   BadRequestException,
   Injectable,
   InternalServerErrorException,
   NotFoundException,
 } from "@nestjs/common";
+import type { CreateCardInput } from "@repo/schemas";
 import type { Express } from "express";
 import { randomShortLink } from "../common/short-link";
 // biome-ignore lint/style/useImportType: value import needed for PrismaService delegate types
@@ -12,20 +13,23 @@ import { PrismaService } from "../prisma/prisma.service";
 // biome-ignore lint/style/useImportType: Nest DI needs CloudinaryService
 import { CloudinaryService } from "../uploads/cloudinary.service";
 import type { UpdateCardDto } from "./dto/update-card.dto";
-import type { CreateCardInput } from "./schemas/create-card.schema";
 
+const schemePattern = /^[a-z][a-z0-9+.-]*:/i;
+const webPattern = /^https?:\/\//i;
+const wwwPrefix = /^www\./;
 function normalizeHttpUrl(raw: string): string {
   const trimmed = raw.trim();
   if (!trimmed) {
     throw new BadRequestException("URL is required");
   }
-  const withScheme = /^https?:\/\//i.test(trimmed)
-    ? trimmed
-    : `https://${trimmed}`;
+  if (schemePattern.test(trimmed) && !webPattern.test(trimmed)) {
+    throw new BadRequestException("Use an HTTP or HTTPS link");
+  }
+  const withScheme = webPattern.test(trimmed) ? trimmed : `https://${trimmed}`;
   try {
     const parsed = new URL(withScheme);
     if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
-      throw new Error();
+      throw new Error("Unsupported protocol");
     }
     return parsed.href;
   } catch {
@@ -35,7 +39,7 @@ function normalizeHttpUrl(raw: string): string {
 
 function defaultNameForLinkUrl(normalizedUrl: string): string {
   try {
-    const host = new URL(normalizedUrl).hostname.replace(/^www\./, "");
+    const host = new URL(normalizedUrl).hostname.replace(wwwPrefix, "");
     return host.length > 0 ? host : "Link";
   } catch {
     return "Link";
@@ -73,6 +77,39 @@ function applyCardCoverExclusivity(patch: UpdateCardDto): void {
   }
 }
 
+type CardOrder = { listId: string; cardIds: string[] };
+function validateOrder(
+  lists: { id: string; boardId: string; cards: { id: string }[] }[],
+  orders: CardOrder[],
+  source?: CardOrder
+) {
+  if (
+    lists.length !== orders.length ||
+    lists.some((l) => l.boardId !== lists[0].boardId)
+  ) {
+    throw new NotFoundException("Active lists on the same board required");
+  }
+  const remaining = new Set(lists.flatMap((l) => l.cards.map((c) => c.id)));
+  const requested = orders.flatMap((o) => o.cardIds);
+  if (
+    requested.length !== remaining.size ||
+    !requested.every((id) => remaining.delete(id))
+  ) {
+    throw new BadRequestException("Include every active card exactly once");
+  }
+  if (source) {
+    const previous = new Set(
+      lists.find((l) => l.id === source.listId)?.cards.map((c) => c.id)
+    );
+    if (
+      previous.size !== source.cardIds.length + 1 ||
+      source.cardIds.some((id) => !previous.has(id))
+    ) {
+      throw new BadRequestException("Move exactly one card from the source");
+    }
+  }
+}
+
 @Injectable()
 export class CardsService {
   constructor(
@@ -99,7 +136,12 @@ export class CardsService {
 
   findByListForUser(listId: string, userId: string) {
     return this.prisma.card.findMany({
-      where: { listId, board: { userId } },
+      where: {
+        listId,
+        closed: false,
+        list: { closed: false },
+        board: { userId },
+      },
       orderBy: { pos: "asc" },
       include: {
         comments: { orderBy: { createdAt: "asc" } },
@@ -124,7 +166,7 @@ export class CardsService {
 
   async createForUser(listId: string, userId: string, data: CreateCardInput) {
     const list = await this.prisma.list.findFirst({
-      where: { id: listId, board: { userId } },
+      where: { id: listId, closed: false, board: { userId } },
       select: { boardId: true },
     });
     if (!list) {
@@ -138,6 +180,13 @@ export class CardsService {
     return this.prisma.card.create({
       data: {
         name: data.name,
+        checklists: data.checklists && {
+          create: data.checklists.map((group) => ({
+            name: group.name,
+            pos: group.pos,
+            items: { create: group.items },
+          })),
+        },
         description: data.description ?? null,
         pos,
         closed: data.closed ?? false,
@@ -163,7 +212,7 @@ export class CardsService {
         list: true,
         board: {
           include: {
-            lists: { orderBy: { pos: "asc" } },
+            lists: { where: { closed: false }, orderBy: { pos: "asc" } },
           },
         },
         comments: {
@@ -212,7 +261,7 @@ export class CardsService {
     }
     if (data.listId) {
       const targetList = await this.prisma.list.findUnique({
-        where: { id: data.listId },
+        where: { id: data.listId, closed: false, board: { userId } },
         select: { boardId: true },
       });
       if (!targetList) {
@@ -233,49 +282,40 @@ export class CardsService {
     });
   }
 
-  /**
-   * Sets `pos` for every card in the list to `(index + 1) * 1000` in one transaction.
-   * `cardIdsInOrder` must be a permutation of cards currently in `listId`.
-   */
+  /** Only active cards participate. A two-list reorder transfers exactly one card. */
   async setListCardOrderForUser(
     listId: string,
     userId: string,
-    cardIdsInOrder: string[]
+    cardIds: string[],
+    source?: CardOrder
   ) {
-    const list = await this.prisma.list.findFirst({
-      where: { id: listId, board: { userId } },
-      select: { id: true },
-    });
-    if (!list) {
-      throw new NotFoundException(`List ${listId} not found`);
-    }
-
-    const existing = await this.prisma.card.findMany({
-      where: { listId },
-      select: { id: true },
-    });
-    if (existing.length !== cardIdsInOrder.length) {
-      throw new BadRequestException(
-        "cardIds must list every card in the list exactly once"
-      );
-    }
-    const existingSet = new Set(existing.map((c) => c.id));
-    for (const id of cardIdsInOrder) {
-      if (!existingSet.has(id)) {
-        throw new BadRequestException(`Card ${id} is not in list ${listId}`);
-      }
-    }
-
-    const gap = 1000;
+    const orders = [{ listId, cardIds }, ...(source ? [source] : [])];
     await this.prisma.$transaction(
-      cardIdsInOrder.map((id, index) =>
-        this.prisma.card.update({
-          where: { id },
-          data: { pos: (index + 1) * gap },
-        })
-      )
+      async (tx) => {
+        const lists = await tx.list.findMany({
+          where: {
+            id: { in: orders.map((o) => o.listId) },
+            closed: false,
+            board: { userId },
+          },
+          select: {
+            id: true,
+            boardId: true,
+            cards: { where: { closed: false }, select: { id: true } },
+          },
+        });
+        validateOrder(lists, orders, source);
+        for (const order of orders) {
+          for (const [index, id] of order.cardIds.entries()) {
+            await tx.card.update({
+              where: { id },
+              data: { listId: order.listId, pos: (index + 1) * 1000 },
+            });
+          }
+        }
+      },
+      { isolationLevel: "Serializable" }
     );
-
     return this.findByListForUser(listId, userId);
   }
 
@@ -327,7 +367,7 @@ export class CardsService {
       await this.resolveCardAndUploaderForAttachment(cardKey, userId);
 
     const rawName = file.originalname?.trim();
-    const safeName = (rawName ? path.basename(rawName) : "file").slice(0, 255);
+    const safeName = (rawName ? basename(rawName) : "file").slice(0, 255);
 
     const trimmedDisplay = nameRaw?.trim();
     const resolvedName =
@@ -351,7 +391,7 @@ export class CardsService {
       where: { cardId },
       _max: { pos: true },
     });
-    const nextPos = agg._max.pos == null ? 65_536 : agg._max.pos + 65_536;
+    const nextPos = agg._max.pos === null ? 65_536 : agg._max.pos + 65_536;
 
     return this.prisma.attachment.create({
       data: {
@@ -390,7 +430,7 @@ export class CardsService {
       where: { cardId },
       _max: { pos: true },
     });
-    const nextPos = agg._max.pos == null ? 65_536 : agg._max.pos + 65_536;
+    const nextPos = agg._max.pos === null ? 65_536 : agg._max.pos + 65_536;
 
     return this.prisma.attachment.create({
       data: {
