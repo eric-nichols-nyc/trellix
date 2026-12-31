@@ -3,7 +3,12 @@
 import { Button } from "@repo/design-system/components/ui/button";
 import { Input } from "@repo/design-system/components/ui/input";
 import { Label } from "@repo/design-system/components/ui/label";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@repo/design-system/components/ui/tabs";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@repo/design-system/components/ui/tabs";
 import { cn } from "@repo/design-system/lib/utils";
 import { Paperclip, X } from "lucide-react";
 import {
@@ -15,13 +20,12 @@ import {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
-
+import { toast } from "@/lib/toast";
 import {
+  type AnchorViewportRect,
   computePortalAnchorPosition,
   fitFixedPanelInViewport,
-  type AnchorViewportRect,
 } from "@/lib/ui/portal-panel-viewport";
-import { toast } from "@/lib/toast";
 import { useCreateCardAttachmentLink } from "@/queries/use-create-card-attachment-link";
 import { useUploadCardAttachment } from "@/queries/use-upload-card-attachment";
 
@@ -71,19 +75,19 @@ export function UploadAttachmentsPopover({
 
   const fileInputReference = useRef<HTMLInputElement>(null);
 
-  const resetForm = () => {
+  const resetForm = useCallback(() => {
     setAttachTab("file");
     setSelectedFile(null);
     setFileDisplayName("");
     setLinkUrl("");
     setLinkDisplayText("");
     setIsDragging(false);
-  };
+  }, []);
 
   const closePanel = useCallback(() => {
     resetForm();
     setOpen(false);
-  }, []);
+  }, [resetForm]);
 
   const updatePanelPlacement = useCallback(() => {
     const node = anchorReference.current;
@@ -91,25 +95,20 @@ export function UploadAttachmentsPopover({
       return;
     }
     setPanelPlacement(
-      computePortalAnchorPosition(node, ATTACH_PANEL_MAX_WIDTH_PX),
+      computePortalAnchorPosition(node, ATTACH_PANEL_MAX_WIDTH_PX)
     );
   }, []);
-
-  const finishSuccess = () => {
-    resetForm();
-    setOpen(false);
-  };
 
   const uploadMutation = useUploadCardAttachment({
     boardRouteKey,
     cardId,
-    onSuccess: finishSuccess,
+    onSuccess: closePanel,
   });
 
   const linkMutation = useCreateCardAttachmentLink({
     boardRouteKey,
     cardId,
-    onSuccess: finishSuccess,
+    onSuccess: closePanel,
   });
 
   const busy = uploadMutation.isPending || linkMutation.isPending;
@@ -120,7 +119,7 @@ export function UploadAttachmentsPopover({
     }
     if (file.size > MAX_ATTACHMENT_BYTES) {
       toast.error(
-        `File is too large (max ${Math.round(MAX_ATTACHMENT_BYTES / (1024 * 1024))} MB)`,
+        `File is too large (max ${Math.round(MAX_ATTACHMENT_BYTES / (1024 * 1024))} MB)`
       );
       return;
     }
@@ -182,7 +181,7 @@ export function UploadAttachmentsPopover({
 
   useLayoutEffect(() => {
     const el = panelReference.current;
-    if (!el || !open) {
+    if (!(el && open)) {
       return;
     }
     const apply = () => {
@@ -191,7 +190,7 @@ export function UploadAttachmentsPopover({
           el,
           position: panelPlacement.position,
           anchorViewport: panelPlacement.anchorViewport,
-        }),
+        })
       );
     };
     apply();
@@ -207,7 +206,7 @@ export function UploadAttachmentsPopover({
             aria-label="Attach"
             aria-modal="true"
             className={cn(
-              "fixed z-200 flex w-[min(100vw-1rem,360px)] max-h-[min(100dvh-2rem,100vh-2rem)] flex-col overflow-hidden rounded-xl border border-zinc-600/80 bg-zinc-800 text-zinc-100 shadow-lg",
+              "fixed z-200 flex w-[min(100vw-1rem,360px)] max-h-[min(100dvh-2rem,100vh-2rem)] flex-col overflow-hidden rounded-xl border border-zinc-600/80 bg-zinc-800 text-zinc-100 shadow-lg"
             )}
             onPointerDown={(event) => event.stopPropagation()}
             ref={panelReference}
@@ -223,7 +222,7 @@ export function UploadAttachmentsPopover({
                 className={cn(
                   "-translate-y-1/2 absolute top-1/2 right-1.5 size-8 shrink-0 rounded-md",
                   "text-zinc-300 hover:bg-zinc-700/80 hover:text-zinc-100",
-                  "focus-visible:border-sky-400 focus-visible:ring-2 focus-visible:ring-sky-400/80",
+                  "focus-visible:border-sky-400 focus-visible:ring-2 focus-visible:ring-sky-400/80"
                 )}
                 onClick={closePanel}
                 size="icon-sm"
@@ -244,13 +243,13 @@ export function UploadAttachmentsPopover({
               >
                 <TabsList
                   className={cn(
-                    "h-auto w-full justify-start gap-8 rounded-none border-zinc-600/80 border-b bg-transparent p-0",
+                    "h-auto w-full justify-start gap-8 rounded-none border-zinc-600/80 border-b bg-transparent p-0"
                   )}
                 >
                   <TabsTrigger
                     className={cn(
                       "rounded-none border-0 border-transparent border-b-2 bg-transparent px-0 pb-2 text-sm text-zinc-100",
-                      "data-[state=active]:border-sky-500 data-[state=active]:bg-transparent data-[state=active]:shadow-none",
+                      "data-[state=active]:border-sky-500 data-[state=active]:bg-transparent data-[state=active]:shadow-none"
                     )}
                     value="file"
                   >
@@ -259,7 +258,7 @@ export function UploadAttachmentsPopover({
                   <TabsTrigger
                     className={cn(
                       "rounded-none border-0 border-transparent border-b-2 bg-transparent px-0 pb-2 text-sm text-zinc-100",
-                      "data-[state=active]:border-sky-500 data-[state=active]:bg-transparent data-[state=active]:shadow-none",
+                      "data-[state=active]:border-sky-500 data-[state=active]:bg-transparent data-[state=active]:shadow-none"
                     )}
                     value="link"
                   >
@@ -289,16 +288,17 @@ export function UploadAttachmentsPopover({
                     type="file"
                   />
 
+                  {/* biome-ignore lint/a11y/noStaticElementInteractions: Drag is optional. The button inside provides keyboard file selection. */}
                   <div
                     className={cn(
                       "rounded-lg border border-dashed border-zinc-600 bg-zinc-900/40 p-4 transition-colors",
-                      isDragging && "border-sky-500/80 bg-zinc-800/60",
+                      isDragging === true && "border-sky-500/80 bg-zinc-800/60"
                     )}
                     onDragLeave={(event) => {
                       event.preventDefault();
                       if (
                         !event.currentTarget.contains(
-                          event.relatedTarget as Node,
+                          event.relatedTarget as Node
                         )
                       ) {
                         setIsDragging(false);
@@ -314,6 +314,7 @@ export function UploadAttachmentsPopover({
                       setIsDragging(false);
                       pickFile(event.dataTransfer.files?.[0]);
                     }}
+                    role="presentation"
                   >
                     <div className="mb-3 flex min-h-5 items-center gap-2">
                       <p className="min-w-0 flex-1 truncate text-sm text-zinc-400">
@@ -368,7 +369,10 @@ export function UploadAttachmentsPopover({
 
                 <TabsContent className="mt-3 flex flex-col gap-4" value="link">
                   <div className="flex flex-col gap-1.5">
-                    <Label className="text-xs text-zinc-300" htmlFor={linkUrlId}>
+                    <Label
+                      className="text-xs text-zinc-300"
+                      htmlFor={linkUrlId}
+                    >
                       Search or paste a link{" "}
                       <span
                         className="text-red-500"
@@ -421,7 +425,7 @@ export function UploadAttachmentsPopover({
                 aria-busy={busy}
                 className={cn(
                   "w-full bg-sky-500 font-medium text-zinc-950 hover:bg-sky-400",
-                  "focus-visible:ring-sky-400/80",
+                  "focus-visible:ring-sky-400/80"
                 )}
                 disabled={busy}
                 onClick={handleSubmit}
@@ -431,15 +435,13 @@ export function UploadAttachmentsPopover({
               </Button>
             </div>
           </div>,
-          document.body,
+          anchorReference.current?.closest('[data-slot="dialog-content"]') ??
+            document.body
         )
       : null;
 
   return (
-    <div
-      className="relative inline-flex"
-      ref={anchorReference}
-    >
+    <div className="relative inline-flex" ref={anchorReference}>
       <Button
         aria-expanded={open}
         className={cn(outlineChipClass, triggerClassName)}

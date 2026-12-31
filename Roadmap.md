@@ -6,16 +6,15 @@ Check off each task when you can demonstrate its outcome. Keep feature numbers s
 
 ## Current Focus
 
-**Current focus — 4.4 Enforce connected editing rules**
+**Current focus — 5.1 Manual synchronization**
 
-**Next in [4.4](#44--enforce-connected-editing-rules).** Label connected content read-only and prevent independent card completion. Verify the board, card dialog and API on disposable data before personal use. Continue with the active `trellix-phase-3/Roadmap.md`.
+**Next in [5.1](#51--manual-synchronization).** Edit the active worktree’s `trellix-phase-3/Roadmap.md` externally. Verify that the saved board changes only when the owner clicks **Sync Roadmap**. Keep testing on isolated data.
 
 **MVP 1.** Connect one roadmap, work in Codex or Cursor, then click **Sync Roadmap** to see current focus and progress on the same board. Keep the file read-only in Trellix. Ordinary boards and one-time copies stay editable.
 
 | Milestone | What to demonstrate |
 | --- | --- |
-| Already verified | 1.4 is live. The owner signed in and reopened both original boards. Local checks passed for 4.1–4.3, including paste, preview, editable import and connected board creation. |
-| [4.3](#43--create-a-connected-board) and [4.4](#44--enforce-connected-editing-rules) | Create, reopen and protect a connected board on disposable data before personal use. |
+| Already verified | 1.4 is live. The owner signed in and reopened both original boards. Local checks passed for 4.1–4.4, including paste, preview, editable import and connected board creation and protection. |
 | [5.1](#51--manual-synchronization) | Apply a clear change on request. Preserve the last good board on failure. |
 | [6.1](#61--progress-calculations) and 6.2 | Show progress and explicit current focus. |
 | [7.1](#71--integrated-regression-suite) and [7.2](#72--deployment-and-release-review) | Verify the [personal workflow](PRD.md#15-version-1-success-criteria), then use it before adding more features. |
@@ -328,7 +327,7 @@ Preserve ordinary boards while adding connected creation. Keep private operation
 
 #### Checklists
 
-These checks cover ordinary cards. Connected items will follow the read-only rules in 4.4.
+These checks cover ordinary cards. Connected items follow the read-only rules in 4.4.
 
 - [x] Render each checklist under its own name.
 - [x] Preserve checklist order after reload.
@@ -641,24 +640,28 @@ Use one connected board per project with one active file. The [connection flow](
 
 The active worktree roadmap produced nine ordered lists, 41 cards, 352 active tasks and 56 deferred tasks. The saved descriptions, checklist names, ordering, state and mappings matched the preview projection. The file bytes stayed unchanged. A three-level example retained its original parents and collapsed into two visible levels. [Database tests](apps/api/src/boards/roadmap-connection.spec.ts) verified ownership, racing requests, retry after a lost response, changed payload rejection, separate identities for identical files and rollback on child failure.
 
-**Trial only.** Follow the [local setup](Architecture.md#connecting-a-roadmap-43) on isolated data. Full editing protection comes in 4.4 and manual sync in 5.1.
+**Trial only.** Follow the [local setup](Architecture.md#connecting-a-roadmap-43) on isolated data. Connected content is read-only. Manual sync is planned for 5.1.
 
 ### 4.4 — Enforce connected editing rules
 
 #### Board and card dialog
 
-- [ ] Label connected content read-only. Disable mapped checkbox changes and independent card completion.
-- [ ] Prevent manual edits, moves, reordering, archiving and deletion of roadmap content.
+- [x] Label connected content read-only. Disable mapped checkbox changes and independent card completion.
+- [x] Prevent manual edits, moves, reordering, archiving and deletion of roadmap content.
 
 #### API enforcement
 
-- [ ] Reject equivalent direct, nested and parent mutations, including cascades that would affect protected items.
-- [ ] Test missing credentials, a second owner and forged client permissions.
+- [x] Reject equivalent direct, nested and parent mutations, including cascades that would affect protected items.
+- [x] Test missing credentials, a second owner and forged client permissions.
 
 #### Existing functionality
 
-- [ ] Verify comments, attachments, board name and appearance remain usable on connected boards.
-- [ ] Verify ordinary boards and editable copies retain editing and drag and drop.
+- [x] Verify comments, attachments, board name and appearance remain usable on connected boards.
+- [x] Verify ordinary boards and editable copies retain editing and drag and drop.
+
+**4.4 verification.** Chromium opened a connected board, its card dialog and a direct card link using a local test identity and disposable PostgreSQL. Keyboard navigation, reload and a 360-pixel viewport showed the saved content. Dragging a connected card sent no write. Mapped checkboxes stayed disabled and subtasks could collapse. The owner renamed the board, changed its background and a card cover, viewed a saved comment and added a link attachment. On both an ordinary board and an editable copy, completing and reordering cards persisted after reload.
+
+[Database tests](apps/api/src/boards/roadmap-connection.spec.ts) covered nested writes, moves, mixed edits, parent deletion and protections with the trial off. Local HTTP checks rejected missing credentials, a second owner and a forged edit flag. The saved board stayed unchanged after the rejected requests. Owner comments and link attachments succeeded. Ordinary board edits also passed on a database without the connection migration.
 
 ## Phase 5 — Manually sync changes from Markdown to Trellix
 

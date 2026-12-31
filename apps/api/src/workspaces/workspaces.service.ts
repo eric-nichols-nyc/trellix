@@ -3,6 +3,7 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
+import { guardConnectedCascade } from "../boards/roadmap-connection";
 // biome-ignore lint/style/useImportType: value import needed so PrismaService type includes PrismaClient (.workspace)
 import { PrismaService } from "../prisma/prisma.service";
 import { allocateUniqueWorkspaceShortLink } from "./allocate-workspace-short-link";
@@ -108,15 +109,17 @@ export class WorkspacesService {
   }
 
   async remove(id: string, ownerId: string) {
-    const existing = await this.prisma.workspace.findFirst({
-      where: { id, ownerId },
-      select: { id: true },
-    });
-    if (!existing) {
-      throw new NotFoundException("Workspace not found");
-    }
-    return this.prisma.workspace.delete({
-      where: { id, ownerId },
+    const installed = await this.prisma.hasRoadmaps();
+    return this.prisma.$transaction(async (tx) => {
+      const rows = await tx.$queryRaw<{ id: string }[]>`
+        SELECT id FROM "Workspace" WHERE id = ${id} AND "ownerId" = ${ownerId} FOR UPDATE`;
+      if (!rows.length) {
+        throw new NotFoundException("Workspace not found");
+      }
+      if (installed) {
+        await guardConnectedCascade(tx, { workspaceId: id });
+      }
+      return tx.workspace.delete({ where: { id, ownerId } });
     });
   }
 }

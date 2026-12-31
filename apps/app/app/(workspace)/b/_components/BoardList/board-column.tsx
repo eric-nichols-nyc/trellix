@@ -5,10 +5,11 @@ import { useSortable } from "@dnd-kit/react/sortable";
 import { cn } from "@repo/design-system/lib/utils";
 import { memo, useCallback, useState } from "react";
 import { ListCard } from "../ListCard/list-card";
-import { ListHeader } from "../ListHeader/list-header";
 import { ListFooter } from "../ListFooter/list-footer";
+import { ListHeader } from "../ListHeader/list-header";
 
 export type BoardColumnProps = {
+  readOnly: boolean;
   boardKey: string;
   columnIndex: number;
   listId: string;
@@ -36,6 +37,7 @@ export type BoardColumnProps = {
 };
 
 export const BoardColumn = memo(function BoardColumnFrame({
+  readOnly,
   boardKey,
   columnIndex,
   listId,
@@ -55,6 +57,7 @@ export const BoardColumn = memo(function BoardColumnFrame({
   onOpenCard,
 }: BoardColumnProps) {
   const { ref, targetRef, handleRef, isDragging } = useSortable({
+    disabled: readOnly,
     id: listId,
     index: columnIndex,
     type: "column",
@@ -64,10 +67,10 @@ export const BoardColumn = memo(function BoardColumnFrame({
 
   const setColRef = useCallback(
     (node: HTMLLIElement | null) => {
-      ref(node);
-      targetRef(node);
+      ref(readOnly ? null : node);
+      targetRef(readOnly ? null : node);
     },
-    [ref, targetRef]
+    [ref, targetRef, readOnly]
   );
 
   const [quickAddOpen, setQuickAddOpen] = useState(false);
@@ -81,21 +84,41 @@ export const BoardColumn = memo(function BoardColumnFrame({
       ref={setColRef}
     >
       <div className="flex max-h-full min-h-0 flex-1 flex-col gap-2 overflow-hidden rounded-lg bg-[rgb(16,18,4)]">
-        <ListHeader
-          boardKey={boardKey}
-          dragHandleRef={handleRef}
-          listId={listId}
-          listPosDebug={listPosDebug}
-          onOpenCardQuickAdd={() => setQuickAddOpen(true)}
-          title={title}
-        />
-        <ol className="mx-[4px] my-0 flex min-h-0 flex-1 list-none flex-col gap-2 overflow-y-auto overscroll-y-contain p-0">
+        {readOnly ? (
+          <h2 className="px-4 pt-3 font-semibold text-sm text-zinc-100 wrap-anywhere">
+            {title}
+          </h2>
+        ) : (
+          <ListHeader
+            boardKey={boardKey}
+            dragHandleRef={handleRef}
+            listId={listId}
+            listPosDebug={listPosDebug}
+            onOpenCardQuickAdd={() => setQuickAddOpen(true)}
+            title={title}
+          />
+        )}
+        <ol
+          className={cn(
+            "mx-[4px] my-0 flex min-h-0 flex-1 list-none flex-col gap-2 overflow-y-auto overscroll-y-contain p-0",
+            readOnly ? "pb-1" : ""
+          )}
+        >
           {cardIds.map((cardId, index) => (
             <ListCard
+              attachmentCount={cardAttachmentCounts[cardId] ?? 0}
               boardKey={boardKey}
               cardId={cardId}
+              checklistCompleted={cardChecklists[cardId]?.completed}
+              checklistDue={cardChecklists[cardId]?.due}
+              checklistTotal={cardChecklists[cardId]?.total}
               columnId={listId}
+              commentCount={cardCommentCounts[cardId] ?? 0}
               completed={cardCompleted[cardId] ?? false}
+              coverColor={cardCovers[cardId]?.coverColor ?? null}
+              coverImage={cardCovers[cardId]?.coverImage ?? null}
+              description={cardDescriptions[cardId]}
+              dueDate={cardDueDates[cardId]}
               index={index}
               key={cardId}
               onCardCompletedChange={(next) =>
@@ -111,25 +134,19 @@ export const BoardColumn = memo(function BoardColumnFrame({
                       onOpenCard(cardId);
                     }
               }
-              attachmentCount={cardAttachmentCounts[cardId] ?? 0}
-              coverColor={cardCovers[cardId]?.coverColor ?? null}
-              coverImage={cardCovers[cardId]?.coverImage ?? null}
-              checklistCompleted={cardChecklists[cardId]?.completed}
-              checklistDue={cardChecklists[cardId]?.due}
-              checklistTotal={cardChecklists[cardId]?.total}
-              commentCount={cardCommentCounts[cardId] ?? 0}
-              description={cardDescriptions[cardId]}
-              dueDate={cardDueDates[cardId]}
+              readOnly={readOnly}
               title={cardTitles[cardId] ?? "Card"}
             />
           ))}
         </ol>
-        <ListFooter
-          boardKey={boardKey}
-          listId={listId}
-          onQuickAddOpenChange={setQuickAddOpen}
-          quickAddOpen={quickAddOpen}
-        />
+        {!readOnly && (
+          <ListFooter
+            boardKey={boardKey}
+            listId={listId}
+            onQuickAddOpenChange={setQuickAddOpen}
+            quickAddOpen={quickAddOpen}
+          />
+        )}
       </div>
     </li>
   );

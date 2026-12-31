@@ -8,20 +8,19 @@ import {
 } from "@repo/design-system/components/ui/card";
 import { cn } from "@repo/design-system/lib/utils";
 import { X } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { type RefObject, useLayoutEffect, useRef, useState } from "react";
 import { useClickOutside } from "@/hooks/use-click-outside";
-
+import { fitFixedPanelInViewport } from "@/lib/ui/portal-panel-viewport";
+import {
+  CARD_COVER_PICKER_ATTR,
+  type CardCoverPickerAnchorViewport,
+} from "./card-cover-picker-dom";
 import { ColorCover } from "./color-cover";
 import { CoverSize } from "./cover-size";
 import { RemoveCoverButton } from "./remove-cover-button";
 import { UnsplashCovers } from "./unsplash-covers";
 import { Upload } from "./upload";
-import { fitFixedPanelInViewport } from "@/lib/ui/portal-panel-viewport";
-
-import {
-  CARD_COVER_PICKER_ATTR,
-  type CardCoverPickerAnchorViewport,
-} from "./card-cover-picker-dom";
 
 export type CardCoverPickerProps = {
   readonly boardKey: string;
@@ -54,6 +53,12 @@ export function CardCoverPicker({
   coverColor = null,
   coverImage = null,
 }: CardCoverPickerProps) {
+  const router = useRouter();
+  function handleApplied() {
+    onClose();
+    // The open card receives its cover from the server-rendered route.
+    router.refresh();
+  }
   const rootReference = useRef<HTMLDivElement>(null);
   const [placedAt, setPlacedAt] = useState(() => position);
 
@@ -123,7 +128,7 @@ export function CardCoverPicker({
             <RemoveCoverButton
               boardKey={boardKey}
               cardId={cardId}
-              onApplied={onClose}
+              onApplied={handleApplied}
             />
           ) : null}
           <ColorCover
@@ -131,14 +136,13 @@ export function CardCoverPicker({
             cardId={cardId}
             coverColor={coverColor}
             coverImage={coverImage}
-            onApplied={onClose}
+            onApplied={handleApplied}
           />
           <UnsplashCovers />
-          {/* Upload applies cover then calls onClose (same as this picker’s onClose). */}
           <Upload
             boardKey={boardKey}
             cardId={cardId}
-            onApplied={onClose}
+            onApplied={handleApplied}
           />
         </CardContent>
       </Card>

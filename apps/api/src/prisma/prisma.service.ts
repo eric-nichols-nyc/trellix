@@ -32,6 +32,19 @@ export class PrismaService
     this.pool = pool;
   }
 
+  private roadmapInstalled = false;
+
+  // Existing databases can still serve ordinary boards before migration.
+  // Cache only a positive result so a running server sees a new migration.
+  async hasRoadmaps() {
+    if (!this.roadmapInstalled) {
+      const [row] = await this.$queryRaw<{ installed: boolean }[]>`
+        SELECT to_regclass('public."RoadmapConnection"') IS NOT NULL AS installed`;
+      this.roadmapInstalled = row.installed;
+    }
+    return this.roadmapInstalled;
+  }
+
   async onModuleInit() {
     await this.$connect();
   }

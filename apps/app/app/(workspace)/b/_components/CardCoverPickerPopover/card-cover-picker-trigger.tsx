@@ -82,9 +82,7 @@ export function CardCoverPickerTrigger({
     if (!node) {
       return;
     }
-    setPickerPlacement(
-      computePortalAnchorPosition(node, PANEL_MAX_WIDTH_PX)
-    );
+    setPickerPlacement(computePortalAnchorPosition(node, PANEL_MAX_WIDTH_PX));
   }, []);
 
   // Sync before paint when opening so the first frame already matches the anchor (no flicker).
@@ -155,7 +153,8 @@ export function CardCoverPickerTrigger({
               position={pickerPlacement.position}
             />
           </Suspense>,
-          document.body
+          anchorReference.current?.closest('[data-slot="dialog-content"]') ??
+            document.body
         )
       : null;
 

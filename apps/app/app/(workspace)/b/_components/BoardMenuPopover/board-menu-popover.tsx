@@ -16,6 +16,7 @@ import { CloseBoardButton } from "./close-board-button";
 import { StarBoardButton } from "./star-board-button";
 
 export type BoardMenuPopoverProps = {
+  connected?: boolean;
   boardBackground: BoardBackgroundStyleSource;
   boardId: string;
   starred: boolean;
@@ -35,6 +36,7 @@ const menuButtonClass = cn(
  * Board overflow actions in a {@link Card} shell with a titled header (wiring TBD).
  */
 export function BoardMenuPopover({
+  connected,
   boardBackground,
   boardId,
   boardKey,
@@ -82,7 +84,11 @@ export function BoardMenuPopover({
             boardKey={boardKey}
             starred={starred}
           />
-          <ChangeBackgroundMenuButton boardBackground={boardBackground} />
+          <ChangeBackgroundMenuButton
+            boardBackground={boardBackground}
+            boardId={boardId}
+            boardKey={boardKey}
+          />
           <Button
             className={menuButtonClass}
             disabled
@@ -92,13 +98,17 @@ export function BoardMenuPopover({
             <Activity aria-hidden className="size-4 shrink-0" strokeWidth={2} />
             Activitiy
           </Button>
-          <ArchivedItems boardId={boardId} />
-          <CloseBoardButton
-            boardId={boardId}
-            boardKey={boardKey}
-            boardName={boardName}
-            onDismiss={dismiss}
-          />
+          {!connected && (
+            <>
+              <ArchivedItems boardId={boardId} />
+              <CloseBoardButton
+                boardId={boardId}
+                boardKey={boardKey}
+                boardName={boardName}
+                onDismiss={dismiss}
+              />
+            </>
+          )}
         </div>
       </CardContent>
     </Card>

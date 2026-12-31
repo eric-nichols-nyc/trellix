@@ -90,6 +90,32 @@ function group(name: string) {
 }
 
 describe("CardBackChecklist", () => {
+  it("protects mapped and empty checklists while allowing subtask collapse", () => {
+    const card = savedCard();
+    card.roadmapReadOnly = true;
+    const items = card.checklists.find(
+      (entry) => entry.id === "prepare"
+    )?.items;
+    if (!items) {
+      throw new Error("Missing Preparation checklist");
+    }
+    for (const item of items) {
+      item.roadmapDepth = item.name === "Build" ? 0 : 1;
+    }
+    const { rerender } = render(<CardBackChecklist card={card} />);
+    for (const checkbox of screen.getAllByRole("checkbox")) {
+      expect(checkbox).toBeDisabled();
+    }
+    expect(screen.queryByText("Add checklist")).toBeNull();
+    expect(screen.queryByText("Add an item")).toBeNull();
+    expect(screen.getAllByRole("button")).toHaveLength(1);
+    fireEvent.click(screen.getByRole("button", { name: "Subtasks of Build" }));
+    expect(group("Preparation").queryByText("Review")).toBeNull();
+    expect(group("Preparation").getByText("50%")).toBeVisible();
+    rerender(<CardBackChecklist card={{ ...card, checklists: [] }} />);
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
   it("orders saved groups and items on reopen without reordering the input", () => {
     const card = savedCard();
     const { unmount } = render(<CardBackChecklist card={card} />);

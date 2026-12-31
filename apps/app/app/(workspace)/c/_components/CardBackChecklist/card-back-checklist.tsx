@@ -80,29 +80,34 @@ export function CardBackChecklist({ card }: { card: BoardCard }) {
           checklist={group}
           key={group.id}
           pending={pending}
+          readOnly={card.roadmapReadOnly}
           save={mutation.mutate}
         />
       ))}
-      <AddForm
-        disabled={mutation.isPending}
-        label="Add checklist"
-        name="Checklist name"
-        submit={(name, done) =>
-          mutation.mutate(
-            { type: "group", cardId: card.id, name },
-            { onSuccess: done }
-          )
-        }
-      />
+      {!card.roadmapReadOnly && (
+        <AddForm
+          disabled={mutation.isPending}
+          label="Add checklist"
+          name="Checklist name"
+          submit={(name, done) =>
+            mutation.mutate(
+              { type: "group", cardId: card.id, name },
+              { onSuccess: done }
+            )
+          }
+        />
+      )}
     </div>
   );
 }
 
 function ChecklistGroup({
+  readOnly,
   checklist,
   pending,
   save,
 }: {
+  readOnly?: boolean;
   checklist: BoardChecklist;
   pending?: ChecklistChange;
   save: (change: ChecklistChange, options?: { onSuccess: () => void }) => void;
@@ -145,7 +150,7 @@ function ChecklistGroup({
           />
         </div>
       )}
-      {items.some((item) => item.roadmapDepth !== undefined) ? (
+      {readOnly || items.some((item) => item.roadmapDepth !== undefined) ? (
         <RoadmapTasks
           rows={items.map((item) => ({
             id: item.id,
@@ -204,17 +209,19 @@ function ChecklistGroup({
           </div>
         ))
       )}
-      <AddForm
-        disabled={!!pending}
-        label="Add an item"
-        name={`New item for ${checklist.name}`}
-        submit={(name, done) =>
-          save(
-            { type: "add", checklistId: checklist.id, name },
-            { onSuccess: done }
-          )
-        }
-      />
+      {!readOnly && (
+        <AddForm
+          disabled={!!pending}
+          label="Add an item"
+          name={`New item for ${checklist.name}`}
+          submit={(name, done) =>
+            save(
+              { type: "add", checklistId: checklist.id, name },
+              { onSuccess: done }
+            )
+          }
+        />
+      )}
     </section>
   );
 }

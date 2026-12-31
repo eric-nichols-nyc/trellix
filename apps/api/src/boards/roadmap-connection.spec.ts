@@ -1,7 +1,20 @@
 import { randomUUID } from "node:crypto";
-import { ConflictException, ForbiddenException } from "@nestjs/common";
+import {
+  ConflictException,
+  ForbiddenException,
+  NotFoundException,
+} from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { CardsService } from "../cards/cards.service";
+import { CheckItemsService } from "../checklists/check-items.service";
+import { ChecklistsService } from "../checklists/checklists.service";
+import { CommentsService } from "../comments/comments.service";
+import { ListsService } from "../lists/lists.service";
 import { PrismaService } from "../prisma/prisma.service";
+import { CloudinaryService } from "../uploads/cloudinary.service";
+import { UsersService } from "../users/users.service";
+import { WorkspacesService } from "../workspaces/workspaces.service";
 import { BoardsService } from "./boards.service";
 import { roadmapConnectionSchema, roadmapTrial } from "./roadmap-connection";
 
@@ -197,5 +210,129 @@ describe.skipIf(!url)("connected board on disposable local PostgreSQL", () => {
     expect(
       await db.roadmapConnection.count({ where: { sourceId: input.sourceId } })
     ).toBe(0);
+  });
+
+  async function connected() {
+    const saved = await boards.connectRoadmap(owner, fixture());
+    const board = await boards.findOneForUser(saved.id, owner);
+    const [list, deferred] = board.lists;
+    const [card] = list.cards;
+    const [group] = card.checklists;
+    const [item] = group.items;
+    const cards = new CardsService(
+      db,
+      new CloudinaryService(new ConfigService())
+    );
+    return { board, list, deferred, card, group, item, cards };
+  }
+
+  it("rejects list and card mutations including alternate keys and both order destinations", async () => {
+    const { board, list, deferred, card, cards } = await connected();
+    const lists = new ListsService(db);
+    const changed = { name: "Changed", pos: 4, closed: true };
+    const later = deferred.cards[0];
+    const rejected = [
+      lists.createForUser(board.id, owner, changed),
+      lists.updateForUser(list.id, owner, changed),
+      lists.removeForUser(deferred.id, owner),
+      cards.createForUser(list.id, owner, {
+        name: "Extra",
+        checklists: [{ name: "Extra", pos: 1, items: [] }],
+      }),
+      cards.updateForUser(card.shortLink ?? card.id, owner, {
+        completed: true,
+      }),
+      cards.updateForUser(card.id, owner, {
+        ...changed,
+        coverColor: "#999999",
+        description: "Edited",
+      }),
+      cards.updateForUser(card.id, owner, { listId: deferred.id }),
+      cards.removeForUser(later.id, owner),
+      cards.setListCardOrderForUser(list.id, owner, [card.id]),
+      cards.setListCardOrderForUser(deferred.id, owner, [card.id, later.id], {
+        listId: list.id,
+        cardIds: [],
+      }),
+    ];
+    await Promise.all(
+      rejected.map((edit) => expect(edit).rejects.toThrow(NotFoundException))
+    );
+    expect(await boards.findOneForUser(board.id, owner)).toEqual(board);
+  });
+
+  it("protects nested checklists, items and parent cascades", async () => {
+    const { board, card, group, item } = await connected();
+    const groups = new ChecklistsService(db);
+    const items = new CheckItemsService(db);
+    const changed = { name: "Changed", pos: 3, completed: true };
+    const rejected = [
+      groups.createForUser(card.id, owner, changed),
+      groups.updateForUser(group.id, owner, changed),
+      groups.removeForUser(group.id, owner),
+      items.createForUser(group.id, owner, changed),
+      items.updateForUser(item.id, owner, changed),
+      items.removeForUser(item.id, owner),
+      boards.updateForUser(board.id, owner, { closed: true, name: "Blocked" }),
+      boards.removeForUser(board.id, owner),
+    ];
+    await Promise.all(
+      rejected.map((edit) => expect(edit).rejects.toThrow(NotFoundException))
+    );
+    await expect(
+      new WorkspacesService(db).remove(workspaceId, owner)
+    ).rejects.toThrow(ConflictException);
+    await expect(new UsersService(db).deleteAccount(owner)).rejects.toThrow(
+      ConflictException
+    );
+    expect(await boards.findOneForUser(board.id, owner)).toEqual(board);
+  });
+
+  it("keeps hosted connections protected and permits only owner metadata", async () => {
+    const { board, card, cards } = await connected();
+    const comments = new CommentsService(db);
+    const other = randomUUID();
+    vi.stubEnv("VERCEL", "1");
+    vi.stubEnv("TRELLIX_ROADMAP_TRIAL", undefined);
+    try {
+      expect(roadmapTrial()).toBe(false);
+      expect(await boards.findOneForUser(board.id, owner)).toMatchObject({
+        roadmap: { filename: "Roadmap.md" },
+      });
+      expect(await cards.findOneForUser(card.id, owner)).toMatchObject({
+        board: { roadmap: { filename: "Roadmap.md" } },
+      });
+      await expect(
+        cards.updateForUser(card.id, owner, { name: "Blocked" })
+      ).rejects.toThrow(NotFoundException);
+      await expect(
+        cards.updateForUser(card.id, other, { coverColor: "#123456" })
+      ).rejects.toThrow(NotFoundException);
+      await expect(
+        comments.createForUser(card.id, other, { text: "Bad" })
+      ).rejects.toThrow(NotFoundException);
+      await boards.updateForUser(board.id, owner, {
+        name: "My board",
+        backgroundColor: "#123456",
+      });
+      await cards.updateForUser(card.id, owner, { coverColor: "#654321" });
+      await comments.createForUser(card.id, owner, { text: "Owner note" });
+      await cards.addAttachmentLinkForUser(
+        card.id,
+        owner,
+        "https://example.invalid/info",
+        "Notes"
+      );
+      expect(await cards.findOneForUser(card.id, owner)).toMatchObject({
+        board: { name: "My board", backgroundColor: "#123456" },
+        name: card.name,
+        coverColor: "#654321",
+        comments: [{ text: "Owner note" }],
+        attachments: [{ name: "Notes" }],
+      });
+    } finally {
+      vi.stubEnv("VERCEL", undefined);
+      vi.stubEnv("TRELLIX_ROADMAP_TRIAL", "1");
+    }
   });
 });

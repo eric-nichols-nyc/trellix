@@ -26,7 +26,7 @@ export const BoardHeader = ({
   starred,
   workspaceId,
 }: BoardHeaderProps) => (
-  <header className="relative p-[12px] js-board-header">
+  <header className="dark relative p-[12px] js-board-header">
     <div
       aria-hidden
       className="pointer-events-none absolute inset-0 bg-black/40"
@@ -57,6 +57,7 @@ export const BoardHeader = ({
           boardId={boardId}
           boardKey={boardKey}
           boardName={boardName}
+          connected={!!roadmap}
           starred={starred}
         />
       </div>

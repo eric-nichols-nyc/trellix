@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
+import { editableBoard } from "../boards/roadmap-connection";
 // biome-ignore lint/style/useImportType: value import needed for PrismaService delegate types
 import { PrismaService } from "../prisma/prisma.service";
 import type { UpdateListDto } from "./dto/update-list.dto";
@@ -18,7 +19,7 @@ export class ListsService {
 
   async createForUser(boardId: string, userId: string, data: CreateListInput) {
     const board = await this.prisma.board.findFirst({
-      where: { id: boardId, userId },
+      where: { id: boardId, ...(await editableBoard(this.prisma, userId)) },
     });
     if (!board) {
       throw new NotFoundException(`Board ${boardId} not found`);
@@ -46,7 +47,7 @@ export class ListsService {
 
   async updateForUser(id: string, userId: string, data: UpdateListDto) {
     const list = await this.prisma.list.findFirst({
-      where: { id, board: { userId } },
+      where: { id, board: await editableBoard(this.prisma, userId) },
       select: { id: true },
     });
     if (!list) {
@@ -60,7 +61,7 @@ export class ListsService {
 
   async removeForUser(id: string, userId: string) {
     const deleted = await this.prisma.list.deleteMany({
-      where: { id, board: { userId } },
+      where: { id, board: await editableBoard(this.prisma, userId) },
     });
     if (deleted.count === 0) {
       throw new NotFoundException(`List ${id} not found`);

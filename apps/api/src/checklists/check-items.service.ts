@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
+import { editableBoard } from "../boards/roadmap-connection";
 // biome-ignore lint/style/useImportType: value import needed for PrismaService delegate types
 import { PrismaService } from "../prisma/prisma.service";
 import type { UpdateCheckItemDto } from "./dto/update-check-item.dto";
@@ -24,7 +25,10 @@ export class CheckItemsService {
     data: CreateCheckItemInput
   ) {
     const checklist = await this.prisma.checklist.findFirst({
-      where: { id: checklistId, card: { board: { userId } } },
+      where: {
+        id: checklistId,
+        card: { board: await editableBoard(this.prisma, userId) },
+      },
     });
     if (!checklist) {
       throw new NotFoundException(`Checklist ${checklistId} not found`);
@@ -54,7 +58,9 @@ export class CheckItemsService {
     const item = await this.prisma.checkItem.findFirst({
       where: {
         id,
-        checklist: { card: { board: { userId } } },
+        checklist: {
+          card: { board: await editableBoard(this.prisma, userId) },
+        },
       },
       select: { id: true },
     });
@@ -71,7 +77,9 @@ export class CheckItemsService {
     const deleted = await this.prisma.checkItem.deleteMany({
       where: {
         id,
-        checklist: { card: { board: { userId } } },
+        checklist: {
+          card: { board: await editableBoard(this.prisma, userId) },
+        },
       },
     });
     if (deleted.count === 0) {

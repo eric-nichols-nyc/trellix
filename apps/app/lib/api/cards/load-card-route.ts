@@ -40,7 +40,10 @@ function boardListsForCardRoute(
   }
 
   const parsed = listsRaw
-    .filter((item): item is Record<string, unknown> => item !== null && typeof item === "object")
+    .filter(
+      (item): item is Record<string, unknown> =>
+        item !== null && typeof item === "object"
+    )
     .map((l) => ({
       id: String(l.id),
       name: String(l.name ?? "List"),
@@ -88,11 +91,8 @@ export async function loadCardRoute(
       : "List";
 
   const card = normalizeBoardCard(raw);
-  const boardLists = boardListsForCardRoute(
-    boardRecord,
-    card.listId,
-    listName
-  );
+  card.roadmapReadOnly = Boolean(boardRecord.roadmap);
+  const boardLists = boardListsForCardRoute(boardRecord, card.listId, listName);
 
   return {
     card,

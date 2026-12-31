@@ -15,6 +15,7 @@ import type { UpdateBoardDto } from "./dto/update-board.dto";
 import { updateBoardDtoToPrismaData } from "./dto/update-board-dto-to-prisma";
 import {
   type ConnectionInput,
+  editableBoard,
   mapRoadmap,
   requestHash,
   roadmapBoardRead,
@@ -289,28 +290,15 @@ export class BoardsService {
     );
   }
 
-  update(id: string, data: UpdateBoardDto) {
-    const payload = updateBoardDtoToPrismaData(data);
-    return this.prisma.board.update({
-      where: { id },
-      data: payload,
-    });
-  }
-
-  remove(id: string) {
-    return this.prisma.board.delete({
-      where: { id },
-    });
-  }
-
   async findOneForUser(boardKey: string, userId: string) {
+    const installed = await this.prisma.hasRoadmaps();
     const board = await this.prisma.board.findFirst({
       where: {
         userId,
         OR: [{ id: boardKey }, { shortLink: boardKey }],
       },
       include: {
-        ...roadmapBoardRead(),
+        ...roadmapBoardRead(installed),
         lists: {
           where: { closed: false },
           orderBy: { pos: "asc" },
@@ -339,7 +327,10 @@ export class BoardsService {
                 checklists: {
                   orderBy: { pos: "asc" },
                   include: {
-                    items: { ...roadmapItemRead(), orderBy: { pos: "asc" } },
+                    items: {
+                      ...roadmapItemRead(installed),
+                      orderBy: { pos: "asc" },
+                    },
                   },
                 },
               },
@@ -510,7 +501,12 @@ export class BoardsService {
 
   async updateForUser(id: string, userId: string, data: UpdateBoardDto) {
     const board = await this.prisma.board.findFirst({
-      where: { id, userId },
+      where: {
+        id,
+        ...(data.closed === undefined
+          ? { userId }
+          : await editableBoard(this.prisma, userId)),
+      },
       select: { id: true },
     });
     if (!board) {
@@ -525,7 +521,7 @@ export class BoardsService {
 
   async removeForUser(id: string, userId: string) {
     const deleted = await this.prisma.board.deleteMany({
-      where: { id, userId },
+      where: { id, ...(await editableBoard(this.prisma, userId)) },
     });
     if (deleted.count === 0) {
       throw new NotFoundException(`Board ${id} not found`);

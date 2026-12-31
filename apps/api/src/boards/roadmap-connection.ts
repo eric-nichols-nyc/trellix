@@ -1,6 +1,28 @@
 import { createHash } from "node:crypto";
+import { ConflictException } from "@nestjs/common";
 import { z } from "zod";
 import type { Prisma } from "../../generated/prisma/client";
+
+import type { PrismaService } from "../prisma/prisma.service";
+
+// Only creation is local. Existing connections protect the entire list tree
+// even when the picker is unavailable or a mapped checklist is empty.
+export async function editableBoard(db: PrismaService, userId: string) {
+  return (await db.hasRoadmaps()) ? { userId, roadmap: null } : { userId };
+}
+
+export async function guardConnectedCascade(
+  tx: Prisma.TransactionClient,
+  where: Prisma.BoardWhereInput
+) {
+  const connected = await tx.board.findFirst({
+    where: { ...where, roadmap: { isNot: null } },
+    select: { id: true },
+  });
+  if (connected) {
+    throw new ConflictException("Deletion would remove a connected roadmap.");
+  }
+}
 
 export function roadmapTrial() {
   return (
@@ -11,16 +33,14 @@ export function roadmapTrial() {
   );
 }
 
-export function roadmapBoardRead() {
-  return roadmapTrial()
+export function roadmapBoardRead(installed: boolean) {
+  return installed
     ? { roadmap: { select: { filename: true, revision: true } } }
     : {};
 }
 
-export function roadmapItemRead() {
-  return roadmapTrial()
-    ? { include: { roadmap: { select: { depth: true } } } }
-    : {};
+export function roadmapItemRead(installed: boolean) {
+  return installed ? { include: { roadmap: { select: { depth: true } } } } : {};
 }
 
 const noNullByte = (value: string) => !value.includes("\0");

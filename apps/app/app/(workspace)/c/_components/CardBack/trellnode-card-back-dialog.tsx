@@ -33,6 +33,7 @@ export function TrellnodeCardBackDialog({
   const router = useRouter();
   const [commentsPanelOpen, setCommentsPanelOpen] = useState(false);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: close comments when switching cards.
   useEffect(() => {
     setCommentsPanelOpen(false);
   }, [card.id]);
@@ -57,8 +58,9 @@ export function TrellnodeCardBackDialog({
       >
         <DialogContent
           className={cn(
-            "top-[50px] max-h-[calc(100vh-50px-1rem)] translate-x-[-50%] translate-y-0 gap-0 overflow-y-auto border-zinc-800 bg-transparent p-0 text-zinc-100 shadow-none transition-none duration-0 data-[state=open]:animate-none data-[state=closed]:animate-none",
-            cardShellWidthClass,
+            // Keep fixed attachment and cover panels positioned relative to the viewport.
+            "top-[50px] max-h-[calc(100vh-50px-1rem)] left-0 right-0 mx-auto translate-none! gap-0 overflow-y-auto border-zinc-800 bg-transparent p-0 text-zinc-100 shadow-none transition-none duration-0 data-[state=open]:animate-none data-[state=closed]:animate-none",
+            cardShellWidthClass
           )}
           showCloseButton={false}
         >
@@ -83,7 +85,7 @@ export function TrellnodeCardBackDialog({
       <div
         className={cn(
           "mx-auto flex w-full flex-col gap-4 px-4 py-8",
-          cardShellWidthClass,
+          cardShellWidthClass
         )}
       >
         <CardBackPanel

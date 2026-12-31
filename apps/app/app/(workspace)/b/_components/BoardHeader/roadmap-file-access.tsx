@@ -10,7 +10,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@repo/design-system/components/ui/dialog";
-import { FileText } from "lucide-react";
+import { LockKeyhole } from "lucide-react";
 import { useState } from "react";
 import { chooseLocalRoadmap } from "@/lib/roadmaps/local-roadmap";
 import { parseRoadmap } from "@/lib/roadmaps/parse-roadmap";
@@ -108,13 +108,14 @@ export function RoadmapFileAccess({
     >
       <DialogTrigger asChild>
         <Button
-          className="min-w-0 max-w-[50%] text-white sm:max-w-[30%] hover:bg-white/15 hover:text-white"
+          className="min-w-0 max-w-[60%] text-white sm:max-w-[38%] hover:bg-white/15 hover:text-white"
           size="sm"
           title={roadmap.filename}
           variant="ghost"
         >
-          <FileText aria-hidden />
+          <LockKeyhole aria-hidden />
           <span className="truncate">{roadmap.filename}</span>
+          <span className="text-xs">Read-only</span>
         </Button>
       </DialogTrigger>
       <DialogContent
@@ -123,8 +124,10 @@ export function RoadmapFileAccess({
       >
         <DialogTitle className="wrap-anywhere">{roadmap.filename}</DialogTitle>
         <DialogDescription>
-          Connected roadmap · Saved snapshot. Restoring access only remembers
-          this file in this browser. It won’t update the board.
+          Edit lists, cards and tasks in the Markdown file. You can still rename
+          this board, change its appearance, comment and add attachments.
+          {origin !== undefined &&
+            " Restoring file access won’t update the board."}
         </DialogDescription>
         {choice !== undefined && (
           <p className="wrap-anywhere text-sm">
