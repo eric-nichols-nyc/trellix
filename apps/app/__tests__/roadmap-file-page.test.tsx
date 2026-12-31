@@ -32,6 +32,7 @@ beforeEach(() => {
   vi.stubEnv("NODE_ENV", "development");
   vi.stubEnv("VERCEL", undefined);
   vi.stubEnv("TRELLIX_LOCAL_ROADMAP_ORIGIN", origin);
+  vi.stubEnv("TRELLIX_ROADMAP_TRIAL", undefined);
   vi.stubGlobal("showOpenFilePicker", vi.fn());
   host.mockReturnValue("127.0.0.1:3005");
 });

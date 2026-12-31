@@ -121,7 +121,7 @@ The global validation pipe rejects extra DTO fields. [The Zod pipe](apps/api/src
 
 The local API connection hostname matches Neon. [Prisma configuration](apps/api/prisma.config.ts) and the runtime pool both consume `DATABASE_URL`. No provider migration is warranted. This establishes the local target only. The original audit did not inspect database contents, production settings or deployed endpoints. The subsequent migration rehearsal used an isolated branch. [The database notes](apps/api/README.md) describe the migration gap.
 
-The [migration files](apps/api/prisma/migrations) create only User, Board, List, Card and Attachment. The identity migration adds a unique nullable auth UUID and makes the legacy ID optional. The initial board uses `ownerId`. Current Prisma uses `userId` and `workspaceId` and also expects Workspace, Label, Comment, Checklist, CheckItem and relationships. An empty-schema replay of all eight migrations on the isolated branch left six tables and twelve current foreign keys missing. This is a separate baseline gap from the additive identity upgrade. Before adding models, compare history, an empty disposable database and an authorized copy of an existing installation. Plan a backward-compatible baseline, backfills and rollback. Verify row counts, ownership and relations before switching reads. Keep production data out of this exercise.
+The [first eight migrations](apps/api/prisma/migrations) create only User, Board, List, Card and Attachment. The two later roadmap migrations require the existing product schema. The identity migration adds a unique nullable auth UUID and makes the legacy ID optional. The initial board uses `ownerId`. Current Prisma uses `userId` and `workspaceId` and also expects Workspace, Label, Comment, Checklist, CheckItem and relationships. An empty-schema replay of all eight migrations on the isolated branch left six tables and twelve current foreign keys missing. This is a separate baseline gap from the additive identity upgrade. Before adding models, compare history, an empty disposable database and an authorized copy of an existing installation. Plan a backward-compatible baseline, backfills and rollback. Verify row counts, ownership and relations before switching reads. Keep production data out of this exercise.
 
 The [Nest entry point](apps/api/src/main.ts) shares initialization between a local listener and a Vercel handler. [Nest packaging](apps/api/nest-cli.json) copies template JSON. The [Next configuration](apps/app/next.config.ts) transpiles workspace packages. [Storybook's Vercel file](apps/storybook/vercel.json) governs Storybook. Both Git-connected Vercel projects build production from main and automatically assign domains. The merge of PR #6 at `4b4ddd8` became the current production deployment for both projects. They deploy independently. Treat merging an incompatible auth change as a live release unless promotion has first been held and verified on both projects. Check host-specific origins, auth redirects, forwarded headers, CORS, pooled connection limits, function duration and stream buffering in staging. Local builds do not establish deployed behavior.
 
@@ -180,7 +180,16 @@ flowchart TD
     Check -->|No| Keep[Keep last saved board and explain]
 ```
 
-**Local startup (7.2, planned).** One root command, `pnpm dev:trellix`, should start only Next and Nest from the same checkout with the configured origins. Keep the existing two processes and their health checks. Until that shortcut exists, use the [filtered commands](AGENTS.md#set-up-and-run). No new service or database is required.
+### Local startup (7.2)
+
+From the intended checkout on macOS, use Node 24, pnpm 10.24.0 and `pnpm install --frozen-lockfile` on first setup. Configure [apps/api/.env](apps/api/.env.example) and [apps/app/.env.local](apps/app/.env.example) with the [required values](AGENTS.md#environment-and-connectivity). Confirm the database and matching auth branch **before signing in**. The first authenticated request can provision a workspace.
+
+Run **`pnpm dev:trellix`**. The [launcher](scripts/dev-trellix.mjs) prints the checkout and starts only the Nest watcher and Next dev server. It uses the checked-in Prisma client. Regenerate it separately after schema changes. It never runs a migration. Ctrl+C stops both watchers.
+
+- Nest uses `APP_ORIGIN=http://localhost:3005` and `PORT=3001` by default. The launcher reads these from the API environment file with shell overrides. It directs Next server and browser requests to the same API at `http://127.0.0.1:3001` for this run.
+- For local Markdown, set `TRELLIX_LOCAL_ROADMAP_ORIGIN` to the exact app origin in **both** files. This binds Nest to loopback. Keep the separate [connection and sync trial](#connecting-a-roadmap-43) off until both migrations are present on disposable data. For personal use, confirm a separate persistent development branch and its own auth endpoint, verify both migrations there, then enable the trial in both workspaces. Leave both settings unset on hosts.
+- Use free ports and a trusted sign-in origin. For example, `APP_ORIGIN=http://localhost:3025 PORT=3021 TRELLIX_LOCAL_ROADMAP_ORIGIN=http://localhost:3025 pnpm dev:trellix`. The launcher checks the Next localhost port and the API’s IPv4 loopback port before starting either service. A second Next dev server in the same checkout still shares its build directory and lock. Leave existing sessions alone. Use a separate working copy for isolated checks.
+- Once both services are ready, check `http://127.0.0.1:3001/api/health` for `status: ok` and `http://localhost:3005/api/backend-health` for `ok: true`. Substitute the printed ports. Sign in on that app origin, open `/roadmap-file` and preview a copy without confirming a save. Health alone cannot confirm the database or permissions.
 
 ### Shared UI and persistence
 
@@ -221,14 +230,7 @@ Local access still matters when the API uses Neon. Explain before confirmation t
 
 **4.1 decision.** Use the browser's single-file picker for read-only access. The [development page](apps/app/app/roadmap-file/page.tsx) lets a signed-in user check one Markdown file. The [reader](apps/app/lib/roadmaps/local-roadmap.ts) accepts a single `.md` or `.markdown` file up to 1 MiB. The [component](apps/app/app/roadmap-file/roadmap-file.tsx) shows the name of the selected file. No file bytes, paths or handles go to the API or Neon. Feature 4.2 adds an in-memory preview. The save dialog discloses what the API will store and requires separate confirmation.
 
-**Run locally.** The Better Auth proxy requires a session before the development page checks its origin. Use the same loopback hostname and port for sign-in, the trusted frontend origin, Nest's `APP_ORIGIN` and the local preview setting. The [isolated setup](apps/api/docs/better-auth.md#set-up-an-isolated-branch) uses localhost on port 3006. For example, run these commands in separate terminals from the repository root with the local API configured for the intended database. Set both frontend API origins to `http://127.0.0.1:3001` for this example.
-
-```sh
-NODE_ENV=development PORT=3001 APP_ORIGIN=http://localhost:3006 TRELLIX_LOCAL_ROADMAP_ORIGIN=http://localhost:3006 pnpm --filter api dev
-TRELLIX_LOCAL_ROADMAP_ORIGIN=http://localhost:3006 pnpm --filter app exec next dev --hostname localhost --port 3006
-```
-
-Visit `http://localhost:3006/roadmap-file` and use **Choose file** or paste Markdown and select **Preview board**. For repeated reads in a supported browser, use **Open with refresh** instead. **Refresh preview** then reads and parses a fresh snapshot on demand. **Clear selection** drops Trellix's in-memory reference. Browser permissions can be revoked separately through the site's file access controls. There is no file watcher or background refresh.
+**Run locally.** Follow [local startup](#local-startup-72). Sign in before visiting `/roadmap-file`. Choose a file or paste Markdown and select **Preview board**. With a reusable picker, use **Open with refresh** (**Choose roadmap** in the connection trial). **Refresh preview** reads a fresh snapshot on demand. **Clear selection** drops the in-memory reference. Browser permissions can be revoked separately through the site's file access controls.
 
 **Browser coverage.** Playwright served a synthetic page at `http://localhost:3005` without starting Next. Chrome 159 exposed the picker. Firefox 141 and WebKit 26 did not. These results describe the installed builds. The standard file input and pasted text work independently of the reusable picker. The local Nest option would need its own consent and renewal UI. A companion would need device pairing and revocation. A desktop app would need to renew native grants. None avoids the database disclosure or demonstrates safe external writes.
 
@@ -344,6 +346,29 @@ The [trial script](apps/app/e2e/roadmap-trial.sh) creates a fresh loopback datab
 
 The [Chromium scenarios](apps/app/e2e/roadmap.spec.ts) use the PRD §10.3 sample. A second tab edits a browser-private copy. The picker and permission responses are simulated so the test can revoke access without OS prompts. IndexedDB stores a real handle. The suite uses link attachments and makes no hosted identity or upload requests. Run the script to include these cases. The normal Playwright command skips them without the isolated fixtures.
 
+### Migration and recovery rehearsal (7.2)
+
+**Local PostgreSQL only.** The [baseline gap](#database-and-hosting) rules out replaying the migration directory on an empty database. The 7.1 fixture uses the current schema directly. For this upgrade test, start with the pre-roadmap Prisma schema at `fc6a841` instead. The only schema changes since that revision are the roadmap relations, tables and sync timestamp.
+
+1. Use the [7.1 setup](#running-the-local-regression-suite-71) for the temporary cluster and two test identities. Verify the cluster data directory, loopback address, port, database and role before any writes. Generate the baseline SQL with Prisma's `migrate diff --from-empty --to-schema` against the historical schema. Give each identity an existing owner, workspace, board, list, card, checklist, checked item, comment and attachment. Capture a consistent `pg_dump -Fc` backup and the owner access results before migration.
+2. Against that disposable database only, apply [4.3 connection](apps/api/prisma/migrations/20270102000000_roadmap_connection/migration.sql) then [5.1 sync](apps/api/prisma/migrations/20270103000000_roadmap_sync/migration.sql) in a single `psql -X -1 -v ON_ERROR_STOP=1` invocation with two `-f` arguments. No planning migration or schema push. Prisma reported no difference to the current schema. The one-target check constraint was present. New connected boards saved and synced.
+3. Restore the pre-upgrade dump to a separate empty database with `pg_restore -e -1`. Restart the API against the restored database so cached table checks cannot carry over. The roadmap tables were absent. All 20 original rows matched the migrated database, including IDs, ownership and metadata. Before migration, after migration and after restore, both owners got 200 for their own board, unauthenticated reads got 401 and cross-owner board reads, card reads and card edits got 404. An owner edit persisted on the restored copy.
+
+**Release boundary.** Confirm the target branch, schema, recovery point and write pause before any approved rollout. Apply and verify the additive schema before enabling local saves. Both deployed services must understand mapped editing restrictions before the first connection. On failure, stop writes. Roll back an open transaction. After commit, preserve the migrated database and compare a separate restore. Reconcile later writes before any switch. Dropping mappings or reverting to an unaware API would expose connected content to ordinary edits. Prefer a forward fix once connections exist. This rehearsal did not test Neon restoration or change a hosted database.
+
+### MVP 1 release evidence (7.2)
+
+| [PRD §15](PRD.md#15-version-1-success-criteria) | Demonstrated with disposable data |
+| --- | --- |
+| 1. Startup and ordinary editing | [Local startup](#local-startup-72) on 3025/3021 passed both health routes and the CORS origin check. A pre-upgrade board accepted a completion edit after migration and retained it on reload. |
+| 2. Preview, connect and reopen | Chromium previewed this roadmap at focus 7.2 without a save request. The [connected scenario](apps/app/e2e/roadmap.spec.ts) used a browser-private PRD sample. The API suite covered duplicate confirmation. |
+| 3–4. Edit externally, sync and reload | The editor tab changed a checkbox, added a task and moved focus. The board stayed at 2/7 until explicit sync, then showed 3/8 and focus 1.2. Repeat sync preserved the lists, comments and link attachment. |
+| 5. Recovery | Invalid input and a removal preserved the last good board. After simulated permission loss, reconnection and explicit sync reached 4/8. Source byte checks passed. |
+
+**Hosted behavior simulated locally.** Ran the production Next build and the [API handler](apps/api/src/main.ts) with `VERCEL=1` on loopback against the migrated fixture, even supplying local trial settings at runtime. Signed-in requests to `/roadmap-file` returned 404. The Create menu disabled Markdown, paste and file inputs were absent, and authenticated import, connect and sync requests returned 404. The owner reopened the locally synced board at 4/8. Sync was absent, the dialog was read-only, and mapped title and completion edits returned 404. The second owner received 404 for the page, board and card. The ordinary board remained editable.
+
 ## Next milestone
 
-The [integrated regression suite](Roadmap.md#71--integrated-regression-suite) passed on disposable data, including a separate check with a copy of this worktree’s roadmap. [Release review](Roadmap.md#72--deployment-and-release-review) is next. Verify migration recovery before using a personal database. File writes and future planning remain deferred.
+Next, use the native file picker and an external editor for the [personal trial](PRD.md#15-version-1-success-criteria) in [7.2](Roadmap.md#72--deployment-and-release-review). Keep the same browser profile and local origin so the browser can find the saved file handle.
+
+Hosted deployment is deferred. An authorized hosted pair with a shared isolated database and two disposable accounts is needed to repeat the access checks. Follow the [authentication guide](apps/api/docs/better-auth.md) for Google consent and callback and separately confirm production reset delivery with an approved inbox.

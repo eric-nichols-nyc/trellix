@@ -78,7 +78,7 @@ Keep generated output out of source edits. Git tracks files under `apps/api/gene
 
 - Use Node 24.x (`.nvmrc`) and the pnpm version pinned in the root manifest. For a fresh checkout, run `pnpm install --frozen-lockfile`. Add dependencies to the consuming workspace and use `workspace:*` for internal packages. Keep `pnpm-lock.yaml` in sync with intentional dependency changes.
 - `@repo/schemas` exports compiled files from `dist`. Run `pnpm --filter @repo/schemas build` after editing its source or if those files are missing. Its `prepare` script also runs on install. `@repo/card-positioning` exports TypeScript source directly.
-- Run the two filtered dev commands below in separate terminals from the same checkout. Check which worktree and ports serve the browser before diagnosing a missing feature. The root `pnpm dev` launches unrelated workspaces too. The proposed `pnpm dev:trellix` shortcut is still planned in [7.2](Roadmap.md#72--deployment-and-release-review).
+- After [configuring both workspaces](#environment-and-connectivity), run `pnpm dev:trellix` from the intended checkout. It starts only Next and Nest and prints their origins. Check the database before signing in or saving. See [local startup](Architecture.md#local-startup-72) for alternate ports and Markdown verification. Use the individual commands below for debugging. The root `pnpm dev` launches unrelated workspaces too.
 
 | Process | Command | Local address |
 | --- | --- | --- |

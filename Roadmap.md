@@ -8,7 +8,7 @@ Check off each task when you can demonstrate its outcome. Keep feature numbers s
 
 **Current focus — 7.2 Deployment and release review**
 
-**Next in [7.2](#72--deployment-and-release-review).** Provide and document one local startup command for Next and Nest from the same checkout. Release work has not started.
+**Next in [7.2](#72--deployment-and-release-review).** Try the [personal workflow](PRD.md#15-version-1-success-criteria) on a real project. Local startup, builds and migration recovery passed. Hosted deployment and its checks are deferred.
 
 **MVP 1.** Connect one roadmap, work in Codex or Cursor, then click **Sync Roadmap** to see current focus and progress on the same board. Keep the file read-only in Trellix. Ordinary boards and one-time copies stay editable.
 
@@ -781,13 +781,18 @@ Deferred with 5.3. Database rollback and safe retries remain required for 4.3 an
 
 #### Local startup
 
-- [ ] Provide and document a single `pnpm dev:trellix` command that starts only the frontend and API from the same checkout with matching local origins.
-- [ ] Verify both health checks and open the Markdown preview from the configured local site. Confirm the intended database before saving anything.
+- [x] Provide and document a single `pnpm dev:trellix` command that starts only the frontend and API from the same checkout with matching local origins.
+- [x] Verify both health checks and open the Markdown preview from the configured local site. Confirm the intended database before saving anything.
 
 #### Build and data safety
 
-- [ ] Pass app and API type checks, agreed lint checks and clean builds. Record any unrelated baseline issues separately.
-- [ ] Rehearse the specific migration and rollback on disposable data. Verify existing boards and owner access survive.
+- [x] Pass app and API type checks, agreed lint checks and clean builds. Record any unrelated baseline issues separately.
+- [x] Rehearse the specific migration and rollback on disposable data. Verify existing boards and owner access survive.
+
+#### Personal trial
+
+- [x] Record evidence against [PRD §15](PRD.md#15-version-1-success-criteria) and update [Architecture.md](Architecture.md). Keep unverified items open.
+- [ ] Use the workflow on a real project before selecting further enhancements.
 
 #### Deployment checks
 
@@ -795,10 +800,15 @@ Deferred with 5.3. Database rollback and safe retries remain required for 4.3 an
 - [ ] Reopen a locally saved board as its owner on the hosted app. Verify editing restrictions and deny access to a second owner.
 - [ ] Verify Google consent and callback with a disposable account and check production password recovery delivery.
 
-#### Personal trial
+**Local verification.** [`pnpm dev:trellix`](Architecture.md#local-startup-72) started just Next and Nest at 3025 and 3021. The default ports were busy and this checkout already had an active Next lock, so verification used a clean copy under `out/` with the branch changes, a temporary loopback PostgreSQL cluster and the 7.1 test issuer. Both health checks returned 200. The API allowed the exact frontend origin. Ctrl+C released both ports. Chromium previewed this file with 39 active cards, 54 checklists and focus 7.2 without saving.
 
-- [ ] Record evidence against [PRD §15](PRD.md#15-version-1-success-criteria) and update [Architecture.md](Architecture.md). Keep unverified items open.
-- [ ] Use the workflow on a real project before selecting further enhancements.
+**Personal setup.** A separate Neon development branch matched the existing schema before the upgrade and the current schema after both roadmap migrations. Board ownership and card counts were unchanged. Both health checks and the signed-out redirect to sign-in passed. Starting a second instance with either loopback port occupied stopped before launching any watchers. Owner sign-in and the native picker still need a personal trial.
+
+**Build and regression checks.** Both type checks, scoped Biome, 125 frontend tests, 44 API tests, all six Chromium scenarios and four Firefox and WebKit smoke checks passed. An uncached Turbo build compiled schemas, API and app with fresh output. Next repeated the 7.1 browser-data and OpenTelemetry warnings. The nested test copy also triggered a multiple-lockfile warning. Four preview tests initially inherited the trial flag. They now set their own starting mode. An initial cold navigation timed out and an immediate repeat hit the API rate limit. The full suite passed on fresh services without changing limits.
+
+**[Migration and recovery](Architecture.md#migration-and-recovery-rehearsal-72).** Applied only 4.3 and 5.1 to two existing test boards. A separate restore matched all 20 original rows. Both owners retained access and cross-owner reads and edits failed before migration, after migration and after recovery.
+
+**[PRD §15 evidence](Architecture.md#mvp-1-release-evidence-72).** Production builds running locally blocked Markdown operations and protected a locally synced board at 4/8 while allowing an ordinary board edit. The identity provider, file picker and permission changes were simulated. No hosted deployment, Google callback, production recovery email or personal trial was performed.
 
 ## To Do Later
 
