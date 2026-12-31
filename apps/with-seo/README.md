@@ -32,7 +32,7 @@ export const metadata: Metadata = {
     default: "WebDevUltra — Modern Web Dev",
     template: "%s | WebDevUltra",
   },
-  description: "Hands-on tutorials for Next.js, React, and Supabase.",
+  description: "Hands-on tutorials for Next.js, React, and SEO.",
   keywords: ["Next.js", "SEO", "React", "Web performance"],
   openGraph: {
     title: "WebDevUltra",
