@@ -1,3 +1,4 @@
+import { UnsplashCredit } from "@/app/(workspace)/_components/unsplash-credit";
 import { getBoardBackgroundStyle } from "@/lib/board/get-board-background-style";
 import type { BoardDetail } from "@/types/board-detail";
 
@@ -18,6 +19,10 @@ export const TrelloBoard = ({ board, boardKey }: TrelloBoardProps) => (
     style={getBoardBackgroundStyle(board)}
   >
     <BoardView board={board} boardKey={boardKey} />
+    <UnsplashCredit
+      className="shrink-0 self-end rounded-none rounded-tl"
+      image={board.backgroundImage}
+    />
     <IslandNav boardKey={boardKey} />
   </div>
 );

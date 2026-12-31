@@ -14,8 +14,9 @@ import {
   PopoverTrigger,
 } from "@repo/design-system/components/ui/popover";
 import { cn } from "@repo/design-system/lib/utils";
+import { useQuery } from "@tanstack/react-query";
 import { FileText, Kanban, LayoutTemplate, Sparkles } from "lucide-react";
-import { type ComponentProps, useCallback, useState } from "react";
+import { type ComponentProps, useCallback, useRef, useState } from "react";
 import {
   StackedPopoverHeader,
   StackedPopoverProvider,
@@ -23,6 +24,9 @@ import {
   StackedPopoverScreen,
   useStackedPopover,
 } from "@/components/stacked-popover/stacked-popover";
+import { planningAvailability } from "@/lib/api/planning";
+import { useAuth } from "@/lib/auth/client";
+import { PlanningDialog } from "../../../_components/planning/planning-dialog";
 import {
   useRoadmapOrigin,
   useWorkspaceShellWorkspaces,
@@ -82,10 +86,26 @@ function HeaderCreateBoardScreen({
  * @param templateDisabled - Disables the template row (see {@link HeaderCreateStackedPopoverProps.templateDisabled}).
  */
 function CreationMethods({
+  plan,
   templateDisabled = false,
 }: {
   templateDisabled?: boolean;
+  plan?: (options: { direct: boolean; search: boolean }) => void;
 }) {
+  const { getToken, isSignedIn } = useAuth();
+  const { data: ai, isLoading } = useQuery({
+    queryKey: ["planning-availability"],
+    queryFn: async () => planningAvailability(await getToken()),
+    enabled: isSignedIn,
+    staleTime: 60_000,
+    retry: false,
+  });
+  let aiHint = ai?.enabled
+    ? "Describe your project to generate a board."
+    : "AI board creation is unavailable for this account.";
+  if (isLoading) {
+    aiHint = "Checking availability…";
+  }
   const { push } = useStackedPopover();
   const origin = useRoadmapOrigin();
   const available = Boolean(
@@ -158,7 +178,10 @@ function CreationMethods({
       </Button>
       <Button
         className="h-auto w-full items-start justify-start gap-3 whitespace-normal p-3 text-left"
-        disabled
+        disabled={ai?.enabled !== true || plan === undefined}
+        onClick={() =>
+          ai !== undefined && plan?.({ direct: ai.direct, search: ai.search })
+        }
         type="button"
         variant="ghost"
       >
@@ -166,7 +189,7 @@ function CreationMethods({
         <span className="min-w-0 flex-1">
           Plan with AI
           <span className="mt-1 block font-normal text-muted-foreground text-xs">
-            Generate a board from a prompt. Not available yet.
+            {aiHint}
           </span>
         </span>
       </Button>
@@ -200,6 +223,12 @@ export function HeaderCreateStackedPopover({
   const workspaces = useWorkspaceShellWorkspaces();
   const [selected, setSelected] = useState<string | null>(null);
   const target = selected ?? workspaceId;
+  const trigger = useRef<HTMLButtonElement>(null);
+  const [planning, setPlanning] = useState<{
+    workspaceId: string;
+    direct: boolean;
+    search: boolean;
+  }>();
   const [open, setOpen] = useState(false);
   const [menuGeneration, setMenuGeneration] = useState(0);
 
@@ -215,92 +244,120 @@ export function HeaderCreateStackedPopover({
     setOpen(false);
   }, []);
 
+  const openPlanner = target
+    ? (options: { direct: boolean; search: boolean }) => {
+        setPlanning({ workspaceId: target, ...options });
+        handleOpenChange(false);
+      }
+    : undefined;
   return (
-    <Popover onOpenChange={handleOpenChange} open={open}>
-      <PopoverTrigger asChild>
-        <Button
-          className={cn(className, triggerClassName)}
-          disabled={isDisabled}
-          type="button"
-          variant="default"
-          {...restTrigger}
+    <>
+      {planning !== undefined && (
+        <PlanningDialog
+          {...planning}
+          close={() => setPlanning(undefined)}
+          restoreFocus={() => trigger.current?.focus()}
+          workspaceName={
+            workspaces.find((ws) => ws.id === planning.workspaceId)?.name ??
+            "Workspace"
+          }
+        />
+      )}
+      <Popover onOpenChange={handleOpenChange} open={open}>
+        <PopoverTrigger asChild>
+          <Button
+            className={cn(className, triggerClassName)}
+            disabled={isDisabled}
+            ref={trigger}
+            type="button"
+            variant="default"
+            {...restTrigger}
+          >
+            {triggerLabel}
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent
+          align={popoverContentProps?.align ?? "end"}
+          alignOffset={popoverContentProps?.alignOffset}
+          className="max-h-[min(90dvh,720px)] w-[min(calc(100vw-2rem),22rem)] overflow-y-auto p-0 shadow-2xl ring-1 ring-black/25"
+          onCloseAutoFocus={(event) => {
+            if (planning) {
+              event.preventDefault();
+            }
+          }}
+          side={popoverContentProps?.side}
+          sideOffset={popoverContentProps?.sideOffset}
         >
-          {triggerLabel}
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent
-        align={popoverContentProps?.align ?? "end"}
-        alignOffset={popoverContentProps?.alignOffset}
-        className="max-h-[min(90dvh,720px)] w-[min(calc(100vw-2rem),22rem)] overflow-y-auto p-0 shadow-2xl ring-1 ring-black/25"
-        side={popoverContentProps?.side}
-        sideOffset={popoverContentProps?.sideOffset}
-      >
-        {workspaces.length > 0 && (
-          <label className="block bg-(--card-back-actions-menu-bg) px-4 pt-3 text-muted-foreground text-xs">
-            Destination workspace
-            <select
-              className="mt-1 block w-full rounded-md border bg-background p-2 text-foreground text-sm"
-              onChange={(e) => setSelected(e.target.value)}
-              value={target ?? ""}
-            >
-              {!target && (
-                <option disabled value="">
-                  Select a workspace
-                </option>
-              )}
-              {workspaces.map((ws) => (
-                <option key={ws.id} value={ws.id}>
-                  {ws.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        <StackedPopoverProvider
-          initialStack={initialScreen === undefined ? [] : [initialScreen]}
-          key={menuGeneration}
-        >
-          <StackedPopoverRoot>
-            <StackedPopoverHeader
-              className="bg-(--card-back-actions-menu-bg)"
-              title="New Board"
-            />
-            <CreationMethods templateDisabled={templateDisabled} />
-            <Button
-              className="w-full"
-              onClick={() => setOpen(false)}
-              type="button"
-              variant="ghost"
-            >
-              Cancel
-            </Button>
-          </StackedPopoverRoot>
-          <StackedPopoverScreen id="create-board">
-            <HeaderCreateBoardScreen
-              onBoardCreated={handleBoardCreated}
-              onClosePopover={() => {
-                setOpen(false);
-              }}
-              workspaceId={target}
-            />
-          </StackedPopoverScreen>
-          <StackedPopoverScreen id="template">
-            <StackedPopoverHeader
-              className="bg-(--card-back-actions-menu-bg)"
-              onClose={() => {
-                setOpen(false);
-              }}
-              title="Templates"
-            />
-            <div className="bg-(--card-back-actions-menu-bg)">
-              <TemplateGallery
+          {workspaces.length > 0 && (
+            <label className="block bg-(--card-back-actions-menu-bg) px-4 pt-3 text-muted-foreground text-xs">
+              Destination workspace
+              <select
+                className="mt-1 block w-full rounded-md border bg-background p-2 text-foreground text-sm"
+                onChange={(e) => setSelected(e.target.value)}
+                value={target ?? ""}
+              >
+                {!target && (
+                  <option disabled value="">
+                    Select a workspace
+                  </option>
+                )}
+                {workspaces.map((ws) => (
+                  <option key={ws.id} value={ws.id}>
+                    {ws.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <StackedPopoverProvider
+            initialStack={initialScreen === undefined ? [] : [initialScreen]}
+            key={menuGeneration}
+          >
+            <StackedPopoverRoot>
+              <StackedPopoverHeader
+                className="bg-(--card-back-actions-menu-bg)"
+                title="New Board"
+              />
+              <CreationMethods
+                plan={openPlanner}
+                templateDisabled={templateDisabled}
+              />
+              <Button
+                className="w-full"
+                onClick={() => setOpen(false)}
+                type="button"
+                variant="ghost"
+              >
+                Cancel
+              </Button>
+            </StackedPopoverRoot>
+            <StackedPopoverScreen id="create-board">
+              <HeaderCreateBoardScreen
                 onBoardCreated={handleBoardCreated}
+                onClosePopover={() => {
+                  setOpen(false);
+                }}
                 workspaceId={target}
               />
-            </div>
-          </StackedPopoverScreen>
-        </StackedPopoverProvider>
-      </PopoverContent>
-    </Popover>
+            </StackedPopoverScreen>
+            <StackedPopoverScreen id="template">
+              <StackedPopoverHeader
+                className="bg-(--card-back-actions-menu-bg)"
+                onClose={() => {
+                  setOpen(false);
+                }}
+                title="Templates"
+              />
+              <div className="bg-(--card-back-actions-menu-bg)">
+                <TemplateGallery
+                  onBoardCreated={handleBoardCreated}
+                  workspaceId={target}
+                />
+              </div>
+            </StackedPopoverScreen>
+          </StackedPopoverProvider>
+        </PopoverContent>
+      </Popover>
+    </>
   );
 }

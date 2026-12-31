@@ -3,6 +3,7 @@
 import { useBoardDetail } from "@/queries/use-board-detail";
 import type { BoardDetail } from "@/types/board-detail";
 
+import { RefinementPanel } from "../../_components/planning/refinement-panel";
 import { TrelloBoard } from "./Board/trello-board";
 
 type BoardPageContentProperties = {
@@ -30,7 +31,12 @@ export function BoardPageContent({
   // (`isRefetchError`) while `data` is still defined — treating that as fatal
   // hid the board after PATCH invalidation or focus refetch.
   if (data !== undefined) {
-    return <TrelloBoard board={data} boardKey={boardKey} />;
+    return (
+      <>
+        <TrelloBoard board={data} boardKey={boardKey} />
+        <RefinementPanel boardKey={boardKey} key={boardKey} />
+      </>
+    );
   }
 
   if (isPending) {

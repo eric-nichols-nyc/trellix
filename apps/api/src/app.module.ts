@@ -11,6 +11,7 @@ import { ChecklistsModule } from "./checklists/checklists.module";
 import { CommentsModule } from "./comments/comments.module";
 import { validateEnv } from "./config/env.validation";
 import { ListsModule } from "./lists/lists.module";
+import { PlanningModule } from "./planning/planning.module";
 import { PrismaModule } from "./prisma/prisma.module";
 import { UploadsModule } from "./uploads/uploads.module";
 import { UsersModule } from "./users/users.module";
@@ -32,6 +33,7 @@ import { WorkspacesModule } from "./workspaces/workspaces.module";
     AuthModule,
     UsersModule,
     BoardsModule,
+    PlanningModule,
     ListsModule,
     CardsModule,
     CommentsModule,

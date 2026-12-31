@@ -27,6 +27,17 @@ const envSchema = z
     CLOUDINARY_CLOUD_NAME: z.string().optional(),
     CLOUDINARY_API_KEY: z.string().optional(),
     CLOUDINARY_API_SECRET: z.string().optional(),
+    UNSPLASH_ACCESS_KEY: z.string().optional(),
+    OPEN_AI_KEY: z.string().optional(),
+    OPENAI_API_KEY: z.string().optional(),
+    PLANNING_UNMETERED_OWNER_ID: z.union([z.uuid(), z.literal("")]).optional(),
+    PLANNING_DAILY_CENTS: z.coerce
+      .number()
+      .int()
+      .min(0)
+      .max(100_000)
+      .optional(),
+    PLANNING_WEB_SEARCH: z.enum(["true", "false"]).optional(),
     PORT: z.string().optional(),
     VERCEL: z.string().optional(),
   })

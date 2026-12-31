@@ -18,6 +18,8 @@ Check off each task when you can demonstrate its outcome. Keep feature numbers s
 | [6.2](#62--focus-and-filtering) | Verified keyboard navigation to the current feature and its first unchecked task on a saved board. |
 | [7.1](#71--integrated-regression-suite) | Verified ordinary and connected boards with disposable data. [Release review and personal use](#72--deployment-and-release-review) remain open. |
 
+**AI boards.** The [3.8](#38--agent-selected-unsplash-card-covers) live preview passed. For [3.6](#36--temporary-refinement), open a saved Paris board, review the booking and packing checklists, confirm the background, then use Board chat to add a Saturday museum. Review the preview, apply and reload. Live requests use OpenAI credits. The [clarification](#33--prompt-and-clarification), [creation](#35--validated-generation-and-feedback) and [background](#37--unsplash-integration-for-board-backgrounds) checks remain open.
+
 Earlier phases preserve evidence and stable feature numbers. Deferred features retain short references. Their open tasks live in [To Do Later](#to-do-later), outside active progress. Test on isolated data. Before changing the existing Neon schema, review the migration and rehearse recovery.
 
 ## Phase 0 — Application modernization and audit
@@ -406,11 +408,19 @@ These checks cover ordinary cards. Connected items follow the read-only rules in
 - [x] Check the chooser on a narrow screen.
 - [x] Check the chooser on a large screen.
 
-**Evidence.** Chromium exercised the chooser at 360 and 1380 pixels, including keyboard activation, Back, template selection, focus return and zero creation requests on Cancel. AI planning is disabled pending phase 3. Markdown opens the existing preview only in configured local development. Saving a connection starts in 4.3.
+**Evidence.** Chromium exercised the chooser at 360 and 1380 pixels, including keyboard activation, Back, template selection, focus return and zero creation requests on Cancel. AI planning was disabled during the 2.7 check. Markdown opens the existing preview only in configured local development. Saving a connection starts in 4.3.
+
+### 2.8 — Collapsible board lists
+
+- [x] Collapse individual lists into narrow strips with a vertical title and live card count. Expand by click or keyboard.
+- [x] Remember each list in the current browser across reloads. Keep the toggle usable when storage is blocked.
+- [x] Reorder collapsed lists and move cards between expanded lists without changing other lists’ visibility.
+
+**Evidence.** [Column tests](apps/app/app/%28workspace%29/b/_components/BoardList/board-column.test.tsx) cover independent toggles, focus, empty lists, updated cards and blocked storage. Chromium at 1366 and 390 pixels verified keyboard and pointer controls on a disposable board. Toggling sent no PATCH. Reload preserved both the collapsed list order and a card move between expanded lists.
 
 ## Phase 3 — AI-assisted software planning
 
-**Paused.** Keep the prototype and completed experiments below. Remaining work is in [To Do Later](#to-do-later). The [original proposal](PRD.md#deferred-ai-planning-reference) depends on 1.1, 2.4, 2.6 and 2.7. MVP 1 requires no AI setup, planning migration or live calls.
+Use the [planning requirements](PRD.md#9-ai-board-generation) and build on workspace ownership (1.1), named checklists (2.4), ordered creation (2.6) and the creation menu (2.7). Keep authorization, validation and writes in Nest for both approaches.
 
 ### 3.1 — Set up OpenAI and define the first assisted planning task
 
@@ -424,7 +434,7 @@ These checks cover ordinary cards. Connected items follow the read-only rules in
 - [x] Inspect a real plan for scope, dependencies, task size and verifiable outcomes.
 - [x] Review a sample checklist with the owner and record a working preference for task size.
 
-**Evidence.** For “Build a personal finance app”, turn one requested `getDevelopmentMethodology`. Turn two asked about the initial goal, transaction input and platform. The run stopped for human input. Five preview tests passed. The Nest build packaged the guide. No board was created.
+**Evidence.** For “Build a personal finance app”, turn one requested `getDevelopmentMethodology`. Turn two asked about the initial goal, transaction input and platform. The run stopped for human input. Five [preview tests](apps/api/src/agents/board-planner/agent.spec.ts) passed. The Nest build packaged the guide. No board was created.
 
 **Finance preview.** The owner selected monthly spending by category, manual entry and CSV import, and a web app with sign-in and cross-device sync. The follow-up run called the methodology tool once and returned a validated plan on its second turn. The local JSON contains four MVP lists and one deferred list, with 10 cards, 10 checklists and 32 tasks overall. The CLI ran without Nest or database access.
 
@@ -445,27 +455,112 @@ These checks cover ordinary cards. Connected items follow the read-only rules in
 - [x] Choose a software brief as an acceptance example.
 - [x] Check structured output support.
 
+**3.1.2 — Planner evaluation and selection** <a id="312--planner-evaluation-and-selection"></a>
+
+If comparison resumes, compare the [Agents SDK planner](apps/api/src/agents/board-planner/agent.ts) using `gpt-6.2-sol` with the [NestJS planner](apps/api/src/planning/planner.ts) using `gpt-5.4-mini`. These configurations differ in both model and workflow. Record which combination works best for Trellix. Keep search off, evaluate drafts only and use synthetic data. Use a separate budget for opt-in live comparisons.
+
+| Shared brief | Expected behavior |
+| --- | --- |
+| Build a personal finance app. | Ask only about choices that affect scope. Use the answers from 3.1.1. Plan entry before reporting and reuse validation for CSV import. |
+| Build a single-user Next.js reading tracker with PostgreSQL. Add books, mark them read and show annual progress. Include tests. | Proceed directly. Organize features by delivery phase and give each one an observable outcome. |
+| Plan three days in New York City for two adults who enjoy museums and street food. Group activities by day. | Organize by day, skip software methodology and avoid unverified hours or prices. |
+
+- [x] Run the existing mocked tests for both planners.
+- [x] Validate the saved finance questions and board against the current [schemas](apps/api/src/agents/board-planner/schema.ts).
+- [x] Update the shared [methodology](apps/api/src/agents/board-planner/methodology.md) with the adaptive task sizing agreed in 3.1.1. Use the same version for both planners.
+- [x] Verify that a missing API key prevents a provider request from the Nest planner.
+
+**Earlier decision.** The first implementation used the Nest planner for direct creation. Feature 3.3 switched personal creation to the agent. The [planner tests](apps/api/src/planning/planner.spec.ts) verify the v2 guidance, one structured request with no tools and rejection before sending without a key. The [SDK preview](apps/api/src/agents/board-planner/agent.spec.ts) also reads v2. The remaining comparison is [deferred](#to-do-later).
+
+**Baseline.** `pnpm --filter api test board-planner/agent.spec.ts planner.spec.ts` passed all 12 mocked tests. The saved SDK finance example passed the question and board schemas with three questions, five lists, ten cards, ten checklists and 32 tasks. The two runs used four model turns, 3,058 input tokens and 1,849 output tokens. This example used the original methodology. The comparison with the NestJS planner remains open.
+
 ### 3.2 — Verify the approved planning workflow
 
-Deferred. Run the acceptance scenarios after 3.3–3.6 when AI planning resumes.
+After 3.3–3.6, use [mocked scenarios](PRD.md#ai-testing) to verify creation, cancellation, retries, invalid output, authorization, usage limits and recovery from failure.
 
 ### 3.3 — Prompt and clarification
 
-Deferred. See [PRD §9.5](PRD.md#95-human-in-the-loop-clarification).
+The [board planner](apps/api/src/agents/board-planner/agent.ts) uses its [prompt](apps/api/src/agents/board-planner/prompt.md) to decide when to ask. Its [schema](apps/api/src/agents/board-planner/schema.ts) allows a complete plan immediately or one round of one or two questions. The dialog keeps the brief and answers until creation or dismissal.
+
+- [x] Run the existing Agents SDK planner from the personal **Plan with AI** flow. Keep the software guide available as a tool.
+- [x] Open a valid plan directly when the agent needs no clarification.
+- [x] Pause before saving when the agent asks one shopping question or two workout questions.
+- [x] Support a suggested choice, custom text and **Decide for me**. Require an answer for each question.
+- [x] Preserve answers on failure. Clear them when editing the brief and allow cancellation without creation.
+- [x] Reject more than two questions and any further round after answers. Save the validated board once on retry.
+- [ ] Check that “Give me a shopping list” asks what to buy, “I need a workout” asks about goals and equipment, and “Plan five days of groceries for two vegetarians under $100” opens a board directly. Inspect the [OpenAI response logs](https://platform.openai.com/logs/responses) for the configured project.
+
+**Evidence.** The API build copied the prompt and methodology unchanged beside the compiled agent. [Agent tests](apps/api/src/agents/board-planner/agent.spec.ts) cover tool use, the two-question limit and a plan-only follow-up. [Dialog tests](apps/app/__tests__/ai-board-creation.test.tsx) cover all answer types, editing, cancellation and retries. [PostgreSQL tests](apps/api/src/planning/planning.integration.spec.ts) verify that both SDK requests send `store: true`, no board is saved before answers, repeated questions are rejected and replay saves only one board. Chromium exercised a workout at 390 pixels, shopping at 1366 pixels and a direct plan at 1366 pixels through the SDK, Nest and disposable PostgreSQL. Each board reopened after reload. Simulated responses verified the flow. The live model's judgment remains unverified.
 
 ### 3.4 — Methodology and optional research
 
-Deferred. See [PRD §9.6](PRD.md#96-web-search) and §9.7.
+Software projects follow the selected methodology. [Optional research](PRD.md#96-web-search) uses only approved public context and links claims to sources. Search stays off until privacy and cost controls are verified.
 
 ### 3.5 — Validated generation and feedback
 
-Deferred. See [PRD §9.8](PRD.md#98-generated-board-structure) and §9.9.
+- [x] Open the AI dialog from the shared creation menu and submit a brief to the selected workspace.
+- [x] Check ownership and the configured account before contacting the provider.
+- [x] Validate the [generated structure](PRD.md#98-generated-board-structure) and save the entire ordered board in one transaction.
+- [x] Keep the prompt on failure and reuse the request ID on retry. Reopen the saved board without another provider call.
+- [x] Verify that malformed output and cancellation during saving leave no partial board.
+- [x] Open the editable board and reload it on narrow and wide screens using a simulated provider.
+- [x] Collect the brief and any follow-up answers in a full-screen overlay with editable examples and keyboard submission.
+- [x] Stream actual progress into a waiting overlay. Show the current stage and completed steps, and allow cancellation.
+- [ ] Verify one real prompt on the configured account, then edit a card and reload.
+
+**Evidence.** [UI tests](apps/app/__tests__/ai-board-creation.test.tsx) cover the destination workspace, split stream events, keyboard submission, retry, navigation and cancellation. [PostgreSQL tests](apps/api/src/planning/planning.integration.spec.ts) cover ownership, ordering, editing, replay and rollback. Chromium at 390 and 1366 pixels verified Escape, focus return, one submission, board navigation and reload with a disposable user, simulated sign-in and provider, Nest and local PostgreSQL. No paid call or shared database write was part of these checks.
 
 ### 3.6 — Temporary refinement
 
-Deferred. See [PRD §9.10](PRD.md#910-board-creation-and-refinement).
+[Initial-session edits](PRD.md#910-board-creation-and-refinement) affect only the generated board. Failed or stale changes preserve the last successful version. Dismissing the panel keeps the board editable.
+
+- [x] Open [Board chat](apps/app/app/%28workspace%29/_components/planning/board-chat.tsx) on the newly created board. Allow minimizing, resuming and finishing.
+- [x] Preview a request, discard it or apply the reviewed changes. Allow another edit on the updated board.
+- [x] Reject stale revisions, unknown targets and unreviewed changes. Prevent duplicate writes on retry.
+- [ ] Check a live Paris itinerary for distinct stop cards and useful booking or packing checklists. Request a Saturday museum, verify the preview, apply and reload.
+
+**Evidence.** [UI tests](apps/app/__tests__/ai-board-creation.test.tsx) cover handoff, preview, discard, apply and finish. [PostgreSQL tests](apps/api/src/planning/planning.integration.spec.ts) cover ownership, stale edits and retries. Chromium at 390 and 1366 pixels exercised both overlays, added a museum and renamed the board in separate turns. Both edits survived reload. These checks used simulated provider responses and an isolated database. Live output quality remains unverified.
+
+### 3.7 — Unsplash integration for board backgrounds
+
+Personal **Plan with AI** boards get an automatic photo when the API has `UNSPLASH_ACCESS_KEY`. The [planner](apps/api/src/agents/board-planner/prompt.md) writes a short search phrase based on the finished board and any clarifications. For example, “Travel to Mars” could produce “mars red planet surface”. [Nest](apps/api/src/unsplash/background.ts) uses the first valid landscape from Unsplash.
+
+- [x] Generate the search phrase with the final plan, without a predefined list or an extra OpenAI request.
+- [x] Send only the validated phrase to Unsplash. Skip searches while waiting for answers, when reopening a saved request or when the phrase is unusable.
+- [x] Save the photo with the board and notify Unsplash after the transaction commits. Keep the blue background if the key is missing or search fails.
+- [x] Link the photographer and Unsplash on the board and its dashboard tile. Preserve the credit on reload.
+- [ ] Confirm a real agent choice and Unsplash photo together on the configured account.
+
+**Evidence.** A [scripted agent](apps/api/src/agents/board-planner/agent.spec.ts) returned “mars red planet surface” in one turn. The compiled API used that phrase in a live Unsplash search and received a landscape with photographer credit. A previous live search for “gym equipment” also returned a valid image URL, credit and tracking endpoint. [Search tests](apps/api/src/unsplash/background.spec.ts) cover validation, timeout and cancellation. [PostgreSQL tests](apps/api/src/planning/planning.integration.spec.ts) cover clarification, replay and fallback. Chromium at 390 and 1366 pixels verified persistence and [attribution](apps/app/app/%28workspace%29/_components/unsplash-credit.tsx) with simulated providers. Those checks used a scripted agent. The [live preview](#38--agent-selected-unsplash-card-covers) also returned a Paris background. Verification on a saved account board remains open.
+
+### 3.8 — Agent-selected Unsplash card covers
+
+- [x] Have the [creation agent](apps/api/src/agents/board-planner/prompt.md) choose up to three visual highlights, including the option to leave every card plain. Use the same plan response.
+- [x] Validate the search phrases, skip duplicate photos and keep the board usable if Unsplash fails.
+- [x] Save selected photos with the cards. Track committed selections once and preserve manual replacements on retry.
+- [x] Verify photographer credits in the list and open card, then remove a cover and reload.
+- [x] Automate the Paris example with `pnpm test:ai-covers`. All 18 API checks, 13 frontend checks and the [Chromium test](apps/app/e2e/ai-covers/covers.check.ts) passed with simulated services. The browser verified the cruise photo, plain packing card, credits and removal across reloads.
+- [x] Check a live Paris plan for relevant photos on individual stops and plain preparation cards.
+
+**Evidence.** [Agent tests](apps/api/src/agents/board-planner/agent.spec.ts) cover selective searches and reject model-supplied image URLs. [Photo tests](apps/api/src/unsplash/background.spec.ts) cover limits, duplicates, unsafe inputs and partial failures. [PostgreSQL tests](apps/api/src/planning/planning.integration.spec.ts) verify the correct target even with duplicate titles, retry and rollback. With a scripted Paris plan and a disposable database, Chromium displayed three real Unsplash covers and a background after reload. All four tracking calls succeeded. The garden search returned nearby architecture, so individual matches can vary. Simulated photo responses covered mobile layout, credits on the board, modal and direct card page, and manual removal after reload.
+
+**Merge verification.** Both TypeScript checks, 96 API tests, 139 frontend tests and the Chromium cover test passed together. The API tests used disposable PostgreSQL databases built from the previous main schema with the planning migration applied. A [regression test](apps/app/app/%28workspace%29/b/_components/BoardList/board-column.test.tsx) confirms a saved collapse preference cannot hide connected roadmap cards.
+
+**Live preview.** `pnpm check:ai-covers:live` planned “A weekend trip to Paris for a family of four” in one model turn. Chromium loaded all four distinct photos. The background showed a Paris bridge at dusk. Three of 12 cards had covers showing the Eiffel Tower from Trocadéro, a Seine sightseeing boat and the Luxembourg Gardens. The garden photo emphasized the palace and grounds more than the requested fountain. All booking and packing cards stayed plain. The preview saved no board.
 
 ## Phase 4 — Visualize a Markdown roadmap in read-only mode
+
+**MVP 1.** Connect one roadmap, work in Codex or Cursor, then click **Sync Roadmap** to see current focus and progress on the same board. Keep the file read-only in Trellix. Ordinary boards and one-time copies stay editable.
+
+| Milestone | What to demonstrate |
+| --- | --- |
+| Already verified | 1.4 is live. The owner signed in and reopened both original boards. Local checks passed for 4.1–4.3, including paste, preview, editable import and connected board creation. |
+| [4.3](#43--create-a-connected-board) and [4.4](#44--enforce-connected-editing-rules) | Create, reopen and protect a connected board on disposable data before personal use. |
+| [5.1](#51--manual-synchronization) | Apply a clear change on request. Preserve the last good board on failure. |
+| [6.1](#61--progress-calculations) and 6.2 | Show progress and explicit current focus. |
+| [7.1](#71--integrated-regression-suite) and [7.2](#72--deployment-and-release-review) | Verify the [personal workflow](PRD.md#15-version-1-success-criteria), then use it before adding more features. |
+
+The active source is `trellix-phase-3/Roadmap.md`, selected after the [earlier handoff](HANDOFF-4.3.md). Label connected content read-only and prevent independent card completion. Verify the board, card dialog and API on disposable data before personal use.
 
 Map existing documents without AI under PRD §§10.1–10.7 and 10.12. Start 4.3 from the local preview. Require explicit confirmation, enforce workspace ownership and use the ordering and transaction rules in 2.6. For connected boards, save the mappings in the same transaction. Keep file access read-only and local. Verify the restrictions in 4.4 before using the feature on personal boards.
 
@@ -816,25 +911,40 @@ Outside MVP 1. Exclude these tasks from active progress. Review them after perso
 
 ### Version 2 ideas from PRD §16
 
-- [ ] 3.1 — Finish the planner comparison, credentials, budget, runtime and tool checks using the existing experiments.
-- [ ] 3.2 — Verify AI creation, cancellation, retries, invalid output, authorization, usage limits and failure recovery with mocks after 3.3–3.6.
-- [ ] 3.3 — Add prompts and one round of optional clarification.
-- [ ] 3.4 — Evaluate development methodology and optional research with citations and privacy checks.
-- [ ] 3.5 — Validate generated boards, show progress and save them atomically.
-- [ ] 3.6 — Refine the generated board in the initial session without losing the previous version.
+[Conversational refinement](#36--temporary-refinement) and [Unsplash card covers](#38--agent-selected-unsplash-card-covers) moved into Phase 3 for the initial creation session.
+
+**Remaining V2 priorities in order**
+
+- [ ] **Intelligent themes.** Derive board colors from the background photo while keeping text and controls readable.
+- [ ] **Board memory.** Remember each board’s goal, constraints and decisions across sessions. Let users review, change or forget them.
+- [ ] **What’s next?** Suggest one actionable task based on progress and dependencies, and explain why it comes first.
+
+**Other V2 ideas**
+
+- [ ] **Adaptive planning.** Suggest changes to upcoming work when tasks finish early, deadlines slip or priorities change.
+- [ ] **Break down a card.** Turn a large task into a checklist or several smaller cards.
+- [ ] **Board health check.** Flag missing steps, blockers and unrealistic deadlines.
+- [ ] **AI progress summaries.** Summarize completed work, open tasks and upcoming milestones.
+- [ ] **Import anything.** Turn a PDF, meeting transcript, screenshot or document into a board draft for review.
+- [ ] **Multiple board views.** Switch between Kanban, timeline, calendar and hierarchical roadmap views of the same data.
+- [ ] **Progress rings.** Show completion percentages on cards, lists and boards.
+- [ ] **Milestone celebrations.** Add subtle animations for meaningful milestones and respect reduced-motion preferences.
+- [ ] **Dependencies.** Connect related cards to show which tasks block others.
+
+- [ ] 3.1.2 — Revisit the planner comparison only if needed. Use the shared briefs above, verify budget, timeout and tool failures, and compare clarification, task sizing, correctness, latency, usage and cost with an opt-in evaluation budget.
+- [ ] 3.4 — Evaluate optional research with citations and privacy checks.
 - [ ] 4.3 — Consider custom source labels, worktree switching and duplicate detection beyond known files.
 - [ ] 5.1 — Compare revisions visually and resolve uncertain matches interactively.
 - [ ] 5.2 — Review removals, archive safely and restore returning records with their IDs, comments and attachments.
 - [ ] 5.3 — Prove safe conditional writes against external editors before allowing opt-in checkbox write-back. Preserve all unrelated bytes.
 - [ ] 5.4 — Recover interrupted writes and lost acknowledgments without overwriting newer content or toggling twice.
 - [ ] 6.2 — Filter completed phases, completed cards and partial work without changing totals.
-- [ ] 7.2 — Verify hosted streaming and approved live AI evaluations separately if planning resumes.
+- [ ] 7.2 — Verify hosted streaming separately from approved live AI evaluations.
 - [ ] Generate board backgrounds with AI.
-- [ ] Generate card covers with AI.
+- [ ] Generate original illustrations for card covers with an image model.
 - [ ] Generate stickers with AI.
 - [ ] Keep a conversational assistant available on the board.
 - [ ] For unsupported roadmaps, offer AI assistance only after the standard parser reports a problem. Ask before sending content and let the owner review the proposed conversion before accepting it.
-- [ ] Let the owner switch between Kanban and hierarchical roadmap views of the same project without duplicating data.
 - [ ] MVP 2 — Have local NestJS monitor the authorized roadmap and run the same one-way sync automatically. Keep ambiguous changes pending for review.
 - [ ] Sync a connected roadmap when its board opens.
 - [ ] Support bidirectional roadmap structure edits.

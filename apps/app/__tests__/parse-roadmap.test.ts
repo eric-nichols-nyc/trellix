@@ -37,6 +37,7 @@ it("matches the active Trellix document as its progress changes", () => {
     "6",
     "7",
   ]);
+  expect(roadmap.phases[3].cards.map((card) => card.number)).toContain("3.7");
   expect(roadmap.phases[7].cards.map((card) => card.number)).toEqual([
     "5.3",
     "5.4",
@@ -44,8 +45,8 @@ it("matches the active Trellix document as its progress changes", () => {
     "7.2",
   ]);
   expect(roadmap.counts).toEqual({
-    cards: 39,
-    checklists: 54,
+    cards: 42,
+    checklists: 60,
     completed: active.match(checkedLine)?.length,
     total: active.match(activeItem)?.length,
   });

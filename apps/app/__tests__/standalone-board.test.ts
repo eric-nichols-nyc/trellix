@@ -43,7 +43,10 @@ it("imports our roadmap once in order, including grouped deferred tasks and no n
   const deferred = source.split("## To Do Later")[1];
   expect(later).toHaveLength(deferred.match(taskPattern)?.length ?? 0);
   expect(new Set(later).size).toBe(later?.length);
-  expect(cards).toHaveLength(41);
+  expect(cards).toHaveLength(44);
+  expect(lists[3].cards.at(-1)?.name).toBe(
+    "3.8 — Agent-selected Unsplash card covers"
+  );
   expect(tasks).toHaveLength(source.match(taskPattern)?.length ?? 0);
   expect(tasks.filter((t) => t.completed)).toHaveLength(
     source.match(checkedPattern)?.length ?? 0

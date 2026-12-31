@@ -1,19 +1,20 @@
 "use client";
 
-import { Card } from "@repo/design-system/components/ui/card";
 import { Button } from "@repo/design-system/components/ui/button";
+import { Card } from "@repo/design-system/components/ui/card";
 import { cn } from "@repo/design-system/lib/utils";
+import { Star } from "lucide-react";
+import Link from "next/link";
+import { type MouseEvent, useEffect, useState } from "react";
+import { UnsplashCredit } from "@/app/(workspace)/_components/unsplash-credit";
+import { StarProjectTitleTooltip } from "@/components/ui/title-tooltip";
 import {
   getBoardBooleanField,
   getBoardId,
   getBoardStringField,
   getPreviewBackgroundStyle,
 } from "@/lib/boards/board-list-utils";
-import { StarProjectTitleTooltip } from "@/components/ui/title-tooltip";
 import { useUpdateBoardStarred } from "@/queries/use-update-board-starred";
-import { Star } from "lucide-react";
-import Link from "next/link";
-import { type MouseEvent, useEffect, useState } from "react";
 
 type BoardTileProperties = {
   readonly board: unknown;
@@ -51,7 +52,7 @@ export const BoardTile = ({ board }: BoardTileProperties) => {
         onError: () => {
           setIsStarred(starred);
         },
-      },
+      }
     );
   };
 
@@ -76,6 +77,10 @@ export const BoardTile = ({ board }: BoardTileProperties) => {
           className="relative h-[86px] w-full shrink-0 bg-center bg-cover"
           style={previewStyle}
         >
+          <UnsplashCredit
+            className="absolute top-2 left-1.5 max-w-[calc(100%-3.25rem)] px-1 text-[11px]"
+            image={getBoardStringField(board, "backgroundImage")}
+          />
           <div className="pointer-events-auto absolute top-2 right-2 z-2">
             <StarProjectTitleTooltip
               isStarred={isStarred}

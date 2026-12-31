@@ -232,6 +232,29 @@ exports.Prisma.AttachmentScalarFieldEnum = {
   createdAt: 'createdAt'
 };
 
+exports.Prisma.PlanningRunScalarFieldEnum = {
+  ownerId: 'ownerId',
+  requestId: 'requestId',
+  workspaceId: 'workspaceId',
+  fingerprint: 'fingerprint',
+  decision: 'decision',
+  answersHash: 'answersHash',
+  boardId: 'boardId',
+  revision: 'revision',
+  proposal: 'proposal',
+  applied: 'applied',
+  expiresAt: 'expiresAt',
+  finished: 'finished'
+};
+
+exports.Prisma.PlanningBudgetScalarFieldEnum = {
+  ownerId: 'ownerId',
+  day: 'day',
+  microUsd: 'microUsd',
+  lease: 'lease',
+  leaseUntil: 'leaseUntil'
+};
+
 exports.Prisma.RoadmapConnectionScalarFieldEnum = {
   boardId: 'boardId',
   workspaceId: 'workspaceId',
@@ -288,6 +311,8 @@ exports.Prisma.ModelName = {
   CheckItem: 'CheckItem',
   Comment: 'Comment',
   Attachment: 'Attachment',
+  PlanningRun: 'PlanningRun',
+  PlanningBudget: 'PlanningBudget',
   RoadmapConnection: 'RoadmapConnection',
   RoadmapMapping: 'RoadmapMapping'
 };

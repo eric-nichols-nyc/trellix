@@ -12,6 +12,8 @@
     "check": "npx ultracite@latest check",
     "fix": "npx ultracite@latest fix",
     "test": "turbo test",
+    "test:ai-covers": "pnpm --filter api test board-planner/agent.spec.ts unsplash/background.spec.ts cover-check.spec.ts && pnpm --filter app test:run ai-board-creation.test.tsx list-card.test.tsx unsplash-credit.test.tsx && pnpm --filter app exec playwright test -c e2e/ai-covers/playwright.config.ts",
+    "check:ai-covers:live": "pnpm --filter api --silent plan:preview --live --paris-covers",
     "analyze": "turbo analyze",
     "translate": "turbo translate",
     "boundaries": "turbo boundaries",

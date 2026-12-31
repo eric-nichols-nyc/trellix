@@ -64,6 +64,16 @@ export type Comment = $Result.DefaultSelection<Prisma.$CommentPayload>
  */
 export type Attachment = $Result.DefaultSelection<Prisma.$AttachmentPayload>
 /**
+ * Model PlanningRun
+ * 
+ */
+export type PlanningRun = $Result.DefaultSelection<Prisma.$PlanningRunPayload>
+/**
+ * Model PlanningBudget
+ * 
+ */
+export type PlanningBudget = $Result.DefaultSelection<Prisma.$PlanningBudgetPayload>
+/**
  * Model RoadmapConnection
  * 
  */
@@ -307,6 +317,26 @@ export class PrismaClient<
     * ```
     */
   get attachment(): Prisma.AttachmentDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.planningRun`: Exposes CRUD operations for the **PlanningRun** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more PlanningRuns
+    * const planningRuns = await prisma.planningRun.findMany()
+    * ```
+    */
+  get planningRun(): Prisma.PlanningRunDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.planningBudget`: Exposes CRUD operations for the **PlanningBudget** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more PlanningBudgets
+    * const planningBudgets = await prisma.planningBudget.findMany()
+    * ```
+    */
+  get planningBudget(): Prisma.PlanningBudgetDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.roadmapConnection`: Exposes CRUD operations for the **RoadmapConnection** model.
@@ -771,6 +801,8 @@ export namespace Prisma {
     CheckItem: 'CheckItem',
     Comment: 'Comment',
     Attachment: 'Attachment',
+    PlanningRun: 'PlanningRun',
+    PlanningBudget: 'PlanningBudget',
     RoadmapConnection: 'RoadmapConnection',
     RoadmapMapping: 'RoadmapMapping'
   };
@@ -788,7 +820,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "workspace" | "board" | "list" | "card" | "label" | "checklist" | "checkItem" | "comment" | "attachment" | "roadmapConnection" | "roadmapMapping"
+      modelProps: "user" | "workspace" | "board" | "list" | "card" | "label" | "checklist" | "checkItem" | "comment" | "attachment" | "planningRun" | "planningBudget" | "roadmapConnection" | "roadmapMapping"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1532,6 +1564,154 @@ export namespace Prisma {
           }
         }
       }
+      PlanningRun: {
+        payload: Prisma.$PlanningRunPayload<ExtArgs>
+        fields: Prisma.PlanningRunFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.PlanningRunFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlanningRunPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.PlanningRunFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlanningRunPayload>
+          }
+          findFirst: {
+            args: Prisma.PlanningRunFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlanningRunPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.PlanningRunFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlanningRunPayload>
+          }
+          findMany: {
+            args: Prisma.PlanningRunFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlanningRunPayload>[]
+          }
+          create: {
+            args: Prisma.PlanningRunCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlanningRunPayload>
+          }
+          createMany: {
+            args: Prisma.PlanningRunCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.PlanningRunCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlanningRunPayload>[]
+          }
+          delete: {
+            args: Prisma.PlanningRunDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlanningRunPayload>
+          }
+          update: {
+            args: Prisma.PlanningRunUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlanningRunPayload>
+          }
+          deleteMany: {
+            args: Prisma.PlanningRunDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.PlanningRunUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.PlanningRunUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlanningRunPayload>[]
+          }
+          upsert: {
+            args: Prisma.PlanningRunUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlanningRunPayload>
+          }
+          aggregate: {
+            args: Prisma.PlanningRunAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregatePlanningRun>
+          }
+          groupBy: {
+            args: Prisma.PlanningRunGroupByArgs<ExtArgs>
+            result: $Utils.Optional<PlanningRunGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.PlanningRunCountArgs<ExtArgs>
+            result: $Utils.Optional<PlanningRunCountAggregateOutputType> | number
+          }
+        }
+      }
+      PlanningBudget: {
+        payload: Prisma.$PlanningBudgetPayload<ExtArgs>
+        fields: Prisma.PlanningBudgetFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.PlanningBudgetFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlanningBudgetPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.PlanningBudgetFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlanningBudgetPayload>
+          }
+          findFirst: {
+            args: Prisma.PlanningBudgetFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlanningBudgetPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.PlanningBudgetFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlanningBudgetPayload>
+          }
+          findMany: {
+            args: Prisma.PlanningBudgetFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlanningBudgetPayload>[]
+          }
+          create: {
+            args: Prisma.PlanningBudgetCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlanningBudgetPayload>
+          }
+          createMany: {
+            args: Prisma.PlanningBudgetCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.PlanningBudgetCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlanningBudgetPayload>[]
+          }
+          delete: {
+            args: Prisma.PlanningBudgetDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlanningBudgetPayload>
+          }
+          update: {
+            args: Prisma.PlanningBudgetUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlanningBudgetPayload>
+          }
+          deleteMany: {
+            args: Prisma.PlanningBudgetDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.PlanningBudgetUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.PlanningBudgetUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlanningBudgetPayload>[]
+          }
+          upsert: {
+            args: Prisma.PlanningBudgetUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PlanningBudgetPayload>
+          }
+          aggregate: {
+            args: Prisma.PlanningBudgetAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregatePlanningBudget>
+          }
+          groupBy: {
+            args: Prisma.PlanningBudgetGroupByArgs<ExtArgs>
+            result: $Utils.Optional<PlanningBudgetGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.PlanningBudgetCountArgs<ExtArgs>
+            result: $Utils.Optional<PlanningBudgetCountAggregateOutputType> | number
+          }
+        }
+      }
       RoadmapConnection: {
         payload: Prisma.$RoadmapConnectionPayload<ExtArgs>
         fields: Prisma.RoadmapConnectionFieldRefs
@@ -1798,6 +1978,8 @@ export namespace Prisma {
     checkItem?: CheckItemOmit
     comment?: CommentOmit
     attachment?: AttachmentOmit
+    planningRun?: PlanningRunOmit
+    planningBudget?: PlanningBudgetOmit
     roadmapConnection?: RoadmapConnectionOmit
     roadmapMapping?: RoadmapMappingOmit
   }
@@ -1880,6 +2062,8 @@ export namespace Prisma {
    */
 
   export type UserCountOutputType = {
+    planningRuns: number
+    planningBudgets: number
     boards: number
     workspaces: number
     comments: number
@@ -1888,6 +2072,8 @@ export namespace Prisma {
   }
 
   export type UserCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    planningRuns?: boolean | UserCountOutputTypeCountPlanningRunsArgs
+    planningBudgets?: boolean | UserCountOutputTypeCountPlanningBudgetsArgs
     boards?: boolean | UserCountOutputTypeCountBoardsArgs
     workspaces?: boolean | UserCountOutputTypeCountWorkspacesArgs
     comments?: boolean | UserCountOutputTypeCountCommentsArgs
@@ -1904,6 +2090,20 @@ export namespace Prisma {
      * Select specific fields to fetch from the UserCountOutputType
      */
     select?: UserCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountPlanningRunsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PlanningRunWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountPlanningBudgetsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PlanningBudgetWhereInput
   }
 
   /**
@@ -2396,6 +2596,8 @@ export namespace Prisma {
     imageUrl?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    planningRuns?: boolean | User$planningRunsArgs<ExtArgs>
+    planningBudgets?: boolean | User$planningBudgetsArgs<ExtArgs>
     boards?: boolean | User$boardsArgs<ExtArgs>
     workspaces?: boolean | User$workspacesArgs<ExtArgs>
     comments?: boolean | User$commentsArgs<ExtArgs>
@@ -2439,6 +2641,8 @@ export namespace Prisma {
 
   export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "authUserId" | "email" | "firstName" | "lastName" | "imageUrl" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
   export type UserInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    planningRuns?: boolean | User$planningRunsArgs<ExtArgs>
+    planningBudgets?: boolean | User$planningBudgetsArgs<ExtArgs>
     boards?: boolean | User$boardsArgs<ExtArgs>
     workspaces?: boolean | User$workspacesArgs<ExtArgs>
     comments?: boolean | User$commentsArgs<ExtArgs>
@@ -2452,6 +2656,8 @@ export namespace Prisma {
   export type $UserPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "User"
     objects: {
+      planningRuns: Prisma.$PlanningRunPayload<ExtArgs>[]
+      planningBudgets: Prisma.$PlanningBudgetPayload<ExtArgs>[]
       boards: Prisma.$BoardPayload<ExtArgs>[]
       workspaces: Prisma.$WorkspacePayload<ExtArgs>[]
       comments: Prisma.$CommentPayload<ExtArgs>[]
@@ -2861,6 +3067,8 @@ export namespace Prisma {
    */
   export interface Prisma__UserClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
+    planningRuns<T extends User$planningRunsArgs<ExtArgs> = {}>(args?: Subset<T, User$planningRunsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PlanningRunPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    planningBudgets<T extends User$planningBudgetsArgs<ExtArgs> = {}>(args?: Subset<T, User$planningBudgetsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PlanningBudgetPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     boards<T extends User$boardsArgs<ExtArgs> = {}>(args?: Subset<T, User$boardsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BoardPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     workspaces<T extends User$workspacesArgs<ExtArgs> = {}>(args?: Subset<T, User$workspacesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WorkspacePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     comments<T extends User$commentsArgs<ExtArgs> = {}>(args?: Subset<T, User$commentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CommentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -3288,6 +3496,54 @@ export namespace Prisma {
      * Limit how many Users to delete.
      */
     limit?: number
+  }
+
+  /**
+   * User.planningRuns
+   */
+  export type User$planningRunsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanningRun
+     */
+    select?: PlanningRunSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanningRun
+     */
+    omit?: PlanningRunOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PlanningRunInclude<ExtArgs> | null
+    where?: PlanningRunWhereInput
+    orderBy?: PlanningRunOrderByWithRelationInput | PlanningRunOrderByWithRelationInput[]
+    cursor?: PlanningRunWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: PlanningRunScalarFieldEnum | PlanningRunScalarFieldEnum[]
+  }
+
+  /**
+   * User.planningBudgets
+   */
+  export type User$planningBudgetsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanningBudget
+     */
+    select?: PlanningBudgetSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanningBudget
+     */
+    omit?: PlanningBudgetOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PlanningBudgetInclude<ExtArgs> | null
+    where?: PlanningBudgetWhereInput
+    orderBy?: PlanningBudgetOrderByWithRelationInput | PlanningBudgetOrderByWithRelationInput[]
+    cursor?: PlanningBudgetWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: PlanningBudgetScalarFieldEnum | PlanningBudgetScalarFieldEnum[]
   }
 
   /**
@@ -14046,6 +14302,2247 @@ export namespace Prisma {
 
 
   /**
+   * Model PlanningRun
+   */
+
+  export type AggregatePlanningRun = {
+    _count: PlanningRunCountAggregateOutputType | null
+    _min: PlanningRunMinAggregateOutputType | null
+    _max: PlanningRunMaxAggregateOutputType | null
+  }
+
+  export type PlanningRunMinAggregateOutputType = {
+    ownerId: string | null
+    requestId: string | null
+    workspaceId: string | null
+    fingerprint: string | null
+    decision: string | null
+    answersHash: string | null
+    boardId: string | null
+    revision: string | null
+    proposal: string | null
+    applied: string | null
+    expiresAt: Date | null
+    finished: boolean | null
+  }
+
+  export type PlanningRunMaxAggregateOutputType = {
+    ownerId: string | null
+    requestId: string | null
+    workspaceId: string | null
+    fingerprint: string | null
+    decision: string | null
+    answersHash: string | null
+    boardId: string | null
+    revision: string | null
+    proposal: string | null
+    applied: string | null
+    expiresAt: Date | null
+    finished: boolean | null
+  }
+
+  export type PlanningRunCountAggregateOutputType = {
+    ownerId: number
+    requestId: number
+    workspaceId: number
+    fingerprint: number
+    decision: number
+    answersHash: number
+    boardId: number
+    revision: number
+    proposal: number
+    applied: number
+    expiresAt: number
+    finished: number
+    _all: number
+  }
+
+
+  export type PlanningRunMinAggregateInputType = {
+    ownerId?: true
+    requestId?: true
+    workspaceId?: true
+    fingerprint?: true
+    decision?: true
+    answersHash?: true
+    boardId?: true
+    revision?: true
+    proposal?: true
+    applied?: true
+    expiresAt?: true
+    finished?: true
+  }
+
+  export type PlanningRunMaxAggregateInputType = {
+    ownerId?: true
+    requestId?: true
+    workspaceId?: true
+    fingerprint?: true
+    decision?: true
+    answersHash?: true
+    boardId?: true
+    revision?: true
+    proposal?: true
+    applied?: true
+    expiresAt?: true
+    finished?: true
+  }
+
+  export type PlanningRunCountAggregateInputType = {
+    ownerId?: true
+    requestId?: true
+    workspaceId?: true
+    fingerprint?: true
+    decision?: true
+    answersHash?: true
+    boardId?: true
+    revision?: true
+    proposal?: true
+    applied?: true
+    expiresAt?: true
+    finished?: true
+    _all?: true
+  }
+
+  export type PlanningRunAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PlanningRun to aggregate.
+     */
+    where?: PlanningRunWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PlanningRuns to fetch.
+     */
+    orderBy?: PlanningRunOrderByWithRelationInput | PlanningRunOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: PlanningRunWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PlanningRuns from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PlanningRuns.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned PlanningRuns
+    **/
+    _count?: true | PlanningRunCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: PlanningRunMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: PlanningRunMaxAggregateInputType
+  }
+
+  export type GetPlanningRunAggregateType<T extends PlanningRunAggregateArgs> = {
+        [P in keyof T & keyof AggregatePlanningRun]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregatePlanningRun[P]>
+      : GetScalarType<T[P], AggregatePlanningRun[P]>
+  }
+
+
+
+
+  export type PlanningRunGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PlanningRunWhereInput
+    orderBy?: PlanningRunOrderByWithAggregationInput | PlanningRunOrderByWithAggregationInput[]
+    by: PlanningRunScalarFieldEnum[] | PlanningRunScalarFieldEnum
+    having?: PlanningRunScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: PlanningRunCountAggregateInputType | true
+    _min?: PlanningRunMinAggregateInputType
+    _max?: PlanningRunMaxAggregateInputType
+  }
+
+  export type PlanningRunGroupByOutputType = {
+    ownerId: string
+    requestId: string
+    workspaceId: string
+    fingerprint: string
+    decision: string | null
+    answersHash: string | null
+    boardId: string | null
+    revision: string | null
+    proposal: string | null
+    applied: string | null
+    expiresAt: Date
+    finished: boolean
+    _count: PlanningRunCountAggregateOutputType | null
+    _min: PlanningRunMinAggregateOutputType | null
+    _max: PlanningRunMaxAggregateOutputType | null
+  }
+
+  type GetPlanningRunGroupByPayload<T extends PlanningRunGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<PlanningRunGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof PlanningRunGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], PlanningRunGroupByOutputType[P]>
+            : GetScalarType<T[P], PlanningRunGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type PlanningRunSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    ownerId?: boolean
+    requestId?: boolean
+    workspaceId?: boolean
+    fingerprint?: boolean
+    decision?: boolean
+    answersHash?: boolean
+    boardId?: boolean
+    revision?: boolean
+    proposal?: boolean
+    applied?: boolean
+    expiresAt?: boolean
+    finished?: boolean
+    owner?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["planningRun"]>
+
+  export type PlanningRunSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    ownerId?: boolean
+    requestId?: boolean
+    workspaceId?: boolean
+    fingerprint?: boolean
+    decision?: boolean
+    answersHash?: boolean
+    boardId?: boolean
+    revision?: boolean
+    proposal?: boolean
+    applied?: boolean
+    expiresAt?: boolean
+    finished?: boolean
+    owner?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["planningRun"]>
+
+  export type PlanningRunSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    ownerId?: boolean
+    requestId?: boolean
+    workspaceId?: boolean
+    fingerprint?: boolean
+    decision?: boolean
+    answersHash?: boolean
+    boardId?: boolean
+    revision?: boolean
+    proposal?: boolean
+    applied?: boolean
+    expiresAt?: boolean
+    finished?: boolean
+    owner?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["planningRun"]>
+
+  export type PlanningRunSelectScalar = {
+    ownerId?: boolean
+    requestId?: boolean
+    workspaceId?: boolean
+    fingerprint?: boolean
+    decision?: boolean
+    answersHash?: boolean
+    boardId?: boolean
+    revision?: boolean
+    proposal?: boolean
+    applied?: boolean
+    expiresAt?: boolean
+    finished?: boolean
+  }
+
+  export type PlanningRunOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"ownerId" | "requestId" | "workspaceId" | "fingerprint" | "decision" | "answersHash" | "boardId" | "revision" | "proposal" | "applied" | "expiresAt" | "finished", ExtArgs["result"]["planningRun"]>
+  export type PlanningRunInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    owner?: boolean | UserDefaultArgs<ExtArgs>
+  }
+  export type PlanningRunIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    owner?: boolean | UserDefaultArgs<ExtArgs>
+  }
+  export type PlanningRunIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    owner?: boolean | UserDefaultArgs<ExtArgs>
+  }
+
+  export type $PlanningRunPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "PlanningRun"
+    objects: {
+      owner: Prisma.$UserPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      ownerId: string
+      requestId: string
+      workspaceId: string
+      fingerprint: string
+      decision: string | null
+      answersHash: string | null
+      boardId: string | null
+      revision: string | null
+      proposal: string | null
+      applied: string | null
+      expiresAt: Date
+      finished: boolean
+    }, ExtArgs["result"]["planningRun"]>
+    composites: {}
+  }
+
+  type PlanningRunGetPayload<S extends boolean | null | undefined | PlanningRunDefaultArgs> = $Result.GetResult<Prisma.$PlanningRunPayload, S>
+
+  type PlanningRunCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<PlanningRunFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: PlanningRunCountAggregateInputType | true
+    }
+
+  export interface PlanningRunDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['PlanningRun'], meta: { name: 'PlanningRun' } }
+    /**
+     * Find zero or one PlanningRun that matches the filter.
+     * @param {PlanningRunFindUniqueArgs} args - Arguments to find a PlanningRun
+     * @example
+     * // Get one PlanningRun
+     * const planningRun = await prisma.planningRun.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends PlanningRunFindUniqueArgs>(args: SelectSubset<T, PlanningRunFindUniqueArgs<ExtArgs>>): Prisma__PlanningRunClient<$Result.GetResult<Prisma.$PlanningRunPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one PlanningRun that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {PlanningRunFindUniqueOrThrowArgs} args - Arguments to find a PlanningRun
+     * @example
+     * // Get one PlanningRun
+     * const planningRun = await prisma.planningRun.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends PlanningRunFindUniqueOrThrowArgs>(args: SelectSubset<T, PlanningRunFindUniqueOrThrowArgs<ExtArgs>>): Prisma__PlanningRunClient<$Result.GetResult<Prisma.$PlanningRunPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PlanningRun that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PlanningRunFindFirstArgs} args - Arguments to find a PlanningRun
+     * @example
+     * // Get one PlanningRun
+     * const planningRun = await prisma.planningRun.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends PlanningRunFindFirstArgs>(args?: SelectSubset<T, PlanningRunFindFirstArgs<ExtArgs>>): Prisma__PlanningRunClient<$Result.GetResult<Prisma.$PlanningRunPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PlanningRun that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PlanningRunFindFirstOrThrowArgs} args - Arguments to find a PlanningRun
+     * @example
+     * // Get one PlanningRun
+     * const planningRun = await prisma.planningRun.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends PlanningRunFindFirstOrThrowArgs>(args?: SelectSubset<T, PlanningRunFindFirstOrThrowArgs<ExtArgs>>): Prisma__PlanningRunClient<$Result.GetResult<Prisma.$PlanningRunPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more PlanningRuns that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PlanningRunFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all PlanningRuns
+     * const planningRuns = await prisma.planningRun.findMany()
+     * 
+     * // Get first 10 PlanningRuns
+     * const planningRuns = await prisma.planningRun.findMany({ take: 10 })
+     * 
+     * // Only select the `ownerId`
+     * const planningRunWithOwnerIdOnly = await prisma.planningRun.findMany({ select: { ownerId: true } })
+     * 
+     */
+    findMany<T extends PlanningRunFindManyArgs>(args?: SelectSubset<T, PlanningRunFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PlanningRunPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a PlanningRun.
+     * @param {PlanningRunCreateArgs} args - Arguments to create a PlanningRun.
+     * @example
+     * // Create one PlanningRun
+     * const PlanningRun = await prisma.planningRun.create({
+     *   data: {
+     *     // ... data to create a PlanningRun
+     *   }
+     * })
+     * 
+     */
+    create<T extends PlanningRunCreateArgs>(args: SelectSubset<T, PlanningRunCreateArgs<ExtArgs>>): Prisma__PlanningRunClient<$Result.GetResult<Prisma.$PlanningRunPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many PlanningRuns.
+     * @param {PlanningRunCreateManyArgs} args - Arguments to create many PlanningRuns.
+     * @example
+     * // Create many PlanningRuns
+     * const planningRun = await prisma.planningRun.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends PlanningRunCreateManyArgs>(args?: SelectSubset<T, PlanningRunCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many PlanningRuns and returns the data saved in the database.
+     * @param {PlanningRunCreateManyAndReturnArgs} args - Arguments to create many PlanningRuns.
+     * @example
+     * // Create many PlanningRuns
+     * const planningRun = await prisma.planningRun.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many PlanningRuns and only return the `ownerId`
+     * const planningRunWithOwnerIdOnly = await prisma.planningRun.createManyAndReturn({
+     *   select: { ownerId: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends PlanningRunCreateManyAndReturnArgs>(args?: SelectSubset<T, PlanningRunCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PlanningRunPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a PlanningRun.
+     * @param {PlanningRunDeleteArgs} args - Arguments to delete one PlanningRun.
+     * @example
+     * // Delete one PlanningRun
+     * const PlanningRun = await prisma.planningRun.delete({
+     *   where: {
+     *     // ... filter to delete one PlanningRun
+     *   }
+     * })
+     * 
+     */
+    delete<T extends PlanningRunDeleteArgs>(args: SelectSubset<T, PlanningRunDeleteArgs<ExtArgs>>): Prisma__PlanningRunClient<$Result.GetResult<Prisma.$PlanningRunPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one PlanningRun.
+     * @param {PlanningRunUpdateArgs} args - Arguments to update one PlanningRun.
+     * @example
+     * // Update one PlanningRun
+     * const planningRun = await prisma.planningRun.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends PlanningRunUpdateArgs>(args: SelectSubset<T, PlanningRunUpdateArgs<ExtArgs>>): Prisma__PlanningRunClient<$Result.GetResult<Prisma.$PlanningRunPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more PlanningRuns.
+     * @param {PlanningRunDeleteManyArgs} args - Arguments to filter PlanningRuns to delete.
+     * @example
+     * // Delete a few PlanningRuns
+     * const { count } = await prisma.planningRun.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends PlanningRunDeleteManyArgs>(args?: SelectSubset<T, PlanningRunDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more PlanningRuns.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PlanningRunUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many PlanningRuns
+     * const planningRun = await prisma.planningRun.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends PlanningRunUpdateManyArgs>(args: SelectSubset<T, PlanningRunUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more PlanningRuns and returns the data updated in the database.
+     * @param {PlanningRunUpdateManyAndReturnArgs} args - Arguments to update many PlanningRuns.
+     * @example
+     * // Update many PlanningRuns
+     * const planningRun = await prisma.planningRun.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more PlanningRuns and only return the `ownerId`
+     * const planningRunWithOwnerIdOnly = await prisma.planningRun.updateManyAndReturn({
+     *   select: { ownerId: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends PlanningRunUpdateManyAndReturnArgs>(args: SelectSubset<T, PlanningRunUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PlanningRunPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one PlanningRun.
+     * @param {PlanningRunUpsertArgs} args - Arguments to update or create a PlanningRun.
+     * @example
+     * // Update or create a PlanningRun
+     * const planningRun = await prisma.planningRun.upsert({
+     *   create: {
+     *     // ... data to create a PlanningRun
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the PlanningRun we want to update
+     *   }
+     * })
+     */
+    upsert<T extends PlanningRunUpsertArgs>(args: SelectSubset<T, PlanningRunUpsertArgs<ExtArgs>>): Prisma__PlanningRunClient<$Result.GetResult<Prisma.$PlanningRunPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of PlanningRuns.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PlanningRunCountArgs} args - Arguments to filter PlanningRuns to count.
+     * @example
+     * // Count the number of PlanningRuns
+     * const count = await prisma.planningRun.count({
+     *   where: {
+     *     // ... the filter for the PlanningRuns we want to count
+     *   }
+     * })
+    **/
+    count<T extends PlanningRunCountArgs>(
+      args?: Subset<T, PlanningRunCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], PlanningRunCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a PlanningRun.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PlanningRunAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends PlanningRunAggregateArgs>(args: Subset<T, PlanningRunAggregateArgs>): Prisma.PrismaPromise<GetPlanningRunAggregateType<T>>
+
+    /**
+     * Group by PlanningRun.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PlanningRunGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends PlanningRunGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: PlanningRunGroupByArgs['orderBy'] }
+        : { orderBy?: PlanningRunGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, PlanningRunGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetPlanningRunGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the PlanningRun model
+   */
+  readonly fields: PlanningRunFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for PlanningRun.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__PlanningRunClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    owner<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the PlanningRun model
+   */
+  interface PlanningRunFieldRefs {
+    readonly ownerId: FieldRef<"PlanningRun", 'String'>
+    readonly requestId: FieldRef<"PlanningRun", 'String'>
+    readonly workspaceId: FieldRef<"PlanningRun", 'String'>
+    readonly fingerprint: FieldRef<"PlanningRun", 'String'>
+    readonly decision: FieldRef<"PlanningRun", 'String'>
+    readonly answersHash: FieldRef<"PlanningRun", 'String'>
+    readonly boardId: FieldRef<"PlanningRun", 'String'>
+    readonly revision: FieldRef<"PlanningRun", 'String'>
+    readonly proposal: FieldRef<"PlanningRun", 'String'>
+    readonly applied: FieldRef<"PlanningRun", 'String'>
+    readonly expiresAt: FieldRef<"PlanningRun", 'DateTime'>
+    readonly finished: FieldRef<"PlanningRun", 'Boolean'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * PlanningRun findUnique
+   */
+  export type PlanningRunFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanningRun
+     */
+    select?: PlanningRunSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanningRun
+     */
+    omit?: PlanningRunOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PlanningRunInclude<ExtArgs> | null
+    /**
+     * Filter, which PlanningRun to fetch.
+     */
+    where: PlanningRunWhereUniqueInput
+  }
+
+  /**
+   * PlanningRun findUniqueOrThrow
+   */
+  export type PlanningRunFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanningRun
+     */
+    select?: PlanningRunSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanningRun
+     */
+    omit?: PlanningRunOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PlanningRunInclude<ExtArgs> | null
+    /**
+     * Filter, which PlanningRun to fetch.
+     */
+    where: PlanningRunWhereUniqueInput
+  }
+
+  /**
+   * PlanningRun findFirst
+   */
+  export type PlanningRunFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanningRun
+     */
+    select?: PlanningRunSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanningRun
+     */
+    omit?: PlanningRunOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PlanningRunInclude<ExtArgs> | null
+    /**
+     * Filter, which PlanningRun to fetch.
+     */
+    where?: PlanningRunWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PlanningRuns to fetch.
+     */
+    orderBy?: PlanningRunOrderByWithRelationInput | PlanningRunOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PlanningRuns.
+     */
+    cursor?: PlanningRunWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PlanningRuns from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PlanningRuns.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PlanningRuns.
+     */
+    distinct?: PlanningRunScalarFieldEnum | PlanningRunScalarFieldEnum[]
+  }
+
+  /**
+   * PlanningRun findFirstOrThrow
+   */
+  export type PlanningRunFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanningRun
+     */
+    select?: PlanningRunSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanningRun
+     */
+    omit?: PlanningRunOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PlanningRunInclude<ExtArgs> | null
+    /**
+     * Filter, which PlanningRun to fetch.
+     */
+    where?: PlanningRunWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PlanningRuns to fetch.
+     */
+    orderBy?: PlanningRunOrderByWithRelationInput | PlanningRunOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PlanningRuns.
+     */
+    cursor?: PlanningRunWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PlanningRuns from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PlanningRuns.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PlanningRuns.
+     */
+    distinct?: PlanningRunScalarFieldEnum | PlanningRunScalarFieldEnum[]
+  }
+
+  /**
+   * PlanningRun findMany
+   */
+  export type PlanningRunFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanningRun
+     */
+    select?: PlanningRunSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanningRun
+     */
+    omit?: PlanningRunOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PlanningRunInclude<ExtArgs> | null
+    /**
+     * Filter, which PlanningRuns to fetch.
+     */
+    where?: PlanningRunWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PlanningRuns to fetch.
+     */
+    orderBy?: PlanningRunOrderByWithRelationInput | PlanningRunOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing PlanningRuns.
+     */
+    cursor?: PlanningRunWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PlanningRuns from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PlanningRuns.
+     */
+    skip?: number
+    distinct?: PlanningRunScalarFieldEnum | PlanningRunScalarFieldEnum[]
+  }
+
+  /**
+   * PlanningRun create
+   */
+  export type PlanningRunCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanningRun
+     */
+    select?: PlanningRunSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanningRun
+     */
+    omit?: PlanningRunOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PlanningRunInclude<ExtArgs> | null
+    /**
+     * The data needed to create a PlanningRun.
+     */
+    data: XOR<PlanningRunCreateInput, PlanningRunUncheckedCreateInput>
+  }
+
+  /**
+   * PlanningRun createMany
+   */
+  export type PlanningRunCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many PlanningRuns.
+     */
+    data: PlanningRunCreateManyInput | PlanningRunCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * PlanningRun createManyAndReturn
+   */
+  export type PlanningRunCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanningRun
+     */
+    select?: PlanningRunSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanningRun
+     */
+    omit?: PlanningRunOmit<ExtArgs> | null
+    /**
+     * The data used to create many PlanningRuns.
+     */
+    data: PlanningRunCreateManyInput | PlanningRunCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PlanningRunIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * PlanningRun update
+   */
+  export type PlanningRunUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanningRun
+     */
+    select?: PlanningRunSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanningRun
+     */
+    omit?: PlanningRunOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PlanningRunInclude<ExtArgs> | null
+    /**
+     * The data needed to update a PlanningRun.
+     */
+    data: XOR<PlanningRunUpdateInput, PlanningRunUncheckedUpdateInput>
+    /**
+     * Choose, which PlanningRun to update.
+     */
+    where: PlanningRunWhereUniqueInput
+  }
+
+  /**
+   * PlanningRun updateMany
+   */
+  export type PlanningRunUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update PlanningRuns.
+     */
+    data: XOR<PlanningRunUpdateManyMutationInput, PlanningRunUncheckedUpdateManyInput>
+    /**
+     * Filter which PlanningRuns to update
+     */
+    where?: PlanningRunWhereInput
+    /**
+     * Limit how many PlanningRuns to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * PlanningRun updateManyAndReturn
+   */
+  export type PlanningRunUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanningRun
+     */
+    select?: PlanningRunSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanningRun
+     */
+    omit?: PlanningRunOmit<ExtArgs> | null
+    /**
+     * The data used to update PlanningRuns.
+     */
+    data: XOR<PlanningRunUpdateManyMutationInput, PlanningRunUncheckedUpdateManyInput>
+    /**
+     * Filter which PlanningRuns to update
+     */
+    where?: PlanningRunWhereInput
+    /**
+     * Limit how many PlanningRuns to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PlanningRunIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * PlanningRun upsert
+   */
+  export type PlanningRunUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanningRun
+     */
+    select?: PlanningRunSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanningRun
+     */
+    omit?: PlanningRunOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PlanningRunInclude<ExtArgs> | null
+    /**
+     * The filter to search for the PlanningRun to update in case it exists.
+     */
+    where: PlanningRunWhereUniqueInput
+    /**
+     * In case the PlanningRun found by the `where` argument doesn't exist, create a new PlanningRun with this data.
+     */
+    create: XOR<PlanningRunCreateInput, PlanningRunUncheckedCreateInput>
+    /**
+     * In case the PlanningRun was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<PlanningRunUpdateInput, PlanningRunUncheckedUpdateInput>
+  }
+
+  /**
+   * PlanningRun delete
+   */
+  export type PlanningRunDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanningRun
+     */
+    select?: PlanningRunSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanningRun
+     */
+    omit?: PlanningRunOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PlanningRunInclude<ExtArgs> | null
+    /**
+     * Filter which PlanningRun to delete.
+     */
+    where: PlanningRunWhereUniqueInput
+  }
+
+  /**
+   * PlanningRun deleteMany
+   */
+  export type PlanningRunDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PlanningRuns to delete
+     */
+    where?: PlanningRunWhereInput
+    /**
+     * Limit how many PlanningRuns to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * PlanningRun without action
+   */
+  export type PlanningRunDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanningRun
+     */
+    select?: PlanningRunSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanningRun
+     */
+    omit?: PlanningRunOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PlanningRunInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model PlanningBudget
+   */
+
+  export type AggregatePlanningBudget = {
+    _count: PlanningBudgetCountAggregateOutputType | null
+    _avg: PlanningBudgetAvgAggregateOutputType | null
+    _sum: PlanningBudgetSumAggregateOutputType | null
+    _min: PlanningBudgetMinAggregateOutputType | null
+    _max: PlanningBudgetMaxAggregateOutputType | null
+  }
+
+  export type PlanningBudgetAvgAggregateOutputType = {
+    microUsd: number | null
+  }
+
+  export type PlanningBudgetSumAggregateOutputType = {
+    microUsd: number | null
+  }
+
+  export type PlanningBudgetMinAggregateOutputType = {
+    ownerId: string | null
+    day: string | null
+    microUsd: number | null
+    lease: string | null
+    leaseUntil: Date | null
+  }
+
+  export type PlanningBudgetMaxAggregateOutputType = {
+    ownerId: string | null
+    day: string | null
+    microUsd: number | null
+    lease: string | null
+    leaseUntil: Date | null
+  }
+
+  export type PlanningBudgetCountAggregateOutputType = {
+    ownerId: number
+    day: number
+    microUsd: number
+    lease: number
+    leaseUntil: number
+    _all: number
+  }
+
+
+  export type PlanningBudgetAvgAggregateInputType = {
+    microUsd?: true
+  }
+
+  export type PlanningBudgetSumAggregateInputType = {
+    microUsd?: true
+  }
+
+  export type PlanningBudgetMinAggregateInputType = {
+    ownerId?: true
+    day?: true
+    microUsd?: true
+    lease?: true
+    leaseUntil?: true
+  }
+
+  export type PlanningBudgetMaxAggregateInputType = {
+    ownerId?: true
+    day?: true
+    microUsd?: true
+    lease?: true
+    leaseUntil?: true
+  }
+
+  export type PlanningBudgetCountAggregateInputType = {
+    ownerId?: true
+    day?: true
+    microUsd?: true
+    lease?: true
+    leaseUntil?: true
+    _all?: true
+  }
+
+  export type PlanningBudgetAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PlanningBudget to aggregate.
+     */
+    where?: PlanningBudgetWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PlanningBudgets to fetch.
+     */
+    orderBy?: PlanningBudgetOrderByWithRelationInput | PlanningBudgetOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: PlanningBudgetWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PlanningBudgets from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PlanningBudgets.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned PlanningBudgets
+    **/
+    _count?: true | PlanningBudgetCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: PlanningBudgetAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: PlanningBudgetSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: PlanningBudgetMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: PlanningBudgetMaxAggregateInputType
+  }
+
+  export type GetPlanningBudgetAggregateType<T extends PlanningBudgetAggregateArgs> = {
+        [P in keyof T & keyof AggregatePlanningBudget]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregatePlanningBudget[P]>
+      : GetScalarType<T[P], AggregatePlanningBudget[P]>
+  }
+
+
+
+
+  export type PlanningBudgetGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PlanningBudgetWhereInput
+    orderBy?: PlanningBudgetOrderByWithAggregationInput | PlanningBudgetOrderByWithAggregationInput[]
+    by: PlanningBudgetScalarFieldEnum[] | PlanningBudgetScalarFieldEnum
+    having?: PlanningBudgetScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: PlanningBudgetCountAggregateInputType | true
+    _avg?: PlanningBudgetAvgAggregateInputType
+    _sum?: PlanningBudgetSumAggregateInputType
+    _min?: PlanningBudgetMinAggregateInputType
+    _max?: PlanningBudgetMaxAggregateInputType
+  }
+
+  export type PlanningBudgetGroupByOutputType = {
+    ownerId: string
+    day: string
+    microUsd: number
+    lease: string | null
+    leaseUntil: Date | null
+    _count: PlanningBudgetCountAggregateOutputType | null
+    _avg: PlanningBudgetAvgAggregateOutputType | null
+    _sum: PlanningBudgetSumAggregateOutputType | null
+    _min: PlanningBudgetMinAggregateOutputType | null
+    _max: PlanningBudgetMaxAggregateOutputType | null
+  }
+
+  type GetPlanningBudgetGroupByPayload<T extends PlanningBudgetGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<PlanningBudgetGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof PlanningBudgetGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], PlanningBudgetGroupByOutputType[P]>
+            : GetScalarType<T[P], PlanningBudgetGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type PlanningBudgetSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    ownerId?: boolean
+    day?: boolean
+    microUsd?: boolean
+    lease?: boolean
+    leaseUntil?: boolean
+    owner?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["planningBudget"]>
+
+  export type PlanningBudgetSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    ownerId?: boolean
+    day?: boolean
+    microUsd?: boolean
+    lease?: boolean
+    leaseUntil?: boolean
+    owner?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["planningBudget"]>
+
+  export type PlanningBudgetSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    ownerId?: boolean
+    day?: boolean
+    microUsd?: boolean
+    lease?: boolean
+    leaseUntil?: boolean
+    owner?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["planningBudget"]>
+
+  export type PlanningBudgetSelectScalar = {
+    ownerId?: boolean
+    day?: boolean
+    microUsd?: boolean
+    lease?: boolean
+    leaseUntil?: boolean
+  }
+
+  export type PlanningBudgetOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"ownerId" | "day" | "microUsd" | "lease" | "leaseUntil", ExtArgs["result"]["planningBudget"]>
+  export type PlanningBudgetInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    owner?: boolean | UserDefaultArgs<ExtArgs>
+  }
+  export type PlanningBudgetIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    owner?: boolean | UserDefaultArgs<ExtArgs>
+  }
+  export type PlanningBudgetIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    owner?: boolean | UserDefaultArgs<ExtArgs>
+  }
+
+  export type $PlanningBudgetPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "PlanningBudget"
+    objects: {
+      owner: Prisma.$UserPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      ownerId: string
+      day: string
+      microUsd: number
+      lease: string | null
+      leaseUntil: Date | null
+    }, ExtArgs["result"]["planningBudget"]>
+    composites: {}
+  }
+
+  type PlanningBudgetGetPayload<S extends boolean | null | undefined | PlanningBudgetDefaultArgs> = $Result.GetResult<Prisma.$PlanningBudgetPayload, S>
+
+  type PlanningBudgetCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<PlanningBudgetFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: PlanningBudgetCountAggregateInputType | true
+    }
+
+  export interface PlanningBudgetDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['PlanningBudget'], meta: { name: 'PlanningBudget' } }
+    /**
+     * Find zero or one PlanningBudget that matches the filter.
+     * @param {PlanningBudgetFindUniqueArgs} args - Arguments to find a PlanningBudget
+     * @example
+     * // Get one PlanningBudget
+     * const planningBudget = await prisma.planningBudget.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends PlanningBudgetFindUniqueArgs>(args: SelectSubset<T, PlanningBudgetFindUniqueArgs<ExtArgs>>): Prisma__PlanningBudgetClient<$Result.GetResult<Prisma.$PlanningBudgetPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one PlanningBudget that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {PlanningBudgetFindUniqueOrThrowArgs} args - Arguments to find a PlanningBudget
+     * @example
+     * // Get one PlanningBudget
+     * const planningBudget = await prisma.planningBudget.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends PlanningBudgetFindUniqueOrThrowArgs>(args: SelectSubset<T, PlanningBudgetFindUniqueOrThrowArgs<ExtArgs>>): Prisma__PlanningBudgetClient<$Result.GetResult<Prisma.$PlanningBudgetPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PlanningBudget that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PlanningBudgetFindFirstArgs} args - Arguments to find a PlanningBudget
+     * @example
+     * // Get one PlanningBudget
+     * const planningBudget = await prisma.planningBudget.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends PlanningBudgetFindFirstArgs>(args?: SelectSubset<T, PlanningBudgetFindFirstArgs<ExtArgs>>): Prisma__PlanningBudgetClient<$Result.GetResult<Prisma.$PlanningBudgetPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PlanningBudget that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PlanningBudgetFindFirstOrThrowArgs} args - Arguments to find a PlanningBudget
+     * @example
+     * // Get one PlanningBudget
+     * const planningBudget = await prisma.planningBudget.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends PlanningBudgetFindFirstOrThrowArgs>(args?: SelectSubset<T, PlanningBudgetFindFirstOrThrowArgs<ExtArgs>>): Prisma__PlanningBudgetClient<$Result.GetResult<Prisma.$PlanningBudgetPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more PlanningBudgets that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PlanningBudgetFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all PlanningBudgets
+     * const planningBudgets = await prisma.planningBudget.findMany()
+     * 
+     * // Get first 10 PlanningBudgets
+     * const planningBudgets = await prisma.planningBudget.findMany({ take: 10 })
+     * 
+     * // Only select the `ownerId`
+     * const planningBudgetWithOwnerIdOnly = await prisma.planningBudget.findMany({ select: { ownerId: true } })
+     * 
+     */
+    findMany<T extends PlanningBudgetFindManyArgs>(args?: SelectSubset<T, PlanningBudgetFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PlanningBudgetPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a PlanningBudget.
+     * @param {PlanningBudgetCreateArgs} args - Arguments to create a PlanningBudget.
+     * @example
+     * // Create one PlanningBudget
+     * const PlanningBudget = await prisma.planningBudget.create({
+     *   data: {
+     *     // ... data to create a PlanningBudget
+     *   }
+     * })
+     * 
+     */
+    create<T extends PlanningBudgetCreateArgs>(args: SelectSubset<T, PlanningBudgetCreateArgs<ExtArgs>>): Prisma__PlanningBudgetClient<$Result.GetResult<Prisma.$PlanningBudgetPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many PlanningBudgets.
+     * @param {PlanningBudgetCreateManyArgs} args - Arguments to create many PlanningBudgets.
+     * @example
+     * // Create many PlanningBudgets
+     * const planningBudget = await prisma.planningBudget.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends PlanningBudgetCreateManyArgs>(args?: SelectSubset<T, PlanningBudgetCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many PlanningBudgets and returns the data saved in the database.
+     * @param {PlanningBudgetCreateManyAndReturnArgs} args - Arguments to create many PlanningBudgets.
+     * @example
+     * // Create many PlanningBudgets
+     * const planningBudget = await prisma.planningBudget.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many PlanningBudgets and only return the `ownerId`
+     * const planningBudgetWithOwnerIdOnly = await prisma.planningBudget.createManyAndReturn({
+     *   select: { ownerId: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends PlanningBudgetCreateManyAndReturnArgs>(args?: SelectSubset<T, PlanningBudgetCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PlanningBudgetPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a PlanningBudget.
+     * @param {PlanningBudgetDeleteArgs} args - Arguments to delete one PlanningBudget.
+     * @example
+     * // Delete one PlanningBudget
+     * const PlanningBudget = await prisma.planningBudget.delete({
+     *   where: {
+     *     // ... filter to delete one PlanningBudget
+     *   }
+     * })
+     * 
+     */
+    delete<T extends PlanningBudgetDeleteArgs>(args: SelectSubset<T, PlanningBudgetDeleteArgs<ExtArgs>>): Prisma__PlanningBudgetClient<$Result.GetResult<Prisma.$PlanningBudgetPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one PlanningBudget.
+     * @param {PlanningBudgetUpdateArgs} args - Arguments to update one PlanningBudget.
+     * @example
+     * // Update one PlanningBudget
+     * const planningBudget = await prisma.planningBudget.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends PlanningBudgetUpdateArgs>(args: SelectSubset<T, PlanningBudgetUpdateArgs<ExtArgs>>): Prisma__PlanningBudgetClient<$Result.GetResult<Prisma.$PlanningBudgetPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more PlanningBudgets.
+     * @param {PlanningBudgetDeleteManyArgs} args - Arguments to filter PlanningBudgets to delete.
+     * @example
+     * // Delete a few PlanningBudgets
+     * const { count } = await prisma.planningBudget.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends PlanningBudgetDeleteManyArgs>(args?: SelectSubset<T, PlanningBudgetDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more PlanningBudgets.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PlanningBudgetUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many PlanningBudgets
+     * const planningBudget = await prisma.planningBudget.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends PlanningBudgetUpdateManyArgs>(args: SelectSubset<T, PlanningBudgetUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more PlanningBudgets and returns the data updated in the database.
+     * @param {PlanningBudgetUpdateManyAndReturnArgs} args - Arguments to update many PlanningBudgets.
+     * @example
+     * // Update many PlanningBudgets
+     * const planningBudget = await prisma.planningBudget.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more PlanningBudgets and only return the `ownerId`
+     * const planningBudgetWithOwnerIdOnly = await prisma.planningBudget.updateManyAndReturn({
+     *   select: { ownerId: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends PlanningBudgetUpdateManyAndReturnArgs>(args: SelectSubset<T, PlanningBudgetUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PlanningBudgetPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one PlanningBudget.
+     * @param {PlanningBudgetUpsertArgs} args - Arguments to update or create a PlanningBudget.
+     * @example
+     * // Update or create a PlanningBudget
+     * const planningBudget = await prisma.planningBudget.upsert({
+     *   create: {
+     *     // ... data to create a PlanningBudget
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the PlanningBudget we want to update
+     *   }
+     * })
+     */
+    upsert<T extends PlanningBudgetUpsertArgs>(args: SelectSubset<T, PlanningBudgetUpsertArgs<ExtArgs>>): Prisma__PlanningBudgetClient<$Result.GetResult<Prisma.$PlanningBudgetPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of PlanningBudgets.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PlanningBudgetCountArgs} args - Arguments to filter PlanningBudgets to count.
+     * @example
+     * // Count the number of PlanningBudgets
+     * const count = await prisma.planningBudget.count({
+     *   where: {
+     *     // ... the filter for the PlanningBudgets we want to count
+     *   }
+     * })
+    **/
+    count<T extends PlanningBudgetCountArgs>(
+      args?: Subset<T, PlanningBudgetCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], PlanningBudgetCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a PlanningBudget.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PlanningBudgetAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends PlanningBudgetAggregateArgs>(args: Subset<T, PlanningBudgetAggregateArgs>): Prisma.PrismaPromise<GetPlanningBudgetAggregateType<T>>
+
+    /**
+     * Group by PlanningBudget.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PlanningBudgetGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends PlanningBudgetGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: PlanningBudgetGroupByArgs['orderBy'] }
+        : { orderBy?: PlanningBudgetGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, PlanningBudgetGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetPlanningBudgetGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the PlanningBudget model
+   */
+  readonly fields: PlanningBudgetFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for PlanningBudget.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__PlanningBudgetClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    owner<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the PlanningBudget model
+   */
+  interface PlanningBudgetFieldRefs {
+    readonly ownerId: FieldRef<"PlanningBudget", 'String'>
+    readonly day: FieldRef<"PlanningBudget", 'String'>
+    readonly microUsd: FieldRef<"PlanningBudget", 'Int'>
+    readonly lease: FieldRef<"PlanningBudget", 'String'>
+    readonly leaseUntil: FieldRef<"PlanningBudget", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * PlanningBudget findUnique
+   */
+  export type PlanningBudgetFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanningBudget
+     */
+    select?: PlanningBudgetSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanningBudget
+     */
+    omit?: PlanningBudgetOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PlanningBudgetInclude<ExtArgs> | null
+    /**
+     * Filter, which PlanningBudget to fetch.
+     */
+    where: PlanningBudgetWhereUniqueInput
+  }
+
+  /**
+   * PlanningBudget findUniqueOrThrow
+   */
+  export type PlanningBudgetFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanningBudget
+     */
+    select?: PlanningBudgetSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanningBudget
+     */
+    omit?: PlanningBudgetOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PlanningBudgetInclude<ExtArgs> | null
+    /**
+     * Filter, which PlanningBudget to fetch.
+     */
+    where: PlanningBudgetWhereUniqueInput
+  }
+
+  /**
+   * PlanningBudget findFirst
+   */
+  export type PlanningBudgetFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanningBudget
+     */
+    select?: PlanningBudgetSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanningBudget
+     */
+    omit?: PlanningBudgetOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PlanningBudgetInclude<ExtArgs> | null
+    /**
+     * Filter, which PlanningBudget to fetch.
+     */
+    where?: PlanningBudgetWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PlanningBudgets to fetch.
+     */
+    orderBy?: PlanningBudgetOrderByWithRelationInput | PlanningBudgetOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PlanningBudgets.
+     */
+    cursor?: PlanningBudgetWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PlanningBudgets from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PlanningBudgets.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PlanningBudgets.
+     */
+    distinct?: PlanningBudgetScalarFieldEnum | PlanningBudgetScalarFieldEnum[]
+  }
+
+  /**
+   * PlanningBudget findFirstOrThrow
+   */
+  export type PlanningBudgetFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanningBudget
+     */
+    select?: PlanningBudgetSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanningBudget
+     */
+    omit?: PlanningBudgetOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PlanningBudgetInclude<ExtArgs> | null
+    /**
+     * Filter, which PlanningBudget to fetch.
+     */
+    where?: PlanningBudgetWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PlanningBudgets to fetch.
+     */
+    orderBy?: PlanningBudgetOrderByWithRelationInput | PlanningBudgetOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PlanningBudgets.
+     */
+    cursor?: PlanningBudgetWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PlanningBudgets from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PlanningBudgets.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PlanningBudgets.
+     */
+    distinct?: PlanningBudgetScalarFieldEnum | PlanningBudgetScalarFieldEnum[]
+  }
+
+  /**
+   * PlanningBudget findMany
+   */
+  export type PlanningBudgetFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanningBudget
+     */
+    select?: PlanningBudgetSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanningBudget
+     */
+    omit?: PlanningBudgetOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PlanningBudgetInclude<ExtArgs> | null
+    /**
+     * Filter, which PlanningBudgets to fetch.
+     */
+    where?: PlanningBudgetWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PlanningBudgets to fetch.
+     */
+    orderBy?: PlanningBudgetOrderByWithRelationInput | PlanningBudgetOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing PlanningBudgets.
+     */
+    cursor?: PlanningBudgetWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PlanningBudgets from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PlanningBudgets.
+     */
+    skip?: number
+    distinct?: PlanningBudgetScalarFieldEnum | PlanningBudgetScalarFieldEnum[]
+  }
+
+  /**
+   * PlanningBudget create
+   */
+  export type PlanningBudgetCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanningBudget
+     */
+    select?: PlanningBudgetSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanningBudget
+     */
+    omit?: PlanningBudgetOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PlanningBudgetInclude<ExtArgs> | null
+    /**
+     * The data needed to create a PlanningBudget.
+     */
+    data: XOR<PlanningBudgetCreateInput, PlanningBudgetUncheckedCreateInput>
+  }
+
+  /**
+   * PlanningBudget createMany
+   */
+  export type PlanningBudgetCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many PlanningBudgets.
+     */
+    data: PlanningBudgetCreateManyInput | PlanningBudgetCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * PlanningBudget createManyAndReturn
+   */
+  export type PlanningBudgetCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanningBudget
+     */
+    select?: PlanningBudgetSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanningBudget
+     */
+    omit?: PlanningBudgetOmit<ExtArgs> | null
+    /**
+     * The data used to create many PlanningBudgets.
+     */
+    data: PlanningBudgetCreateManyInput | PlanningBudgetCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PlanningBudgetIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * PlanningBudget update
+   */
+  export type PlanningBudgetUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanningBudget
+     */
+    select?: PlanningBudgetSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanningBudget
+     */
+    omit?: PlanningBudgetOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PlanningBudgetInclude<ExtArgs> | null
+    /**
+     * The data needed to update a PlanningBudget.
+     */
+    data: XOR<PlanningBudgetUpdateInput, PlanningBudgetUncheckedUpdateInput>
+    /**
+     * Choose, which PlanningBudget to update.
+     */
+    where: PlanningBudgetWhereUniqueInput
+  }
+
+  /**
+   * PlanningBudget updateMany
+   */
+  export type PlanningBudgetUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update PlanningBudgets.
+     */
+    data: XOR<PlanningBudgetUpdateManyMutationInput, PlanningBudgetUncheckedUpdateManyInput>
+    /**
+     * Filter which PlanningBudgets to update
+     */
+    where?: PlanningBudgetWhereInput
+    /**
+     * Limit how many PlanningBudgets to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * PlanningBudget updateManyAndReturn
+   */
+  export type PlanningBudgetUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanningBudget
+     */
+    select?: PlanningBudgetSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanningBudget
+     */
+    omit?: PlanningBudgetOmit<ExtArgs> | null
+    /**
+     * The data used to update PlanningBudgets.
+     */
+    data: XOR<PlanningBudgetUpdateManyMutationInput, PlanningBudgetUncheckedUpdateManyInput>
+    /**
+     * Filter which PlanningBudgets to update
+     */
+    where?: PlanningBudgetWhereInput
+    /**
+     * Limit how many PlanningBudgets to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PlanningBudgetIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * PlanningBudget upsert
+   */
+  export type PlanningBudgetUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanningBudget
+     */
+    select?: PlanningBudgetSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanningBudget
+     */
+    omit?: PlanningBudgetOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PlanningBudgetInclude<ExtArgs> | null
+    /**
+     * The filter to search for the PlanningBudget to update in case it exists.
+     */
+    where: PlanningBudgetWhereUniqueInput
+    /**
+     * In case the PlanningBudget found by the `where` argument doesn't exist, create a new PlanningBudget with this data.
+     */
+    create: XOR<PlanningBudgetCreateInput, PlanningBudgetUncheckedCreateInput>
+    /**
+     * In case the PlanningBudget was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<PlanningBudgetUpdateInput, PlanningBudgetUncheckedUpdateInput>
+  }
+
+  /**
+   * PlanningBudget delete
+   */
+  export type PlanningBudgetDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanningBudget
+     */
+    select?: PlanningBudgetSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanningBudget
+     */
+    omit?: PlanningBudgetOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PlanningBudgetInclude<ExtArgs> | null
+    /**
+     * Filter which PlanningBudget to delete.
+     */
+    where: PlanningBudgetWhereUniqueInput
+  }
+
+  /**
+   * PlanningBudget deleteMany
+   */
+  export type PlanningBudgetDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PlanningBudgets to delete
+     */
+    where?: PlanningBudgetWhereInput
+    /**
+     * Limit how many PlanningBudgets to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * PlanningBudget without action
+   */
+  export type PlanningBudgetDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PlanningBudget
+     */
+    select?: PlanningBudgetSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PlanningBudget
+     */
+    omit?: PlanningBudgetOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PlanningBudgetInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Model RoadmapConnection
    */
 
@@ -16627,6 +19124,35 @@ export namespace Prisma {
   export type AttachmentScalarFieldEnum = (typeof AttachmentScalarFieldEnum)[keyof typeof AttachmentScalarFieldEnum]
 
 
+  export const PlanningRunScalarFieldEnum: {
+    ownerId: 'ownerId',
+    requestId: 'requestId',
+    workspaceId: 'workspaceId',
+    fingerprint: 'fingerprint',
+    decision: 'decision',
+    answersHash: 'answersHash',
+    boardId: 'boardId',
+    revision: 'revision',
+    proposal: 'proposal',
+    applied: 'applied',
+    expiresAt: 'expiresAt',
+    finished: 'finished'
+  };
+
+  export type PlanningRunScalarFieldEnum = (typeof PlanningRunScalarFieldEnum)[keyof typeof PlanningRunScalarFieldEnum]
+
+
+  export const PlanningBudgetScalarFieldEnum: {
+    ownerId: 'ownerId',
+    day: 'day',
+    microUsd: 'microUsd',
+    lease: 'lease',
+    leaseUntil: 'leaseUntil'
+  };
+
+  export type PlanningBudgetScalarFieldEnum = (typeof PlanningBudgetScalarFieldEnum)[keyof typeof PlanningBudgetScalarFieldEnum]
+
+
   export const RoadmapConnectionScalarFieldEnum: {
     boardId: 'boardId',
     workspaceId: 'workspaceId',
@@ -16780,6 +19306,8 @@ export namespace Prisma {
     imageUrl?: StringNullableFilter<"User"> | string | null
     createdAt?: DateTimeFilter<"User"> | Date | string
     updatedAt?: DateTimeFilter<"User"> | Date | string
+    planningRuns?: PlanningRunListRelationFilter
+    planningBudgets?: PlanningBudgetListRelationFilter
     boards?: BoardListRelationFilter
     workspaces?: WorkspaceListRelationFilter
     comments?: CommentListRelationFilter
@@ -16796,6 +19324,8 @@ export namespace Prisma {
     imageUrl?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    planningRuns?: PlanningRunOrderByRelationAggregateInput
+    planningBudgets?: PlanningBudgetOrderByRelationAggregateInput
     boards?: BoardOrderByRelationAggregateInput
     workspaces?: WorkspaceOrderByRelationAggregateInput
     comments?: CommentOrderByRelationAggregateInput
@@ -16815,6 +19345,8 @@ export namespace Prisma {
     imageUrl?: StringNullableFilter<"User"> | string | null
     createdAt?: DateTimeFilter<"User"> | Date | string
     updatedAt?: DateTimeFilter<"User"> | Date | string
+    planningRuns?: PlanningRunListRelationFilter
+    planningBudgets?: PlanningBudgetListRelationFilter
     boards?: BoardListRelationFilter
     workspaces?: WorkspaceListRelationFilter
     comments?: CommentListRelationFilter
@@ -17563,6 +20095,155 @@ export namespace Prisma {
     createdAt?: DateTimeWithAggregatesFilter<"Attachment"> | Date | string
   }
 
+  export type PlanningRunWhereInput = {
+    AND?: PlanningRunWhereInput | PlanningRunWhereInput[]
+    OR?: PlanningRunWhereInput[]
+    NOT?: PlanningRunWhereInput | PlanningRunWhereInput[]
+    ownerId?: StringFilter<"PlanningRun"> | string
+    requestId?: StringFilter<"PlanningRun"> | string
+    workspaceId?: StringFilter<"PlanningRun"> | string
+    fingerprint?: StringFilter<"PlanningRun"> | string
+    decision?: StringNullableFilter<"PlanningRun"> | string | null
+    answersHash?: StringNullableFilter<"PlanningRun"> | string | null
+    boardId?: StringNullableFilter<"PlanningRun"> | string | null
+    revision?: StringNullableFilter<"PlanningRun"> | string | null
+    proposal?: StringNullableFilter<"PlanningRun"> | string | null
+    applied?: StringNullableFilter<"PlanningRun"> | string | null
+    expiresAt?: DateTimeFilter<"PlanningRun"> | Date | string
+    finished?: BoolFilter<"PlanningRun"> | boolean
+    owner?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }
+
+  export type PlanningRunOrderByWithRelationInput = {
+    ownerId?: SortOrder
+    requestId?: SortOrder
+    workspaceId?: SortOrder
+    fingerprint?: SortOrder
+    decision?: SortOrderInput | SortOrder
+    answersHash?: SortOrderInput | SortOrder
+    boardId?: SortOrderInput | SortOrder
+    revision?: SortOrderInput | SortOrder
+    proposal?: SortOrderInput | SortOrder
+    applied?: SortOrderInput | SortOrder
+    expiresAt?: SortOrder
+    finished?: SortOrder
+    owner?: UserOrderByWithRelationInput
+  }
+
+  export type PlanningRunWhereUniqueInput = Prisma.AtLeast<{
+    ownerId_requestId?: PlanningRunOwnerIdRequestIdCompoundUniqueInput
+    AND?: PlanningRunWhereInput | PlanningRunWhereInput[]
+    OR?: PlanningRunWhereInput[]
+    NOT?: PlanningRunWhereInput | PlanningRunWhereInput[]
+    ownerId?: StringFilter<"PlanningRun"> | string
+    requestId?: StringFilter<"PlanningRun"> | string
+    workspaceId?: StringFilter<"PlanningRun"> | string
+    fingerprint?: StringFilter<"PlanningRun"> | string
+    decision?: StringNullableFilter<"PlanningRun"> | string | null
+    answersHash?: StringNullableFilter<"PlanningRun"> | string | null
+    boardId?: StringNullableFilter<"PlanningRun"> | string | null
+    revision?: StringNullableFilter<"PlanningRun"> | string | null
+    proposal?: StringNullableFilter<"PlanningRun"> | string | null
+    applied?: StringNullableFilter<"PlanningRun"> | string | null
+    expiresAt?: DateTimeFilter<"PlanningRun"> | Date | string
+    finished?: BoolFilter<"PlanningRun"> | boolean
+    owner?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }, "ownerId_requestId">
+
+  export type PlanningRunOrderByWithAggregationInput = {
+    ownerId?: SortOrder
+    requestId?: SortOrder
+    workspaceId?: SortOrder
+    fingerprint?: SortOrder
+    decision?: SortOrderInput | SortOrder
+    answersHash?: SortOrderInput | SortOrder
+    boardId?: SortOrderInput | SortOrder
+    revision?: SortOrderInput | SortOrder
+    proposal?: SortOrderInput | SortOrder
+    applied?: SortOrderInput | SortOrder
+    expiresAt?: SortOrder
+    finished?: SortOrder
+    _count?: PlanningRunCountOrderByAggregateInput
+    _max?: PlanningRunMaxOrderByAggregateInput
+    _min?: PlanningRunMinOrderByAggregateInput
+  }
+
+  export type PlanningRunScalarWhereWithAggregatesInput = {
+    AND?: PlanningRunScalarWhereWithAggregatesInput | PlanningRunScalarWhereWithAggregatesInput[]
+    OR?: PlanningRunScalarWhereWithAggregatesInput[]
+    NOT?: PlanningRunScalarWhereWithAggregatesInput | PlanningRunScalarWhereWithAggregatesInput[]
+    ownerId?: StringWithAggregatesFilter<"PlanningRun"> | string
+    requestId?: StringWithAggregatesFilter<"PlanningRun"> | string
+    workspaceId?: StringWithAggregatesFilter<"PlanningRun"> | string
+    fingerprint?: StringWithAggregatesFilter<"PlanningRun"> | string
+    decision?: StringNullableWithAggregatesFilter<"PlanningRun"> | string | null
+    answersHash?: StringNullableWithAggregatesFilter<"PlanningRun"> | string | null
+    boardId?: StringNullableWithAggregatesFilter<"PlanningRun"> | string | null
+    revision?: StringNullableWithAggregatesFilter<"PlanningRun"> | string | null
+    proposal?: StringNullableWithAggregatesFilter<"PlanningRun"> | string | null
+    applied?: StringNullableWithAggregatesFilter<"PlanningRun"> | string | null
+    expiresAt?: DateTimeWithAggregatesFilter<"PlanningRun"> | Date | string
+    finished?: BoolWithAggregatesFilter<"PlanningRun"> | boolean
+  }
+
+  export type PlanningBudgetWhereInput = {
+    AND?: PlanningBudgetWhereInput | PlanningBudgetWhereInput[]
+    OR?: PlanningBudgetWhereInput[]
+    NOT?: PlanningBudgetWhereInput | PlanningBudgetWhereInput[]
+    ownerId?: StringFilter<"PlanningBudget"> | string
+    day?: StringFilter<"PlanningBudget"> | string
+    microUsd?: IntFilter<"PlanningBudget"> | number
+    lease?: StringNullableFilter<"PlanningBudget"> | string | null
+    leaseUntil?: DateTimeNullableFilter<"PlanningBudget"> | Date | string | null
+    owner?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }
+
+  export type PlanningBudgetOrderByWithRelationInput = {
+    ownerId?: SortOrder
+    day?: SortOrder
+    microUsd?: SortOrder
+    lease?: SortOrderInput | SortOrder
+    leaseUntil?: SortOrderInput | SortOrder
+    owner?: UserOrderByWithRelationInput
+  }
+
+  export type PlanningBudgetWhereUniqueInput = Prisma.AtLeast<{
+    ownerId_day?: PlanningBudgetOwnerIdDayCompoundUniqueInput
+    AND?: PlanningBudgetWhereInput | PlanningBudgetWhereInput[]
+    OR?: PlanningBudgetWhereInput[]
+    NOT?: PlanningBudgetWhereInput | PlanningBudgetWhereInput[]
+    ownerId?: StringFilter<"PlanningBudget"> | string
+    day?: StringFilter<"PlanningBudget"> | string
+    microUsd?: IntFilter<"PlanningBudget"> | number
+    lease?: StringNullableFilter<"PlanningBudget"> | string | null
+    leaseUntil?: DateTimeNullableFilter<"PlanningBudget"> | Date | string | null
+    owner?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }, "ownerId_day">
+
+  export type PlanningBudgetOrderByWithAggregationInput = {
+    ownerId?: SortOrder
+    day?: SortOrder
+    microUsd?: SortOrder
+    lease?: SortOrderInput | SortOrder
+    leaseUntil?: SortOrderInput | SortOrder
+    _count?: PlanningBudgetCountOrderByAggregateInput
+    _avg?: PlanningBudgetAvgOrderByAggregateInput
+    _max?: PlanningBudgetMaxOrderByAggregateInput
+    _min?: PlanningBudgetMinOrderByAggregateInput
+    _sum?: PlanningBudgetSumOrderByAggregateInput
+  }
+
+  export type PlanningBudgetScalarWhereWithAggregatesInput = {
+    AND?: PlanningBudgetScalarWhereWithAggregatesInput | PlanningBudgetScalarWhereWithAggregatesInput[]
+    OR?: PlanningBudgetScalarWhereWithAggregatesInput[]
+    NOT?: PlanningBudgetScalarWhereWithAggregatesInput | PlanningBudgetScalarWhereWithAggregatesInput[]
+    ownerId?: StringWithAggregatesFilter<"PlanningBudget"> | string
+    day?: StringWithAggregatesFilter<"PlanningBudget"> | string
+    microUsd?: IntWithAggregatesFilter<"PlanningBudget"> | number
+    lease?: StringNullableWithAggregatesFilter<"PlanningBudget"> | string | null
+    leaseUntil?: DateTimeNullableWithAggregatesFilter<"PlanningBudget"> | Date | string | null
+  }
+
   export type RoadmapConnectionWhereInput = {
     AND?: RoadmapConnectionWhereInput | RoadmapConnectionWhereInput[]
     OR?: RoadmapConnectionWhereInput[]
@@ -17750,6 +20431,8 @@ export namespace Prisma {
     imageUrl?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    planningRuns?: PlanningRunCreateNestedManyWithoutOwnerInput
+    planningBudgets?: PlanningBudgetCreateNestedManyWithoutOwnerInput
     boards?: BoardCreateNestedManyWithoutUserInput
     workspaces?: WorkspaceCreateNestedManyWithoutOwnerInput
     comments?: CommentCreateNestedManyWithoutAuthorInput
@@ -17766,6 +20449,8 @@ export namespace Prisma {
     imageUrl?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    planningRuns?: PlanningRunUncheckedCreateNestedManyWithoutOwnerInput
+    planningBudgets?: PlanningBudgetUncheckedCreateNestedManyWithoutOwnerInput
     boards?: BoardUncheckedCreateNestedManyWithoutUserInput
     workspaces?: WorkspaceUncheckedCreateNestedManyWithoutOwnerInput
     comments?: CommentUncheckedCreateNestedManyWithoutAuthorInput
@@ -17782,6 +20467,8 @@ export namespace Prisma {
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    planningRuns?: PlanningRunUpdateManyWithoutOwnerNestedInput
+    planningBudgets?: PlanningBudgetUpdateManyWithoutOwnerNestedInput
     boards?: BoardUpdateManyWithoutUserNestedInput
     workspaces?: WorkspaceUpdateManyWithoutOwnerNestedInput
     comments?: CommentUpdateManyWithoutAuthorNestedInput
@@ -17798,6 +20485,8 @@ export namespace Prisma {
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    planningRuns?: PlanningRunUncheckedUpdateManyWithoutOwnerNestedInput
+    planningBudgets?: PlanningBudgetUncheckedUpdateManyWithoutOwnerNestedInput
     boards?: BoardUncheckedUpdateManyWithoutUserNestedInput
     workspaces?: WorkspaceUncheckedUpdateManyWithoutOwnerNestedInput
     comments?: CommentUncheckedUpdateManyWithoutAuthorNestedInput
@@ -18595,6 +21284,165 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type PlanningRunCreateInput = {
+    requestId: string
+    workspaceId: string
+    fingerprint: string
+    decision?: string | null
+    answersHash?: string | null
+    boardId?: string | null
+    revision?: string | null
+    proposal?: string | null
+    applied?: string | null
+    expiresAt: Date | string
+    finished?: boolean
+    owner: UserCreateNestedOneWithoutPlanningRunsInput
+  }
+
+  export type PlanningRunUncheckedCreateInput = {
+    ownerId: string
+    requestId: string
+    workspaceId: string
+    fingerprint: string
+    decision?: string | null
+    answersHash?: string | null
+    boardId?: string | null
+    revision?: string | null
+    proposal?: string | null
+    applied?: string | null
+    expiresAt: Date | string
+    finished?: boolean
+  }
+
+  export type PlanningRunUpdateInput = {
+    requestId?: StringFieldUpdateOperationsInput | string
+    workspaceId?: StringFieldUpdateOperationsInput | string
+    fingerprint?: StringFieldUpdateOperationsInput | string
+    decision?: NullableStringFieldUpdateOperationsInput | string | null
+    answersHash?: NullableStringFieldUpdateOperationsInput | string | null
+    boardId?: NullableStringFieldUpdateOperationsInput | string | null
+    revision?: NullableStringFieldUpdateOperationsInput | string | null
+    proposal?: NullableStringFieldUpdateOperationsInput | string | null
+    applied?: NullableStringFieldUpdateOperationsInput | string | null
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    finished?: BoolFieldUpdateOperationsInput | boolean
+    owner?: UserUpdateOneRequiredWithoutPlanningRunsNestedInput
+  }
+
+  export type PlanningRunUncheckedUpdateInput = {
+    ownerId?: StringFieldUpdateOperationsInput | string
+    requestId?: StringFieldUpdateOperationsInput | string
+    workspaceId?: StringFieldUpdateOperationsInput | string
+    fingerprint?: StringFieldUpdateOperationsInput | string
+    decision?: NullableStringFieldUpdateOperationsInput | string | null
+    answersHash?: NullableStringFieldUpdateOperationsInput | string | null
+    boardId?: NullableStringFieldUpdateOperationsInput | string | null
+    revision?: NullableStringFieldUpdateOperationsInput | string | null
+    proposal?: NullableStringFieldUpdateOperationsInput | string | null
+    applied?: NullableStringFieldUpdateOperationsInput | string | null
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    finished?: BoolFieldUpdateOperationsInput | boolean
+  }
+
+  export type PlanningRunCreateManyInput = {
+    ownerId: string
+    requestId: string
+    workspaceId: string
+    fingerprint: string
+    decision?: string | null
+    answersHash?: string | null
+    boardId?: string | null
+    revision?: string | null
+    proposal?: string | null
+    applied?: string | null
+    expiresAt: Date | string
+    finished?: boolean
+  }
+
+  export type PlanningRunUpdateManyMutationInput = {
+    requestId?: StringFieldUpdateOperationsInput | string
+    workspaceId?: StringFieldUpdateOperationsInput | string
+    fingerprint?: StringFieldUpdateOperationsInput | string
+    decision?: NullableStringFieldUpdateOperationsInput | string | null
+    answersHash?: NullableStringFieldUpdateOperationsInput | string | null
+    boardId?: NullableStringFieldUpdateOperationsInput | string | null
+    revision?: NullableStringFieldUpdateOperationsInput | string | null
+    proposal?: NullableStringFieldUpdateOperationsInput | string | null
+    applied?: NullableStringFieldUpdateOperationsInput | string | null
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    finished?: BoolFieldUpdateOperationsInput | boolean
+  }
+
+  export type PlanningRunUncheckedUpdateManyInput = {
+    ownerId?: StringFieldUpdateOperationsInput | string
+    requestId?: StringFieldUpdateOperationsInput | string
+    workspaceId?: StringFieldUpdateOperationsInput | string
+    fingerprint?: StringFieldUpdateOperationsInput | string
+    decision?: NullableStringFieldUpdateOperationsInput | string | null
+    answersHash?: NullableStringFieldUpdateOperationsInput | string | null
+    boardId?: NullableStringFieldUpdateOperationsInput | string | null
+    revision?: NullableStringFieldUpdateOperationsInput | string | null
+    proposal?: NullableStringFieldUpdateOperationsInput | string | null
+    applied?: NullableStringFieldUpdateOperationsInput | string | null
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    finished?: BoolFieldUpdateOperationsInput | boolean
+  }
+
+  export type PlanningBudgetCreateInput = {
+    day: string
+    microUsd?: number
+    lease?: string | null
+    leaseUntil?: Date | string | null
+    owner: UserCreateNestedOneWithoutPlanningBudgetsInput
+  }
+
+  export type PlanningBudgetUncheckedCreateInput = {
+    ownerId: string
+    day: string
+    microUsd?: number
+    lease?: string | null
+    leaseUntil?: Date | string | null
+  }
+
+  export type PlanningBudgetUpdateInput = {
+    day?: StringFieldUpdateOperationsInput | string
+    microUsd?: IntFieldUpdateOperationsInput | number
+    lease?: NullableStringFieldUpdateOperationsInput | string | null
+    leaseUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    owner?: UserUpdateOneRequiredWithoutPlanningBudgetsNestedInput
+  }
+
+  export type PlanningBudgetUncheckedUpdateInput = {
+    ownerId?: StringFieldUpdateOperationsInput | string
+    day?: StringFieldUpdateOperationsInput | string
+    microUsd?: IntFieldUpdateOperationsInput | number
+    lease?: NullableStringFieldUpdateOperationsInput | string | null
+    leaseUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type PlanningBudgetCreateManyInput = {
+    ownerId: string
+    day: string
+    microUsd?: number
+    lease?: string | null
+    leaseUntil?: Date | string | null
+  }
+
+  export type PlanningBudgetUpdateManyMutationInput = {
+    day?: StringFieldUpdateOperationsInput | string
+    microUsd?: IntFieldUpdateOperationsInput | number
+    lease?: NullableStringFieldUpdateOperationsInput | string | null
+    leaseUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type PlanningBudgetUncheckedUpdateManyInput = {
+    ownerId?: StringFieldUpdateOperationsInput | string
+    day?: StringFieldUpdateOperationsInput | string
+    microUsd?: IntFieldUpdateOperationsInput | number
+    lease?: NullableStringFieldUpdateOperationsInput | string | null
+    leaseUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
   export type RoadmapConnectionCreateInput = {
     workspaceId: string
     sourceId: string
@@ -18828,6 +21676,18 @@ export namespace Prisma {
     not?: NestedDateTimeFilter<$PrismaModel> | Date | string
   }
 
+  export type PlanningRunListRelationFilter = {
+    every?: PlanningRunWhereInput
+    some?: PlanningRunWhereInput
+    none?: PlanningRunWhereInput
+  }
+
+  export type PlanningBudgetListRelationFilter = {
+    every?: PlanningBudgetWhereInput
+    some?: PlanningBudgetWhereInput
+    none?: PlanningBudgetWhereInput
+  }
+
   export type BoardListRelationFilter = {
     every?: BoardWhereInput
     some?: BoardWhereInput
@@ -18861,6 +21721,14 @@ export namespace Prisma {
   export type SortOrderInput = {
     sort: SortOrder
     nulls?: NullsOrder
+  }
+
+  export type PlanningRunOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type PlanningBudgetOrderByRelationAggregateInput = {
+    _count?: SortOrder
   }
 
   export type BoardOrderByRelationAggregateInput = {
@@ -19520,6 +22388,120 @@ export namespace Prisma {
     _max?: NestedIntNullableFilter<$PrismaModel>
   }
 
+  export type PlanningRunOwnerIdRequestIdCompoundUniqueInput = {
+    ownerId: string
+    requestId: string
+  }
+
+  export type PlanningRunCountOrderByAggregateInput = {
+    ownerId?: SortOrder
+    requestId?: SortOrder
+    workspaceId?: SortOrder
+    fingerprint?: SortOrder
+    decision?: SortOrder
+    answersHash?: SortOrder
+    boardId?: SortOrder
+    revision?: SortOrder
+    proposal?: SortOrder
+    applied?: SortOrder
+    expiresAt?: SortOrder
+    finished?: SortOrder
+  }
+
+  export type PlanningRunMaxOrderByAggregateInput = {
+    ownerId?: SortOrder
+    requestId?: SortOrder
+    workspaceId?: SortOrder
+    fingerprint?: SortOrder
+    decision?: SortOrder
+    answersHash?: SortOrder
+    boardId?: SortOrder
+    revision?: SortOrder
+    proposal?: SortOrder
+    applied?: SortOrder
+    expiresAt?: SortOrder
+    finished?: SortOrder
+  }
+
+  export type PlanningRunMinOrderByAggregateInput = {
+    ownerId?: SortOrder
+    requestId?: SortOrder
+    workspaceId?: SortOrder
+    fingerprint?: SortOrder
+    decision?: SortOrder
+    answersHash?: SortOrder
+    boardId?: SortOrder
+    revision?: SortOrder
+    proposal?: SortOrder
+    applied?: SortOrder
+    expiresAt?: SortOrder
+    finished?: SortOrder
+  }
+
+  export type IntFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel>
+    in?: number[] | ListIntFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntFilter<$PrismaModel> | number
+  }
+
+  export type PlanningBudgetOwnerIdDayCompoundUniqueInput = {
+    ownerId: string
+    day: string
+  }
+
+  export type PlanningBudgetCountOrderByAggregateInput = {
+    ownerId?: SortOrder
+    day?: SortOrder
+    microUsd?: SortOrder
+    lease?: SortOrder
+    leaseUntil?: SortOrder
+  }
+
+  export type PlanningBudgetAvgOrderByAggregateInput = {
+    microUsd?: SortOrder
+  }
+
+  export type PlanningBudgetMaxOrderByAggregateInput = {
+    ownerId?: SortOrder
+    day?: SortOrder
+    microUsd?: SortOrder
+    lease?: SortOrder
+    leaseUntil?: SortOrder
+  }
+
+  export type PlanningBudgetMinOrderByAggregateInput = {
+    ownerId?: SortOrder
+    day?: SortOrder
+    microUsd?: SortOrder
+    lease?: SortOrder
+    leaseUntil?: SortOrder
+  }
+
+  export type PlanningBudgetSumOrderByAggregateInput = {
+    microUsd?: SortOrder
+  }
+
+  export type IntWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel>
+    in?: number[] | ListIntFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntWithAggregatesFilter<$PrismaModel> | number
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedFloatFilter<$PrismaModel>
+    _sum?: NestedIntFilter<$PrismaModel>
+    _min?: NestedIntFilter<$PrismaModel>
+    _max?: NestedIntFilter<$PrismaModel>
+  }
+
   export type UuidFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -19596,17 +22578,6 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedStringFilter<$PrismaModel>
     _max?: NestedStringFilter<$PrismaModel>
-  }
-
-  export type IntFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel>
-    in?: number[] | ListIntFieldRefInput<$PrismaModel>
-    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntFilter<$PrismaModel> | number
   }
 
   export type RoadmapConnectionScalarRelationFilter = {
@@ -19688,20 +22659,18 @@ export namespace Prisma {
     parentLine?: SortOrder
   }
 
-  export type IntWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel>
-    in?: number[] | ListIntFieldRefInput<$PrismaModel>
-    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntWithAggregatesFilter<$PrismaModel> | number
-    _count?: NestedIntFilter<$PrismaModel>
-    _avg?: NestedFloatFilter<$PrismaModel>
-    _sum?: NestedIntFilter<$PrismaModel>
-    _min?: NestedIntFilter<$PrismaModel>
-    _max?: NestedIntFilter<$PrismaModel>
+  export type PlanningRunCreateNestedManyWithoutOwnerInput = {
+    create?: XOR<PlanningRunCreateWithoutOwnerInput, PlanningRunUncheckedCreateWithoutOwnerInput> | PlanningRunCreateWithoutOwnerInput[] | PlanningRunUncheckedCreateWithoutOwnerInput[]
+    connectOrCreate?: PlanningRunCreateOrConnectWithoutOwnerInput | PlanningRunCreateOrConnectWithoutOwnerInput[]
+    createMany?: PlanningRunCreateManyOwnerInputEnvelope
+    connect?: PlanningRunWhereUniqueInput | PlanningRunWhereUniqueInput[]
+  }
+
+  export type PlanningBudgetCreateNestedManyWithoutOwnerInput = {
+    create?: XOR<PlanningBudgetCreateWithoutOwnerInput, PlanningBudgetUncheckedCreateWithoutOwnerInput> | PlanningBudgetCreateWithoutOwnerInput[] | PlanningBudgetUncheckedCreateWithoutOwnerInput[]
+    connectOrCreate?: PlanningBudgetCreateOrConnectWithoutOwnerInput | PlanningBudgetCreateOrConnectWithoutOwnerInput[]
+    createMany?: PlanningBudgetCreateManyOwnerInputEnvelope
+    connect?: PlanningBudgetWhereUniqueInput | PlanningBudgetWhereUniqueInput[]
   }
 
   export type BoardCreateNestedManyWithoutUserInput = {
@@ -19737,6 +22706,20 @@ export namespace Prisma {
     connectOrCreate?: CardCreateOrConnectWithoutAssigneeInput | CardCreateOrConnectWithoutAssigneeInput[]
     createMany?: CardCreateManyAssigneeInputEnvelope
     connect?: CardWhereUniqueInput | CardWhereUniqueInput[]
+  }
+
+  export type PlanningRunUncheckedCreateNestedManyWithoutOwnerInput = {
+    create?: XOR<PlanningRunCreateWithoutOwnerInput, PlanningRunUncheckedCreateWithoutOwnerInput> | PlanningRunCreateWithoutOwnerInput[] | PlanningRunUncheckedCreateWithoutOwnerInput[]
+    connectOrCreate?: PlanningRunCreateOrConnectWithoutOwnerInput | PlanningRunCreateOrConnectWithoutOwnerInput[]
+    createMany?: PlanningRunCreateManyOwnerInputEnvelope
+    connect?: PlanningRunWhereUniqueInput | PlanningRunWhereUniqueInput[]
+  }
+
+  export type PlanningBudgetUncheckedCreateNestedManyWithoutOwnerInput = {
+    create?: XOR<PlanningBudgetCreateWithoutOwnerInput, PlanningBudgetUncheckedCreateWithoutOwnerInput> | PlanningBudgetCreateWithoutOwnerInput[] | PlanningBudgetUncheckedCreateWithoutOwnerInput[]
+    connectOrCreate?: PlanningBudgetCreateOrConnectWithoutOwnerInput | PlanningBudgetCreateOrConnectWithoutOwnerInput[]
+    createMany?: PlanningBudgetCreateManyOwnerInputEnvelope
+    connect?: PlanningBudgetWhereUniqueInput | PlanningBudgetWhereUniqueInput[]
   }
 
   export type BoardUncheckedCreateNestedManyWithoutUserInput = {
@@ -19784,6 +22767,34 @@ export namespace Prisma {
 
   export type DateTimeFieldUpdateOperationsInput = {
     set?: Date | string
+  }
+
+  export type PlanningRunUpdateManyWithoutOwnerNestedInput = {
+    create?: XOR<PlanningRunCreateWithoutOwnerInput, PlanningRunUncheckedCreateWithoutOwnerInput> | PlanningRunCreateWithoutOwnerInput[] | PlanningRunUncheckedCreateWithoutOwnerInput[]
+    connectOrCreate?: PlanningRunCreateOrConnectWithoutOwnerInput | PlanningRunCreateOrConnectWithoutOwnerInput[]
+    upsert?: PlanningRunUpsertWithWhereUniqueWithoutOwnerInput | PlanningRunUpsertWithWhereUniqueWithoutOwnerInput[]
+    createMany?: PlanningRunCreateManyOwnerInputEnvelope
+    set?: PlanningRunWhereUniqueInput | PlanningRunWhereUniqueInput[]
+    disconnect?: PlanningRunWhereUniqueInput | PlanningRunWhereUniqueInput[]
+    delete?: PlanningRunWhereUniqueInput | PlanningRunWhereUniqueInput[]
+    connect?: PlanningRunWhereUniqueInput | PlanningRunWhereUniqueInput[]
+    update?: PlanningRunUpdateWithWhereUniqueWithoutOwnerInput | PlanningRunUpdateWithWhereUniqueWithoutOwnerInput[]
+    updateMany?: PlanningRunUpdateManyWithWhereWithoutOwnerInput | PlanningRunUpdateManyWithWhereWithoutOwnerInput[]
+    deleteMany?: PlanningRunScalarWhereInput | PlanningRunScalarWhereInput[]
+  }
+
+  export type PlanningBudgetUpdateManyWithoutOwnerNestedInput = {
+    create?: XOR<PlanningBudgetCreateWithoutOwnerInput, PlanningBudgetUncheckedCreateWithoutOwnerInput> | PlanningBudgetCreateWithoutOwnerInput[] | PlanningBudgetUncheckedCreateWithoutOwnerInput[]
+    connectOrCreate?: PlanningBudgetCreateOrConnectWithoutOwnerInput | PlanningBudgetCreateOrConnectWithoutOwnerInput[]
+    upsert?: PlanningBudgetUpsertWithWhereUniqueWithoutOwnerInput | PlanningBudgetUpsertWithWhereUniqueWithoutOwnerInput[]
+    createMany?: PlanningBudgetCreateManyOwnerInputEnvelope
+    set?: PlanningBudgetWhereUniqueInput | PlanningBudgetWhereUniqueInput[]
+    disconnect?: PlanningBudgetWhereUniqueInput | PlanningBudgetWhereUniqueInput[]
+    delete?: PlanningBudgetWhereUniqueInput | PlanningBudgetWhereUniqueInput[]
+    connect?: PlanningBudgetWhereUniqueInput | PlanningBudgetWhereUniqueInput[]
+    update?: PlanningBudgetUpdateWithWhereUniqueWithoutOwnerInput | PlanningBudgetUpdateWithWhereUniqueWithoutOwnerInput[]
+    updateMany?: PlanningBudgetUpdateManyWithWhereWithoutOwnerInput | PlanningBudgetUpdateManyWithWhereWithoutOwnerInput[]
+    deleteMany?: PlanningBudgetScalarWhereInput | PlanningBudgetScalarWhereInput[]
   }
 
   export type BoardUpdateManyWithoutUserNestedInput = {
@@ -19854,6 +22865,34 @@ export namespace Prisma {
     update?: CardUpdateWithWhereUniqueWithoutAssigneeInput | CardUpdateWithWhereUniqueWithoutAssigneeInput[]
     updateMany?: CardUpdateManyWithWhereWithoutAssigneeInput | CardUpdateManyWithWhereWithoutAssigneeInput[]
     deleteMany?: CardScalarWhereInput | CardScalarWhereInput[]
+  }
+
+  export type PlanningRunUncheckedUpdateManyWithoutOwnerNestedInput = {
+    create?: XOR<PlanningRunCreateWithoutOwnerInput, PlanningRunUncheckedCreateWithoutOwnerInput> | PlanningRunCreateWithoutOwnerInput[] | PlanningRunUncheckedCreateWithoutOwnerInput[]
+    connectOrCreate?: PlanningRunCreateOrConnectWithoutOwnerInput | PlanningRunCreateOrConnectWithoutOwnerInput[]
+    upsert?: PlanningRunUpsertWithWhereUniqueWithoutOwnerInput | PlanningRunUpsertWithWhereUniqueWithoutOwnerInput[]
+    createMany?: PlanningRunCreateManyOwnerInputEnvelope
+    set?: PlanningRunWhereUniqueInput | PlanningRunWhereUniqueInput[]
+    disconnect?: PlanningRunWhereUniqueInput | PlanningRunWhereUniqueInput[]
+    delete?: PlanningRunWhereUniqueInput | PlanningRunWhereUniqueInput[]
+    connect?: PlanningRunWhereUniqueInput | PlanningRunWhereUniqueInput[]
+    update?: PlanningRunUpdateWithWhereUniqueWithoutOwnerInput | PlanningRunUpdateWithWhereUniqueWithoutOwnerInput[]
+    updateMany?: PlanningRunUpdateManyWithWhereWithoutOwnerInput | PlanningRunUpdateManyWithWhereWithoutOwnerInput[]
+    deleteMany?: PlanningRunScalarWhereInput | PlanningRunScalarWhereInput[]
+  }
+
+  export type PlanningBudgetUncheckedUpdateManyWithoutOwnerNestedInput = {
+    create?: XOR<PlanningBudgetCreateWithoutOwnerInput, PlanningBudgetUncheckedCreateWithoutOwnerInput> | PlanningBudgetCreateWithoutOwnerInput[] | PlanningBudgetUncheckedCreateWithoutOwnerInput[]
+    connectOrCreate?: PlanningBudgetCreateOrConnectWithoutOwnerInput | PlanningBudgetCreateOrConnectWithoutOwnerInput[]
+    upsert?: PlanningBudgetUpsertWithWhereUniqueWithoutOwnerInput | PlanningBudgetUpsertWithWhereUniqueWithoutOwnerInput[]
+    createMany?: PlanningBudgetCreateManyOwnerInputEnvelope
+    set?: PlanningBudgetWhereUniqueInput | PlanningBudgetWhereUniqueInput[]
+    disconnect?: PlanningBudgetWhereUniqueInput | PlanningBudgetWhereUniqueInput[]
+    delete?: PlanningBudgetWhereUniqueInput | PlanningBudgetWhereUniqueInput[]
+    connect?: PlanningBudgetWhereUniqueInput | PlanningBudgetWhereUniqueInput[]
+    update?: PlanningBudgetUpdateWithWhereUniqueWithoutOwnerInput | PlanningBudgetUpdateWithWhereUniqueWithoutOwnerInput[]
+    updateMany?: PlanningBudgetUpdateManyWithWhereWithoutOwnerInput | PlanningBudgetUpdateManyWithWhereWithoutOwnerInput[]
+    deleteMany?: PlanningBudgetScalarWhereInput | PlanningBudgetScalarWhereInput[]
   }
 
   export type BoardUncheckedUpdateManyWithoutUserNestedInput = {
@@ -20768,6 +23807,42 @@ export namespace Prisma {
     update?: XOR<XOR<UserUpdateToOneWithWhereWithoutUploadedAttachmentsInput, UserUpdateWithoutUploadedAttachmentsInput>, UserUncheckedUpdateWithoutUploadedAttachmentsInput>
   }
 
+  export type UserCreateNestedOneWithoutPlanningRunsInput = {
+    create?: XOR<UserCreateWithoutPlanningRunsInput, UserUncheckedCreateWithoutPlanningRunsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutPlanningRunsInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type UserUpdateOneRequiredWithoutPlanningRunsNestedInput = {
+    create?: XOR<UserCreateWithoutPlanningRunsInput, UserUncheckedCreateWithoutPlanningRunsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutPlanningRunsInput
+    upsert?: UserUpsertWithoutPlanningRunsInput
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutPlanningRunsInput, UserUpdateWithoutPlanningRunsInput>, UserUncheckedUpdateWithoutPlanningRunsInput>
+  }
+
+  export type UserCreateNestedOneWithoutPlanningBudgetsInput = {
+    create?: XOR<UserCreateWithoutPlanningBudgetsInput, UserUncheckedCreateWithoutPlanningBudgetsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutPlanningBudgetsInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type IntFieldUpdateOperationsInput = {
+    set?: number
+    increment?: number
+    decrement?: number
+    multiply?: number
+    divide?: number
+  }
+
+  export type UserUpdateOneRequiredWithoutPlanningBudgetsNestedInput = {
+    create?: XOR<UserCreateWithoutPlanningBudgetsInput, UserUncheckedCreateWithoutPlanningBudgetsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutPlanningBudgetsInput
+    upsert?: UserUpsertWithoutPlanningBudgetsInput
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutPlanningBudgetsInput, UserUpdateWithoutPlanningBudgetsInput>, UserUncheckedUpdateWithoutPlanningBudgetsInput>
+  }
+
   export type BoardCreateNestedOneWithoutRoadmapInput = {
     create?: XOR<BoardCreateWithoutRoadmapInput, BoardUncheckedCreateWithoutRoadmapInput>
     connectOrCreate?: BoardCreateOrConnectWithoutRoadmapInput
@@ -20852,14 +23927,6 @@ export namespace Prisma {
     create?: XOR<CheckItemCreateWithoutRoadmapInput, CheckItemUncheckedCreateWithoutRoadmapInput>
     connectOrCreate?: CheckItemCreateOrConnectWithoutRoadmapInput
     connect?: CheckItemWhereUniqueInput
-  }
-
-  export type IntFieldUpdateOperationsInput = {
-    set?: number
-    increment?: number
-    decrement?: number
-    multiply?: number
-    divide?: number
   }
 
   export type RoadmapConnectionUpdateOneRequiredWithoutMappingsNestedInput = {
@@ -21153,6 +24220,22 @@ export namespace Prisma {
     not?: NestedFloatNullableFilter<$PrismaModel> | number | null
   }
 
+  export type NestedIntWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel>
+    in?: number[] | ListIntFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntWithAggregatesFilter<$PrismaModel> | number
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedFloatFilter<$PrismaModel>
+    _sum?: NestedIntFilter<$PrismaModel>
+    _min?: NestedIntFilter<$PrismaModel>
+    _max?: NestedIntFilter<$PrismaModel>
+  }
+
   export type NestedUuidFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -21178,20 +24261,66 @@ export namespace Prisma {
     _max?: NestedStringFilter<$PrismaModel>
   }
 
-  export type NestedIntWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel>
-    in?: number[] | ListIntFieldRefInput<$PrismaModel>
-    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntWithAggregatesFilter<$PrismaModel> | number
-    _count?: NestedIntFilter<$PrismaModel>
-    _avg?: NestedFloatFilter<$PrismaModel>
-    _sum?: NestedIntFilter<$PrismaModel>
-    _min?: NestedIntFilter<$PrismaModel>
-    _max?: NestedIntFilter<$PrismaModel>
+  export type PlanningRunCreateWithoutOwnerInput = {
+    requestId: string
+    workspaceId: string
+    fingerprint: string
+    decision?: string | null
+    answersHash?: string | null
+    boardId?: string | null
+    revision?: string | null
+    proposal?: string | null
+    applied?: string | null
+    expiresAt: Date | string
+    finished?: boolean
+  }
+
+  export type PlanningRunUncheckedCreateWithoutOwnerInput = {
+    requestId: string
+    workspaceId: string
+    fingerprint: string
+    decision?: string | null
+    answersHash?: string | null
+    boardId?: string | null
+    revision?: string | null
+    proposal?: string | null
+    applied?: string | null
+    expiresAt: Date | string
+    finished?: boolean
+  }
+
+  export type PlanningRunCreateOrConnectWithoutOwnerInput = {
+    where: PlanningRunWhereUniqueInput
+    create: XOR<PlanningRunCreateWithoutOwnerInput, PlanningRunUncheckedCreateWithoutOwnerInput>
+  }
+
+  export type PlanningRunCreateManyOwnerInputEnvelope = {
+    data: PlanningRunCreateManyOwnerInput | PlanningRunCreateManyOwnerInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type PlanningBudgetCreateWithoutOwnerInput = {
+    day: string
+    microUsd?: number
+    lease?: string | null
+    leaseUntil?: Date | string | null
+  }
+
+  export type PlanningBudgetUncheckedCreateWithoutOwnerInput = {
+    day: string
+    microUsd?: number
+    lease?: string | null
+    leaseUntil?: Date | string | null
+  }
+
+  export type PlanningBudgetCreateOrConnectWithoutOwnerInput = {
+    where: PlanningBudgetWhereUniqueInput
+    create: XOR<PlanningBudgetCreateWithoutOwnerInput, PlanningBudgetUncheckedCreateWithoutOwnerInput>
+  }
+
+  export type PlanningBudgetCreateManyOwnerInputEnvelope = {
+    data: PlanningBudgetCreateManyOwnerInput | PlanningBudgetCreateManyOwnerInput[]
+    skipDuplicates?: boolean
   }
 
   export type BoardCreateWithoutUserInput = {
@@ -21392,6 +24521,67 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type PlanningRunUpsertWithWhereUniqueWithoutOwnerInput = {
+    where: PlanningRunWhereUniqueInput
+    update: XOR<PlanningRunUpdateWithoutOwnerInput, PlanningRunUncheckedUpdateWithoutOwnerInput>
+    create: XOR<PlanningRunCreateWithoutOwnerInput, PlanningRunUncheckedCreateWithoutOwnerInput>
+  }
+
+  export type PlanningRunUpdateWithWhereUniqueWithoutOwnerInput = {
+    where: PlanningRunWhereUniqueInput
+    data: XOR<PlanningRunUpdateWithoutOwnerInput, PlanningRunUncheckedUpdateWithoutOwnerInput>
+  }
+
+  export type PlanningRunUpdateManyWithWhereWithoutOwnerInput = {
+    where: PlanningRunScalarWhereInput
+    data: XOR<PlanningRunUpdateManyMutationInput, PlanningRunUncheckedUpdateManyWithoutOwnerInput>
+  }
+
+  export type PlanningRunScalarWhereInput = {
+    AND?: PlanningRunScalarWhereInput | PlanningRunScalarWhereInput[]
+    OR?: PlanningRunScalarWhereInput[]
+    NOT?: PlanningRunScalarWhereInput | PlanningRunScalarWhereInput[]
+    ownerId?: StringFilter<"PlanningRun"> | string
+    requestId?: StringFilter<"PlanningRun"> | string
+    workspaceId?: StringFilter<"PlanningRun"> | string
+    fingerprint?: StringFilter<"PlanningRun"> | string
+    decision?: StringNullableFilter<"PlanningRun"> | string | null
+    answersHash?: StringNullableFilter<"PlanningRun"> | string | null
+    boardId?: StringNullableFilter<"PlanningRun"> | string | null
+    revision?: StringNullableFilter<"PlanningRun"> | string | null
+    proposal?: StringNullableFilter<"PlanningRun"> | string | null
+    applied?: StringNullableFilter<"PlanningRun"> | string | null
+    expiresAt?: DateTimeFilter<"PlanningRun"> | Date | string
+    finished?: BoolFilter<"PlanningRun"> | boolean
+  }
+
+  export type PlanningBudgetUpsertWithWhereUniqueWithoutOwnerInput = {
+    where: PlanningBudgetWhereUniqueInput
+    update: XOR<PlanningBudgetUpdateWithoutOwnerInput, PlanningBudgetUncheckedUpdateWithoutOwnerInput>
+    create: XOR<PlanningBudgetCreateWithoutOwnerInput, PlanningBudgetUncheckedCreateWithoutOwnerInput>
+  }
+
+  export type PlanningBudgetUpdateWithWhereUniqueWithoutOwnerInput = {
+    where: PlanningBudgetWhereUniqueInput
+    data: XOR<PlanningBudgetUpdateWithoutOwnerInput, PlanningBudgetUncheckedUpdateWithoutOwnerInput>
+  }
+
+  export type PlanningBudgetUpdateManyWithWhereWithoutOwnerInput = {
+    where: PlanningBudgetScalarWhereInput
+    data: XOR<PlanningBudgetUpdateManyMutationInput, PlanningBudgetUncheckedUpdateManyWithoutOwnerInput>
+  }
+
+  export type PlanningBudgetScalarWhereInput = {
+    AND?: PlanningBudgetScalarWhereInput | PlanningBudgetScalarWhereInput[]
+    OR?: PlanningBudgetScalarWhereInput[]
+    NOT?: PlanningBudgetScalarWhereInput | PlanningBudgetScalarWhereInput[]
+    ownerId?: StringFilter<"PlanningBudget"> | string
+    day?: StringFilter<"PlanningBudget"> | string
+    microUsd?: IntFilter<"PlanningBudget"> | number
+    lease?: StringNullableFilter<"PlanningBudget"> | string | null
+    leaseUntil?: DateTimeNullableFilter<"PlanningBudget"> | Date | string | null
+  }
+
   export type BoardUpsertWithWhereUniqueWithoutUserInput = {
     where: BoardWhereUniqueInput
     update: XOR<BoardUpdateWithoutUserInput, BoardUncheckedUpdateWithoutUserInput>
@@ -21565,6 +24755,8 @@ export namespace Prisma {
     imageUrl?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    planningRuns?: PlanningRunCreateNestedManyWithoutOwnerInput
+    planningBudgets?: PlanningBudgetCreateNestedManyWithoutOwnerInput
     boards?: BoardCreateNestedManyWithoutUserInput
     comments?: CommentCreateNestedManyWithoutAuthorInput
     uploadedAttachments?: AttachmentCreateNestedManyWithoutUploadedByInput
@@ -21580,6 +24772,8 @@ export namespace Prisma {
     imageUrl?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    planningRuns?: PlanningRunUncheckedCreateNestedManyWithoutOwnerInput
+    planningBudgets?: PlanningBudgetUncheckedCreateNestedManyWithoutOwnerInput
     boards?: BoardUncheckedCreateNestedManyWithoutUserInput
     comments?: CommentUncheckedCreateNestedManyWithoutAuthorInput
     uploadedAttachments?: AttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -21663,6 +24857,8 @@ export namespace Prisma {
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    planningRuns?: PlanningRunUpdateManyWithoutOwnerNestedInput
+    planningBudgets?: PlanningBudgetUpdateManyWithoutOwnerNestedInput
     boards?: BoardUpdateManyWithoutUserNestedInput
     comments?: CommentUpdateManyWithoutAuthorNestedInput
     uploadedAttachments?: AttachmentUpdateManyWithoutUploadedByNestedInput
@@ -21678,6 +24874,8 @@ export namespace Prisma {
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    planningRuns?: PlanningRunUncheckedUpdateManyWithoutOwnerNestedInput
+    planningBudgets?: PlanningBudgetUncheckedUpdateManyWithoutOwnerNestedInput
     boards?: BoardUncheckedUpdateManyWithoutUserNestedInput
     comments?: CommentUncheckedUpdateManyWithoutAuthorNestedInput
     uploadedAttachments?: AttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -21738,6 +24936,8 @@ export namespace Prisma {
     imageUrl?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    planningRuns?: PlanningRunCreateNestedManyWithoutOwnerInput
+    planningBudgets?: PlanningBudgetCreateNestedManyWithoutOwnerInput
     workspaces?: WorkspaceCreateNestedManyWithoutOwnerInput
     comments?: CommentCreateNestedManyWithoutAuthorInput
     uploadedAttachments?: AttachmentCreateNestedManyWithoutUploadedByInput
@@ -21753,6 +24953,8 @@ export namespace Prisma {
     imageUrl?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    planningRuns?: PlanningRunUncheckedCreateNestedManyWithoutOwnerInput
+    planningBudgets?: PlanningBudgetUncheckedCreateNestedManyWithoutOwnerInput
     workspaces?: WorkspaceUncheckedCreateNestedManyWithoutOwnerInput
     comments?: CommentUncheckedCreateNestedManyWithoutAuthorInput
     uploadedAttachments?: AttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -21954,6 +25156,8 @@ export namespace Prisma {
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    planningRuns?: PlanningRunUpdateManyWithoutOwnerNestedInput
+    planningBudgets?: PlanningBudgetUpdateManyWithoutOwnerNestedInput
     workspaces?: WorkspaceUpdateManyWithoutOwnerNestedInput
     comments?: CommentUpdateManyWithoutAuthorNestedInput
     uploadedAttachments?: AttachmentUpdateManyWithoutUploadedByNestedInput
@@ -21969,6 +25173,8 @@ export namespace Prisma {
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    planningRuns?: PlanningRunUncheckedUpdateManyWithoutOwnerNestedInput
+    planningBudgets?: PlanningBudgetUncheckedUpdateManyWithoutOwnerNestedInput
     workspaces?: WorkspaceUncheckedUpdateManyWithoutOwnerNestedInput
     comments?: CommentUncheckedUpdateManyWithoutAuthorNestedInput
     uploadedAttachments?: AttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -22429,6 +25635,8 @@ export namespace Prisma {
     imageUrl?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    planningRuns?: PlanningRunCreateNestedManyWithoutOwnerInput
+    planningBudgets?: PlanningBudgetCreateNestedManyWithoutOwnerInput
     boards?: BoardCreateNestedManyWithoutUserInput
     workspaces?: WorkspaceCreateNestedManyWithoutOwnerInput
     comments?: CommentCreateNestedManyWithoutAuthorInput
@@ -22444,6 +25652,8 @@ export namespace Prisma {
     imageUrl?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    planningRuns?: PlanningRunUncheckedCreateNestedManyWithoutOwnerInput
+    planningBudgets?: PlanningBudgetUncheckedCreateNestedManyWithoutOwnerInput
     boards?: BoardUncheckedCreateNestedManyWithoutUserInput
     workspaces?: WorkspaceUncheckedCreateNestedManyWithoutOwnerInput
     comments?: CommentUncheckedCreateNestedManyWithoutAuthorInput
@@ -22705,6 +25915,8 @@ export namespace Prisma {
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    planningRuns?: PlanningRunUpdateManyWithoutOwnerNestedInput
+    planningBudgets?: PlanningBudgetUpdateManyWithoutOwnerNestedInput
     boards?: BoardUpdateManyWithoutUserNestedInput
     workspaces?: WorkspaceUpdateManyWithoutOwnerNestedInput
     comments?: CommentUpdateManyWithoutAuthorNestedInput
@@ -22720,6 +25932,8 @@ export namespace Prisma {
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    planningRuns?: PlanningRunUncheckedUpdateManyWithoutOwnerNestedInput
+    planningBudgets?: PlanningBudgetUncheckedUpdateManyWithoutOwnerNestedInput
     boards?: BoardUncheckedUpdateManyWithoutUserNestedInput
     workspaces?: WorkspaceUncheckedUpdateManyWithoutOwnerNestedInput
     comments?: CommentUncheckedUpdateManyWithoutAuthorNestedInput
@@ -23364,6 +26578,8 @@ export namespace Prisma {
     imageUrl?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    planningRuns?: PlanningRunCreateNestedManyWithoutOwnerInput
+    planningBudgets?: PlanningBudgetCreateNestedManyWithoutOwnerInput
     boards?: BoardCreateNestedManyWithoutUserInput
     workspaces?: WorkspaceCreateNestedManyWithoutOwnerInput
     uploadedAttachments?: AttachmentCreateNestedManyWithoutUploadedByInput
@@ -23379,6 +26595,8 @@ export namespace Prisma {
     imageUrl?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    planningRuns?: PlanningRunUncheckedCreateNestedManyWithoutOwnerInput
+    planningBudgets?: PlanningBudgetUncheckedCreateNestedManyWithoutOwnerInput
     boards?: BoardUncheckedCreateNestedManyWithoutUserInput
     workspaces?: WorkspaceUncheckedCreateNestedManyWithoutOwnerInput
     uploadedAttachments?: AttachmentUncheckedCreateNestedManyWithoutUploadedByInput
@@ -23465,6 +26683,8 @@ export namespace Prisma {
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    planningRuns?: PlanningRunUpdateManyWithoutOwnerNestedInput
+    planningBudgets?: PlanningBudgetUpdateManyWithoutOwnerNestedInput
     boards?: BoardUpdateManyWithoutUserNestedInput
     workspaces?: WorkspaceUpdateManyWithoutOwnerNestedInput
     uploadedAttachments?: AttachmentUpdateManyWithoutUploadedByNestedInput
@@ -23480,6 +26700,8 @@ export namespace Prisma {
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    planningRuns?: PlanningRunUncheckedUpdateManyWithoutOwnerNestedInput
+    planningBudgets?: PlanningBudgetUncheckedUpdateManyWithoutOwnerNestedInput
     boards?: BoardUncheckedUpdateManyWithoutUserNestedInput
     workspaces?: WorkspaceUncheckedUpdateManyWithoutOwnerNestedInput
     uploadedAttachments?: AttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
@@ -23544,6 +26766,8 @@ export namespace Prisma {
     imageUrl?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    planningRuns?: PlanningRunCreateNestedManyWithoutOwnerInput
+    planningBudgets?: PlanningBudgetCreateNestedManyWithoutOwnerInput
     boards?: BoardCreateNestedManyWithoutUserInput
     workspaces?: WorkspaceCreateNestedManyWithoutOwnerInput
     comments?: CommentCreateNestedManyWithoutAuthorInput
@@ -23559,6 +26783,8 @@ export namespace Prisma {
     imageUrl?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    planningRuns?: PlanningRunUncheckedCreateNestedManyWithoutOwnerInput
+    planningBudgets?: PlanningBudgetUncheckedCreateNestedManyWithoutOwnerInput
     boards?: BoardUncheckedCreateNestedManyWithoutUserInput
     workspaces?: WorkspaceUncheckedCreateNestedManyWithoutOwnerInput
     comments?: CommentUncheckedCreateNestedManyWithoutAuthorInput
@@ -23645,6 +26871,8 @@ export namespace Prisma {
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    planningRuns?: PlanningRunUpdateManyWithoutOwnerNestedInput
+    planningBudgets?: PlanningBudgetUpdateManyWithoutOwnerNestedInput
     boards?: BoardUpdateManyWithoutUserNestedInput
     workspaces?: WorkspaceUpdateManyWithoutOwnerNestedInput
     comments?: CommentUpdateManyWithoutAuthorNestedInput
@@ -23660,9 +26888,179 @@ export namespace Prisma {
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    planningRuns?: PlanningRunUncheckedUpdateManyWithoutOwnerNestedInput
+    planningBudgets?: PlanningBudgetUncheckedUpdateManyWithoutOwnerNestedInput
     boards?: BoardUncheckedUpdateManyWithoutUserNestedInput
     workspaces?: WorkspaceUncheckedUpdateManyWithoutOwnerNestedInput
     comments?: CommentUncheckedUpdateManyWithoutAuthorNestedInput
+    assignedCards?: CardUncheckedUpdateManyWithoutAssigneeNestedInput
+  }
+
+  export type UserCreateWithoutPlanningRunsInput = {
+    id?: string
+    authUserId?: string | null
+    email: string
+    firstName?: string | null
+    lastName?: string | null
+    imageUrl?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    planningBudgets?: PlanningBudgetCreateNestedManyWithoutOwnerInput
+    boards?: BoardCreateNestedManyWithoutUserInput
+    workspaces?: WorkspaceCreateNestedManyWithoutOwnerInput
+    comments?: CommentCreateNestedManyWithoutAuthorInput
+    uploadedAttachments?: AttachmentCreateNestedManyWithoutUploadedByInput
+    assignedCards?: CardCreateNestedManyWithoutAssigneeInput
+  }
+
+  export type UserUncheckedCreateWithoutPlanningRunsInput = {
+    id?: string
+    authUserId?: string | null
+    email: string
+    firstName?: string | null
+    lastName?: string | null
+    imageUrl?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    planningBudgets?: PlanningBudgetUncheckedCreateNestedManyWithoutOwnerInput
+    boards?: BoardUncheckedCreateNestedManyWithoutUserInput
+    workspaces?: WorkspaceUncheckedCreateNestedManyWithoutOwnerInput
+    comments?: CommentUncheckedCreateNestedManyWithoutAuthorInput
+    uploadedAttachments?: AttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+    assignedCards?: CardUncheckedCreateNestedManyWithoutAssigneeInput
+  }
+
+  export type UserCreateOrConnectWithoutPlanningRunsInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutPlanningRunsInput, UserUncheckedCreateWithoutPlanningRunsInput>
+  }
+
+  export type UserUpsertWithoutPlanningRunsInput = {
+    update: XOR<UserUpdateWithoutPlanningRunsInput, UserUncheckedUpdateWithoutPlanningRunsInput>
+    create: XOR<UserCreateWithoutPlanningRunsInput, UserUncheckedCreateWithoutPlanningRunsInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutPlanningRunsInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutPlanningRunsInput, UserUncheckedUpdateWithoutPlanningRunsInput>
+  }
+
+  export type UserUpdateWithoutPlanningRunsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    authUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    planningBudgets?: PlanningBudgetUpdateManyWithoutOwnerNestedInput
+    boards?: BoardUpdateManyWithoutUserNestedInput
+    workspaces?: WorkspaceUpdateManyWithoutOwnerNestedInput
+    comments?: CommentUpdateManyWithoutAuthorNestedInput
+    uploadedAttachments?: AttachmentUpdateManyWithoutUploadedByNestedInput
+    assignedCards?: CardUpdateManyWithoutAssigneeNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutPlanningRunsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    authUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    planningBudgets?: PlanningBudgetUncheckedUpdateManyWithoutOwnerNestedInput
+    boards?: BoardUncheckedUpdateManyWithoutUserNestedInput
+    workspaces?: WorkspaceUncheckedUpdateManyWithoutOwnerNestedInput
+    comments?: CommentUncheckedUpdateManyWithoutAuthorNestedInput
+    uploadedAttachments?: AttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+    assignedCards?: CardUncheckedUpdateManyWithoutAssigneeNestedInput
+  }
+
+  export type UserCreateWithoutPlanningBudgetsInput = {
+    id?: string
+    authUserId?: string | null
+    email: string
+    firstName?: string | null
+    lastName?: string | null
+    imageUrl?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    planningRuns?: PlanningRunCreateNestedManyWithoutOwnerInput
+    boards?: BoardCreateNestedManyWithoutUserInput
+    workspaces?: WorkspaceCreateNestedManyWithoutOwnerInput
+    comments?: CommentCreateNestedManyWithoutAuthorInput
+    uploadedAttachments?: AttachmentCreateNestedManyWithoutUploadedByInput
+    assignedCards?: CardCreateNestedManyWithoutAssigneeInput
+  }
+
+  export type UserUncheckedCreateWithoutPlanningBudgetsInput = {
+    id?: string
+    authUserId?: string | null
+    email: string
+    firstName?: string | null
+    lastName?: string | null
+    imageUrl?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    planningRuns?: PlanningRunUncheckedCreateNestedManyWithoutOwnerInput
+    boards?: BoardUncheckedCreateNestedManyWithoutUserInput
+    workspaces?: WorkspaceUncheckedCreateNestedManyWithoutOwnerInput
+    comments?: CommentUncheckedCreateNestedManyWithoutAuthorInput
+    uploadedAttachments?: AttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+    assignedCards?: CardUncheckedCreateNestedManyWithoutAssigneeInput
+  }
+
+  export type UserCreateOrConnectWithoutPlanningBudgetsInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutPlanningBudgetsInput, UserUncheckedCreateWithoutPlanningBudgetsInput>
+  }
+
+  export type UserUpsertWithoutPlanningBudgetsInput = {
+    update: XOR<UserUpdateWithoutPlanningBudgetsInput, UserUncheckedUpdateWithoutPlanningBudgetsInput>
+    create: XOR<UserCreateWithoutPlanningBudgetsInput, UserUncheckedCreateWithoutPlanningBudgetsInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutPlanningBudgetsInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutPlanningBudgetsInput, UserUncheckedUpdateWithoutPlanningBudgetsInput>
+  }
+
+  export type UserUpdateWithoutPlanningBudgetsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    authUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    planningRuns?: PlanningRunUpdateManyWithoutOwnerNestedInput
+    boards?: BoardUpdateManyWithoutUserNestedInput
+    workspaces?: WorkspaceUpdateManyWithoutOwnerNestedInput
+    comments?: CommentUpdateManyWithoutAuthorNestedInput
+    uploadedAttachments?: AttachmentUpdateManyWithoutUploadedByNestedInput
+    assignedCards?: CardUpdateManyWithoutAssigneeNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutPlanningBudgetsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    authUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    planningRuns?: PlanningRunUncheckedUpdateManyWithoutOwnerNestedInput
+    boards?: BoardUncheckedUpdateManyWithoutUserNestedInput
+    workspaces?: WorkspaceUncheckedUpdateManyWithoutOwnerNestedInput
+    comments?: CommentUncheckedUpdateManyWithoutAuthorNestedInput
+    uploadedAttachments?: AttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
     assignedCards?: CardUncheckedUpdateManyWithoutAssigneeNestedInput
   }
 
@@ -24159,6 +27557,27 @@ export namespace Prisma {
     checklistId?: StringFieldUpdateOperationsInput | string
   }
 
+  export type PlanningRunCreateManyOwnerInput = {
+    requestId: string
+    workspaceId: string
+    fingerprint: string
+    decision?: string | null
+    answersHash?: string | null
+    boardId?: string | null
+    revision?: string | null
+    proposal?: string | null
+    applied?: string | null
+    expiresAt: Date | string
+    finished?: boolean
+  }
+
+  export type PlanningBudgetCreateManyOwnerInput = {
+    day: string
+    microUsd?: number
+    lease?: string | null
+    leaseUntil?: Date | string | null
+  }
+
   export type BoardCreateManyUserInput = {
     id?: string
     name: string
@@ -24221,6 +27640,69 @@ export namespace Prisma {
     boardId: string
     createdAt?: Date | string
     updatedAt?: Date | string
+  }
+
+  export type PlanningRunUpdateWithoutOwnerInput = {
+    requestId?: StringFieldUpdateOperationsInput | string
+    workspaceId?: StringFieldUpdateOperationsInput | string
+    fingerprint?: StringFieldUpdateOperationsInput | string
+    decision?: NullableStringFieldUpdateOperationsInput | string | null
+    answersHash?: NullableStringFieldUpdateOperationsInput | string | null
+    boardId?: NullableStringFieldUpdateOperationsInput | string | null
+    revision?: NullableStringFieldUpdateOperationsInput | string | null
+    proposal?: NullableStringFieldUpdateOperationsInput | string | null
+    applied?: NullableStringFieldUpdateOperationsInput | string | null
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    finished?: BoolFieldUpdateOperationsInput | boolean
+  }
+
+  export type PlanningRunUncheckedUpdateWithoutOwnerInput = {
+    requestId?: StringFieldUpdateOperationsInput | string
+    workspaceId?: StringFieldUpdateOperationsInput | string
+    fingerprint?: StringFieldUpdateOperationsInput | string
+    decision?: NullableStringFieldUpdateOperationsInput | string | null
+    answersHash?: NullableStringFieldUpdateOperationsInput | string | null
+    boardId?: NullableStringFieldUpdateOperationsInput | string | null
+    revision?: NullableStringFieldUpdateOperationsInput | string | null
+    proposal?: NullableStringFieldUpdateOperationsInput | string | null
+    applied?: NullableStringFieldUpdateOperationsInput | string | null
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    finished?: BoolFieldUpdateOperationsInput | boolean
+  }
+
+  export type PlanningRunUncheckedUpdateManyWithoutOwnerInput = {
+    requestId?: StringFieldUpdateOperationsInput | string
+    workspaceId?: StringFieldUpdateOperationsInput | string
+    fingerprint?: StringFieldUpdateOperationsInput | string
+    decision?: NullableStringFieldUpdateOperationsInput | string | null
+    answersHash?: NullableStringFieldUpdateOperationsInput | string | null
+    boardId?: NullableStringFieldUpdateOperationsInput | string | null
+    revision?: NullableStringFieldUpdateOperationsInput | string | null
+    proposal?: NullableStringFieldUpdateOperationsInput | string | null
+    applied?: NullableStringFieldUpdateOperationsInput | string | null
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    finished?: BoolFieldUpdateOperationsInput | boolean
+  }
+
+  export type PlanningBudgetUpdateWithoutOwnerInput = {
+    day?: StringFieldUpdateOperationsInput | string
+    microUsd?: IntFieldUpdateOperationsInput | number
+    lease?: NullableStringFieldUpdateOperationsInput | string | null
+    leaseUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type PlanningBudgetUncheckedUpdateWithoutOwnerInput = {
+    day?: StringFieldUpdateOperationsInput | string
+    microUsd?: IntFieldUpdateOperationsInput | number
+    lease?: NullableStringFieldUpdateOperationsInput | string | null
+    leaseUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type PlanningBudgetUncheckedUpdateManyWithoutOwnerInput = {
+    day?: StringFieldUpdateOperationsInput | string
+    microUsd?: IntFieldUpdateOperationsInput | number
+    lease?: NullableStringFieldUpdateOperationsInput | string | null
+    leaseUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type BoardUpdateWithoutUserInput = {

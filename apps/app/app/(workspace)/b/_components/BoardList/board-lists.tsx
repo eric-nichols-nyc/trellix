@@ -112,6 +112,7 @@ export const BoardLists = ({ board, boardKey, cardData }: BoardListsProps) => {
                 <ListColumnDragPreview
                   cardIds={cardsByList[id] ?? []}
                   cardTitles={cardTitles}
+                  collapsed={source.data.collapsed === true}
                   title={listTitles[id] ?? "List"}
                 />
               );

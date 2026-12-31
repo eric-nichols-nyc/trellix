@@ -80,6 +80,7 @@ Inspect the request result, active query key, server props and local maps indepe
 
 | Operation | Persistence and failure boundary |
 | --- | --- |
+| Collapse a list | The [column](apps/app/app/%28workspace%29/b/_components/BoardList/board-column.tsx) stores a browser preference keyed by list ID. If local storage is unavailable, it uses component state alone. A collapsed list can be reordered. Expand it before dropping cards into it. |
 | Drag a card | The drag hook restores its snapshot on cancellation. [Position calculation](apps/app/lib/board/card-list-pos.ts) chooses a single-card PATCH or a full reorder. [The mutation](apps/app/queries/use-move-card.ts) snapshots the cache and rolls back on failure. Dense cross-list moves send both orders in one request. |
 | Copy a card | [CopyCardPopover](apps/app/app/%28workspace%29/b/_components/CopyCardPopover/copy-card-popover.tsx) sends one [shared card input](packages/schemas/src/card/create-card.schema.ts). Prisma creates the card and selected checklist tree together with fresh IDs. |
 | Save a cover or attachment | [Cover upload](apps/app/queries/use-upload-card-cover.ts) receives a Cloudinary URL before a separate card PATCH. File attachments upload through Nest and store metadata on the card. Link attachments store a normalized URL. A database failure after upload can leave an unreferenced asset. |
@@ -112,7 +113,7 @@ The global validation pipe rejects extra DTO fields. [The Zod pipe](apps/api/src
 | Multiple checklists | **Verified.** Both detail reads preserve group and item order. The dialog saves ordinary checklist edits and the board aggregates item totals across groups. See [Phase 2 evidence](Roadmap.md#24--card-context-and-recovery). |
 | Descriptions, comments, attachments, covers and dates | **Verified with fixtures.** [CardRichText](apps/app/app/%28workspace%29/c/_components/card-rich-text.tsx) uses DOMPurify with an allowlist of formatting and HTTP(S) links. File links validate protocols before rendering. Upload failures refresh the attachment list. Cloudinary was simulated. Attachment editing and removal remain incomplete. |
 | Labels, assignees and appearance | **Partial.** Relations exist. [Quick add](apps/app/app/%28workspace%29/c/_components/CardBackQuickAdd/card-back-quickadd.tsx) does not provide full management. Verify allowed assignees and narrow exposed relation fields. Background selection works at creation in source. [Change background](apps/app/app/%28workspace%29/b/_components/BoardMenuPopover/change-background-menu-button.tsx) has no action. |
-| Markdown boards | **Partial.** [4.2.2](Roadmap.md#42--parse-and-preview) verified local paste, file preview and editable copies on disposable data. Connected boards, manual sync, saved progress and current focus passed on disposable data. AI planning is deferred. |
+| Markdown boards | **Partial.** [4.2.2](Roadmap.md#42--parse-and-preview) verified local paste, file preview and editable copies on disposable data. Connected boards, manual sync, saved progress and current focus passed on disposable data. See [AI-assisted creation](#ai-assisted-creation) for the separate personal workflow. |
 | Product polish | **Debt.** The root README still introduces next-forge. [The wordmark](apps/app/app/%28marketing%29/_components/brand-wordmark.tsx) defaults to Trellnode. Separate copy cleanup from renaming internal symbols. |
 
 ## Baseline and modernization
@@ -193,7 +194,7 @@ Run **`pnpm dev:trellix`**. The [launcher](scripts/dev-trellix.mjs) prints the c
 
 ### Shared UI and persistence
 
-The [creation menu](apps/app/app/%28workspace%29/w/_components/global-header/header-create-stacked-popover.tsx) is shared by the header, dashboard tile and empty state. It offers blank and template boards, local Markdown import and a disabled AI planning option. The header resolves the route’s workspace or board before using the shell fallback.
+The [creation menu](apps/app/app/%28workspace%29/w/_components/global-header/header-create-stacked-popover.tsx) is shared by the header, dashboard tile and empty state. It offers blank and template boards, local Markdown import and an AI planning prototype gated by API availability. The header resolves the route’s workspace or board before using the shell fallback.
 
 The [template schema](apps/api/src/boards/templates/board-template.schema.ts) bounds text and ordered arrays through checklist items. The [board transaction](apps/api/src/boards/boards.service.ts) assigns IDs, short links and positions. It treats template descriptions as plain text. The browser sends a request UUID and reuses it for unchanged retries while the form is mounted. The server derives a board UUID from owner, workspace and request UUID. A unique-key conflict can return the saved board for that owner, workspace and name. This requires no schema change. A new submission can intentionally create another instance. Connected creation adds a source identity, revision and payload check.
 
@@ -325,11 +326,90 @@ The [summary button](apps/app/app/%28workspace%29/b/_components/BoardList/board-
 
 ## AI-assisted creation
 
-**Deferred research.** Preserve the following experiments, constraints and integration ideas for phase 3. No AI credentials, model evaluation, streaming or planner persistence are prerequisites for Markdown boards.
+**Personal board creation (3.3 and 3.5).** The [dialog](apps/app/app/%28workspace%29/_components/planning/planning-dialog.tsx) sends a brief, workspace ID and request ID to the authenticated `POST /api/planning/runs` endpoint with action `create`. The [service](apps/api/src/planning/planning.service.ts) checks workspace ownership and limits this path to the configured `PLANNING_UNMETERED_OWNER_ID`. The [agent](apps/api/src/agents/board-planner/agent.ts) uses [instructions](apps/api/src/agents/board-planner/prompt.md) to decide whether a missing detail would materially change the board. It can return a validated plan directly or ask one or two questions together.
+
+A questions result ends the request before any board write. The dialog submits the same brief and request ID with one or two question and answer pairs. The API treats the pairs as bounded, untrusted user input. Only a plan is allowed on this run. Trellix keeps pending questions in the dialog, so reloading discards them. This avoids planning tables and a transaction while waiting for a person. Software guidance is available through one read-only tool. Web research stays off in personal creation.
+
+**Progress (3.5).** The same authenticated POST streams newline-delimited JSON. Nest translates agent tool calls and the start of a plan into allowlisted activities, then reports validation, optional photo searches and saving. The [waiting overlay](apps/app/app/%28workspace%29/_components/planning/planning-progress.tsx) receives no partial plan, tool output or private reasoning. Closing aborts the fetch. A completed save survives a disconnect.
+
+Nest validates the complete draft, rechecks ownership and inserts the board, lists, cards and checklists together using the ordinary board transaction helper. The client opens the saved short link. A retry with the same workspace, owner and request ID returns the saved board. Editing the brief creates a new request ID. The server stores no prompt and cannot compare changed text on a reused ID. One in-flight creation per owner is enforced per API process. The database primary key prevents duplicate boards across processes, though simultaneous requests to different processes may incur separate provider calls.
+
+**Board chat (3.6).** The creation response hands the browser an expiry and a revision of the saved board. The [panel](apps/app/app/%28workspace%29/_components/planning/refinement-panel.tsx) consumes this once on the short-link route. Personal requests use the same endpoint with `personal: true`. For `refine`, Nest checks ownership and revision and sends the current board snapshot and new instruction to the [edit planner](apps/api/src/planning/planner.ts) with `store: false`. Creation keeps its existing `store: true` setting. The browser displays a summary of validated operations. Applying a matching proposal rechecks the snapshot and writes in a serializable transaction. The client refreshes both board keys. Discarding sends no write.
+
+[Personal sessions](apps/api/src/planning/personal-edits.ts) keep identifiers, expiry, revision and proposal digests in one Nest process for up to 30 minutes. This avoids a migration for the local flow. A process restart loses the editing session and multiple instances would need shared state. Chat history lives only in the open panel. Finishing clears the session. Saved boards remain editable independently.
+
+**Automatic backgrounds (3.7).** The [agent](apps/api/src/agents/board-planner/prompt.md) writes a visual search phrase with the final plan or returns `null` to skip the photo. Only validated photo search phrases go to Unsplash. Nest checks the length (2–60 characters) and accepts up to six words using English letters, spaces and hyphens. A rejected phrase leaves the board intact. These checks block URLs, email addresses and digits. The prompt tells the agent to omit private details because format checks alone cannot identify sensitive names. For personal creation, [Nest](apps/api/src/unsplash/background.ts) uses only its private `UNSPLASH_ACCESS_KEY` to search once for the background before the transaction. It accepts the first valid landscape from three results, keeps the CDN URL and appends the photographer’s public handle and name in a URL fragment. The fragment stays with `backgroundImage` across edits and reloads without reaching the CDN. The [credit](apps/app/app/%28workspace%29/_components/unsplash-credit.tsx) links to the photographer and Unsplash. Nest calls the validated download location only after commit, following the [Unsplash API guidelines](https://help.unsplash.com/en/articles/2511245-unsplash-api-guidelines). Search has a 2.5-second timeout and falls back to blue. A failed tracking request cannot undo a save.
+
+**Card covers (3.8).** The [creation schema](apps/api/src/agents/board-planner/schema.ts) gives each card a nullable `coverSearch`. The same agent response selects the cards and search phrases. [Photo selection](apps/api/src/unsplash/background.ts) searches up to three distinct card phrases in parallel with the optional background. It considers the background first, skips repeated IDs and image paths and prefers the small CDN URL for cards. A missing or failed search leaves that card plain. Card object identity keeps duplicate titles distinct. Only the chosen URL with its credit fragment enters `coverImage` in the existing board transaction. Nest notifies Unsplash for each saved photo after commit. A replay returns the board before any provider requests.
+
+The [cover component](apps/app/app/%28workspace%29/_components/unsplash-card-cover.tsx) hotlinks the image and shows linked credit in both card views. Failed images disappear. Chat edits and manual creation retain their existing schemas and perform no photo searches.
+
+This path requires no new database tables. Metered planning still depends on the planning migration. Markdown boards have no AI dependency.
 
 ### JSON preview and the agent loop
 
-The separate Phase 3 experiment used one planner to read a development methodology and produce validated questions or a JSON plan. See the [recorded results](Roadmap.md#31--set-up-openai-and-define-the-first-assisted-planning-task). The prototype, its dependencies and its migration remain outside the Markdown release.
+Each agent has a folder under [agents](apps/api/src/agents). For the board planner, [agent.ts](apps/api/src/agents/board-planner/agent.ts) configures the model and tools, [prompt.md](apps/api/src/agents/board-planner/prompt.md) defines when to ask questions, and [schema.ts](apps/api/src/agents/board-planner/schema.ts) validates briefs, replies and generated boards. The [planning API](apps/api/src/planning/planning.schema.ts) reuses those schemas for its request and edit contracts. Nest copies the Markdown files alongside the compiled agent.
+
+Personal board creation and the [CLI](apps/api/src/planning/preview-cli.ts) share the [OpenAI Agents SDK for TypeScript](https://developers.openai.com/api/docs/guides/agents/sdk) planner with `gpt-6.2-sol` and medium reasoning. The CLI stops at validated JSON and never saves a board.
+
+```mermaid
+flowchart TD
+    Brief[Project brief] --> Planner{Planner chooses an action}
+    Planner -->|Software guidance needed| Tool[Read methodology.md once]
+    Tool -->|SDK returns the text on the next turn| Planner
+    Planner -->|Missing decision changes scope| Questions[Validate questions JSON and stop]
+    Questions --> Review[Human reviews and answers]
+    Review -->|Explicit new run with brief and answers| Resume[Planner can consult the guide]
+    Resume --> Draft[Validate plan JSON]
+    Planner -->|Enough context| Draft
+    Draft --> Stop[CLI displays JSON]
+    Draft --> Save[API validates access and saves the board]
+```
+
+**Who controls each step?** Trellix supplies instructions, the allowed tools and the output schema. The model decides whether the project is software, whether a question would change scope, which questions to ask and what work belongs on the board. The SDK runs the selected tool and passes its result back to the model. A tool call and its follow-up are two model turns within one run. A question ends that run. The next run receives the brief and the question and answer pairs, with only a plan allowed as final output. It needs no stored conversation.
+
+**Boundaries.** The only tool accepts no path and reads the bundled [methodology](apps/api/src/agents/board-planner/methodology.md). A second read fails. A run allows at most three model turns, 6,000 output tokens per turn and 90 seconds. The board agent and its CLI preview send `store: true` so the API key's project can inspect prompts, answers, tool results and generated plans in [OpenAI response logs](https://platform.openai.com/logs/responses). SDK tracing stays disabled. In the CLI, standard output contains the validated JSON. Standard error reports the action and token counts for each turn. Keep personal details out of briefs and shell history.
+
+**Inspect locally.** In the API debugger, stop at `runner.run` in [agent.ts](apps/api/src/agents/board-planner/agent.ts) to inspect the brief, answers and instructions. After `await run.completed`, inspect `run.finalOutput` for the returned questions or board. Keep credentials, request headers and private prompts out of logs. Browser DevTools shows the Trellix request and events. The server makes the OpenAI calls.
+
+**Practice offline.** Run `pnpm --filter api test board-planner/agent.spec.ts` from the repository root. In the [scripted scenarios](apps/api/src/agents/board-planner/agent.spec.ts), compare the software and travel cases. Find where the first tool result appears in the second model request. The script supplies the model choices so you can inspect the SDK loop without spending API credits.
+
+**Test card covers offline (3.8).** Run `pnpm test:ai-covers` from the repository root. If Chromium is missing, run `pnpm --filter app exec playwright install chromium` once. After the API and component tests, [Playwright](apps/app/e2e/ai-covers/covers.check.ts) starts an isolated Next app on port 3158. It loads the production planning dialog, board list and card cover with simulated API responses and a local photo. No account, database or API keys are required. Reloads check the in-memory board. Database persistence is covered separately by the [PostgreSQL tests](apps/api/src/planning/planning.integration.spec.ts).
+
+**Preview live card choices (optional).** `pnpm check:ai-covers:live` sends the fixed Paris family weekend brief to OpenAI with `store: true` and can incur charges for up to three model turns. It uses the API workspace's OpenAI and Unsplash keys, makes up to four Unsplash searches and saves no board or download events. The [report](apps/api/src/planning/cover-check.ts) lists each card, search phrase and photo URL. The command exits with an error for clarification, a missing background, unavailable or duplicate selections, or a plan without both one to three covers and at least one plain card. These expectations apply to this example only. Review the linked photos to judge relevance.
+
+**Try a live brief.** Each invocation with `--live` can incur OpenAI charges. Use the API workspace's ignored environment file. There is no need to start either server. The shell redirects below keep local results under the ignored `out/` directory.
+
+```sh
+mkdir -p out/planning
+pnpm --filter api --silent plan:preview --live 'Build a personal finance app' \
+  > out/planning/finance.json 2> out/planning/finance-turns.json
+```
+
+**Historical observation before the two-question limit.** On the finance brief, Sol requested the methodology, then returned three questions about the first user outcome, transaction entry and platform. The instructions say to consult the guide for software. The specific questions came from Sol. An answer such as “manual entry” should produce a different MVP from “bank sync”. Compare that difference before changing the methodology.
+
+**After human review.** For a questions result, supply one quoted answer per question in order. Replace the two examples below with the actual answers. For a single question, pass only one answer. Keep the original brief unchanged. If the result already contains a plan, stop and review it.
+
+```sh
+pnpm --filter api --silent plan:preview --live 'Build a personal finance app' \
+  'First answer' 'Second answer' \
+  < out/planning/finance.json > out/planning/finance-plan.json
+```
+
+**Possible experiment, deferred.** First see what one planner misses. If plans repeatedly omit important checks, a reviewer called as a tool could return findings to the planner, which would revise the draft and retain responsibility for the answer. A handoff transfers responsibility for the next decision and reply to another agent. Consider it only if a specialist needs to own a distinct workflow. Neither path runs in this preview.
+
+### Proposed application integration after review
+
+The existing `packages/ai` wrapper exports a different SDK. The [Nest prototype](apps/api/src/planning/planner.ts) uses application-controlled steps with `gpt-5.4-mini`. Its [run endpoint](apps/api/src/planning/planning.controller.ts) can persist a board when enabled and requires the planning tables. The following design describes the earlier session-based proposal. The personal agent flow above uses the same endpoint without that session model.
+
+1. **Start.** A full-screen, dismissible flow offers a greeting, editable examples and multiline input. `POST /api/planning/runs` accepts workspace ID, prompt and idempotency key. Authenticate, check ownership, size and budget, then bind a short-lived run to the owner. Keep user input on recoverable failures.
+2. **Clarify.** A discriminated decision either proceeds or asks one round of up to two contextual questions. Support choices, free text and Decide for me. `POST /api/planning/runs/:id/answers` validates the outstanding question IDs and resumes once. Never hold a transaction or open HTTP request while awaiting the user.
+3. **Plan.** Load a versioned, server-controlled methodology Markdown file only for software projects, separate from AGENTS.md and private roadmaps. Prefer phases, features, ordered tasks and verification. Let other projects use natural categories. Offer web search only for current or externally verifiable information. Disable it for sufficient prompts. Treat research as data, strip private context from search inputs and retain provider-backed [clickable inline citations](https://developers.openai.com/api/docs/guides/tools-web-search/) on relevant content.
+4. **Stream.** Read a streaming response to each authenticated POST with browser fetch. Forward allowlisted status events such as clarification required, actual search started, organizing and saving. Never forward model reasoning or raw tool data. Wait for stream completion and validated final output before writing. Emit a terminal failure or a committed board key. `GET /api/planning/runs/:id` recovers a lost response. If a host buffers streams, use a bounded normal request with truthful pending status and test the host timeout before adding workers.
+5. **Validate and persist.** Require a strict schema for title, ordered lists, cards, descriptions, checklists and items. Limit text and counts, reject unknown fields and unsafe URLs, verify citation references and separate optional fields from supported storage. Board description has no current column. Assign a default background color. Recheck access and commit the complete tree and run result atomically. Retry with the same key returns the original board. A different payload with that key conflicts. No partial board on refusal, timeout or invalid output.
+6. **Refine.** Navigate directly to the saved board. A temporary panel submits an instruction, expected revision and request ID to `POST /api/planning/runs/:id/refinements`. Validate typed edit operations against current IDs on that generated board only. Reject stale or ambiguous targets, protect unrelated content and ask for confirmation before destructive changes. Apply the whole edit in a transaction. Failure retains the previous successful version. Finish, dismissal or expiry ends the refinement session and retains the editable board.
+
+**Cost and privacy.** The owner previously selected no daily application spending cap for their own account. Keep search off for the preview and review public search inputs before enabling research. Keep provider credentials in Nest. Enforce configurable per-owner quotas, concurrency, timeouts, input and output limits, run turns, search allowance and a total cost ceiling. Reserve budget before provider calls and reconcile actual usage. Verify provider-side search caps separately from agent turn limits. Disable search when a hard limit cannot be enforced. Disable [SDK tracing](https://openai.github.io/openai-agents-js/guides/tracing/) until reviewed. Record only operational counts, timing, outcomes and opaque IDs. No private roadmap, secrets or unrelated board contents should reach an AI request. Keep live evaluations opt-in with a separate budget.
 
 ## Test and release strategy
 

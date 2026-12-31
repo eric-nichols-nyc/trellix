@@ -2,6 +2,8 @@
 
 import { cn } from "@repo/design-system/lib/utils";
 import type { CSSProperties } from "react";
+import { UnsplashCardCover } from "@/app/(workspace)/_components/unsplash-card-cover";
+import { isUnsplashPhoto } from "@/app/(workspace)/_components/unsplash-credit";
 
 export type CardFrontCoverProps = {
   coverColor?: string | null;
@@ -19,12 +21,21 @@ export function CardFrontCover({
   coverImage,
   className,
 }: CardFrontCoverProps) {
-  const hasImage =
-    coverImage != null && String(coverImage).trim().length > 0;
-  const hasColor =
-    coverColor != null && String(coverColor).trim().length > 0;
+  if (isUnsplashPhoto(coverImage)) {
+    return (
+      <UnsplashCardCover
+        className={cn(
+          "h-[132px] rounded-t-lg after:pointer-events-none after:absolute after:inset-x-0 after:top-0 after:h-16 after:bg-linear-to-b after:from-black/60 after:to-transparent",
+          className
+        )}
+        image={coverImage}
+      />
+    );
+  }
+  const hasImage = Boolean(coverImage?.trim());
+  const hasColor = Boolean(coverColor?.trim());
 
-  if (!hasImage && !hasColor) {
+  if (!(hasImage || hasColor)) {
     return null;
   }
 

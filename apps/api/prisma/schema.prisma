@@ -17,6 +17,8 @@ enum BoardBackgroundBrightness {
 }
 
 model User {
+  planningRuns PlanningRun[]
+  planningBudgets PlanningBudget[]
   id          String   @id @default(uuid())
   // Preserve historical data without exposing it to the application.
   clerkUserId String?  @unique @ignore
@@ -197,6 +199,36 @@ model Attachment {
 
   @@index([cardId])
   @@index([uploadedById])
+}
+
+model PlanningRun {
+  ownerId     String
+  owner       User      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  requestId   String
+  workspaceId String
+  fingerprint String
+  decision    String?
+  answersHash String?
+  boardId     String?
+  revision    String?
+  proposal    String?
+  applied     String?
+  expiresAt   DateTime
+  finished    Boolean @default(false)
+
+  @@id([ownerId, requestId])
+  @@index([expiresAt])
+}
+
+model PlanningBudget {
+  ownerId    String
+  owner      User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  day        String
+  microUsd   Int      @default(0)
+  lease      String?
+  leaseUntil DateTime?
+
+  @@id([ownerId, day])
 }
 
 // File access stays in the browser. Neither digest identifies the file.

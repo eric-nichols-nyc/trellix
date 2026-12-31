@@ -104,6 +104,27 @@ describe("ListCard", () => {
     expect(onOpenCard).not.toHaveBeenCalled();
   });
 
+  it("credits an Unsplash cover and keeps the photo clickable separately from its links", () => {
+    const onOpen = vi.fn();
+    const image =
+      "https://images.unsplash.com/photo-river?ixid=sample#unsplash=artist&name=River+Artist";
+    renderWithQuery(<ListCard {...listCardProps(onOpen)} coverImage={image} />);
+    const author = screen.getByRole("link", { name: "River Artist" });
+    expect(author).toHaveAttribute(
+      "href",
+      "https://unsplash.com/@artist?utm_source=trellix&utm_medium=referral"
+    );
+    fireEvent.click(author);
+    expect(onOpen).not.toHaveBeenCalled();
+    const photo = screen.getByRole("presentation");
+    expect(photo).toHaveAttribute("src", image);
+    fireEvent.click(photo);
+    expect(onOpen).toHaveBeenCalledOnce();
+    fireEvent.error(photo);
+    expect(screen.queryByText("River Artist")).toBeNull();
+    expect(screen.getByText("My task")).toBeVisible();
+  });
+
   it("does not throw when onOpenCard is omitted and the surface is clicked", () => {
     renderWithQuery(<ListCard {...listCardProps(undefined)} />);
 
