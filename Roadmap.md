@@ -6,13 +6,13 @@ Check off each task when you can demonstrate its outcome. Keep feature numbers s
 
 ## Current Focus
 
-**Current focus — 4.2 Parse and preview**
+**Current focus — 1.1 Workspace ownership**
 
-**Next in [4.2](#42--parse-and-preview).** Parse this roadmap and the PRD §10.3 sample as separate fixtures. Compare the preview counts with each source before building a connected board.
+**Next in [1.1](#11--workspace-ownership).** Define the workspace access matrix against the identity available after the Better Auth work is integrated. The read-only preview in 4.2 is complete. Keep board creation in 4.3 pending until its ownership, database and board prerequisites pass.
 
 **First milestone.** Select a Markdown file and view it as a Kanban board. Edit tasks in Obsidian, Codex or another editor. Choose **Sync Roadmap** in Trellix to refresh the board and progress. Trellix only reads the file during this milestone.
 
-**Work order.** Parsing can proceed independently of the Better Auth migration in 1.4. Start 1.1 with the workspace access matrix. Complete the owner protections and ordinary board prerequisites before persisting connected boards. Deliver read-only visualization in phase 4, manual sync in phase 5 and progress views in phase 6 before the full AI workflow in phase 3. Phase 7 revisits [checkbox write-back](#53--safe-completion-write-back) before final Version 1 verification.
+**Work order.** Complete the owner protections and ordinary board prerequisites before persisting connected boards. Deliver read-only visualization in phase 4, manual sync in phase 5 and progress views in phase 6 before the full AI workflow in phase 3. Phase 7 revisits [checkbox write-back](#53--safe-completion-write-back) before final Version 1 verification.
 
 ## Phase 0 — Application modernization and audit
 
@@ -515,32 +515,36 @@ Map existing documents without AI under PRD §§10.1–10.7 and 10.12. Begin aft
 
 #### Parse the fixtures
 
-- [ ] Parse [this roadmap](Roadmap.md) as a standalone fixture.
-- [ ] Parse the [PRD §10.3 example](PRD.md#103-supported-markdown-structure) separately.
-- [ ] Keep phases in document order.
-- [ ] Preserve feature numbers as strings so 0.10 stays distinct from 0.1.
-- [ ] Map each H4 group to its own checklist.
-- [ ] Put direct tasks in a default checklist.
-- [ ] Retain supporting prose.
-- [ ] Preserve links.
-- [ ] Identify the explicit current focus.
-- [ ] Retain empty phases.
-- [ ] Separate deferred work from active totals.
+- [x] Parse [this roadmap](Roadmap.md) as a standalone fixture.
+- [x] Parse the [PRD §10.3 example](PRD.md#103-supported-markdown-structure) separately.
+- [x] Keep phases in document order.
+- [x] Preserve feature numbers as strings so 0.10 stays distinct from 0.1.
+- [x] Map each H4 group to its own checklist.
+- [x] Put direct tasks in a default checklist.
+- [x] Retain supporting prose.
+- [x] Preserve links.
+- [x] Identify the explicit current focus.
+- [x] Retain empty phases.
+- [x] Separate deferred work from active totals.
 
 #### Verify the preview
 
-- [ ] Compare the detected title with the source heading.
-- [ ] Check the number of phases.
-- [ ] Check the number of feature cards.
-- [ ] Check the number of checklists.
-- [ ] Compare completed items with the source.
-- [ ] Compare the total number of active items with the source.
-- [ ] Ignore task syntax inside fenced code.
-- [ ] Report malformed headings.
-- [ ] Flag ambiguous duplicate entries.
-- [ ] Reject unsupported input.
-- [ ] Verify preview leaves the source bytes unchanged.
-- [ ] Verify preview creates no database records.
+- [x] Compare the detected title with the source heading.
+- [x] Check the number of phases.
+- [x] Check the number of feature cards.
+- [x] Check the number of checklists.
+- [x] Compare completed items with the source.
+- [x] Compare the total number of active items with the source.
+- [x] Ignore task syntax inside fenced code.
+- [x] Report malformed headings.
+- [x] Flag ambiguous duplicate entries.
+- [x] Reject unsupported input.
+- [x] Verify preview leaves the source bytes unchanged.
+- [x] Verify preview creates no database records.
+
+**Verification.** The [parser tests](apps/app/__tests__/parse-roadmap.test.ts) compare this roadmap with an independent count of its active tasks. At completion it had eight phases, 39 cards, 54 checklists and 107 completed tasks out of 501. The 32 deferred tasks were excluded. The separate PRD example produced one phase, two cards, three checklists and two completed tasks out of seven.
+
+**Browser check.** A Chrome Dev guest session loaded the PRD sample through the native picker in the isolated preview component. The focused card opened with two exercise checklists. Expanding the second card showed direct tasks. The source bytes stayed unchanged. [Page tests](apps/app/__tests__/roadmap-file-page.test.tsx) verified refresh, clearing, warnings and zero preview fetches. No board was created. See [local setup](Architecture.md#file-access-experiment).
 
 ### 4.3 — Create a connected board
 

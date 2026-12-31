@@ -8,6 +8,8 @@ import {
   type Failure,
   type ReadResult,
 } from "@/lib/roadmaps/local-roadmap";
+import { type Preview, parseRoadmap } from "@/lib/roadmaps/parse-roadmap";
+import { RoadmapPreview } from "./roadmap-preview";
 
 const messages: Record<Failure["status"], string> = {
   unavailable: "Open this page at the configured local Trellix address.",
@@ -28,7 +30,10 @@ export function RoadmapFile({ origin }: { readonly origin: string }) {
   const [message, setMessage] = useState("No file selected.");
   const [name, setName] = useState("");
 
+  const [preview, setPreview] = useState<Preview>();
+
   function clear() {
+    setPreview(undefined);
     reread.current = null;
     setName("");
     setMessage("No file selected.");
@@ -52,6 +57,7 @@ export function RoadmapFile({ origin }: { readonly origin: string }) {
         return;
       }
       setName(result.name);
+      setPreview(parseRoadmap(result.bytes));
       setMessage(
         `Read successfully · ${result.bytes.byteLength.toLocaleString()} bytes`
       );
@@ -60,47 +66,60 @@ export function RoadmapFile({ origin }: { readonly origin: string }) {
     }
   }
 
-  const status = busy ? "Checking read access…" : message;
+  const status = busy ? "Reading roadmap…" : message;
 
   return (
-    <main className="h-dvh overflow-auto px-5 py-12">
-      <section
-        aria-labelledby="file-heading"
-        className="mx-auto max-w-lg space-y-5 rounded-xl border bg-card p-6 text-card-foreground shadow-sm"
-      >
-        <div className="flex items-center gap-2 text-muted-foreground text-sm">
-          <FileText aria-hidden size={18} />
-          Local file · Read only
-        </div>
-        <h1 className="font-semibold text-2xl" id="file-heading">
-          Markdown roadmap
-        </h1>
-        <p className="text-muted-foreground text-sm leading-relaxed">
-          Choose one .md or .markdown file up to 1 MiB. Trellix checks that it
-          can read the file in this tab. Nothing is uploaded or changed.
-        </p>
-        <output className="block space-y-1 rounded-lg bg-muted p-4 text-sm">
-          {name.length > 0 && (
-            <span className="block break-all font-medium">{name}</span>
-          )}
-          <span className="block">{status}</span>
-        </output>
-        <div className="flex flex-wrap gap-2">
-          <Button disabled={busy} onClick={check} type="button">
-            {name ? "Check access again" : "Choose Markdown file"}
-          </Button>
-          {name.length > 0 && (
-            <Button
-              disabled={busy}
-              onClick={clear}
-              type="button"
-              variant="outline"
-            >
-              Clear selection
+    <main className="h-dvh overflow-auto bg-muted/30 px-4 py-6 sm:py-10">
+      <div className="mx-auto max-w-3xl space-y-7">
+        <section
+          aria-labelledby="file-heading"
+          className="space-y-4 rounded-xl border bg-card p-6 text-card-foreground shadow-sm"
+        >
+          <div className="flex items-center gap-2 text-muted-foreground text-sm">
+            <FileText aria-hidden size={18} />
+            Local file · Read only
+          </div>
+          <h1 className="font-semibold text-2xl" id="file-heading">
+            Preview a Markdown roadmap
+          </h1>
+          <p className="text-muted-foreground text-sm leading-relaxed">
+            Choose one .md or .markdown file up to 1 MiB. Preview it in this tab
+            without uploading the file or creating a board.
+          </p>
+          <output className="block space-y-1 rounded-lg bg-muted p-4 text-sm">
+            {name.length > 0 && (
+              <span className="block break-all font-medium">{name}</span>
+            )}
+            <span className="block">{status}</span>
+          </output>
+          <div className="flex flex-wrap gap-2">
+            <Button disabled={busy} onClick={check} type="button">
+              {name ? "Refresh preview" : "Choose Markdown file"}
             </Button>
-          )}
-        </div>
-      </section>
+            {name.length > 0 && (
+              <Button
+                disabled={busy}
+                onClick={clear}
+                type="button"
+                variant="outline"
+              >
+                Clear selection
+              </Button>
+            )}
+          </div>
+        </section>
+        {preview !== undefined && "error" in preview ? (
+          <p
+            className="rounded-lg border border-destructive p-4 text-sm"
+            role="alert"
+          >
+            {preview.error}
+          </p>
+        ) : null}
+        {preview !== undefined && "roadmap" in preview ? (
+          <RoadmapPreview roadmap={preview.roadmap} />
+        ) : null}
+      </div>
     </main>
   );
 }
